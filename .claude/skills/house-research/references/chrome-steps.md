@@ -40,6 +40,15 @@ If `houseNumber` is null, the page says "Lokalita je pouze orientační" and the
 **When the listing hides the address** (December 2026 lessons):
 - `inaccuracyType: "street"` (street known, no number): list the street's RÚIAN address points and compare each building's attributes with the listing: built-up area, completion year, floors, utilities. Then check for a house number visible in the photos. Martinov was pinned this way in a few minutes.
 - `entityType: "municipality"` (only the town): ask the user at intake to get the street or parcel numbers from the agency. Petřvald took more than 10 agent runs without a result. They covered RÚIAN attribute matching, parcel-sum enumeration, public notices, orthophoto sector scans, ZABAGED forest-edge contact sheets and mapy.com 3D. An unregistered building and drone photos taken from an unknown direction defeat all of these.
+  - What finally worked was the user reading the drone photo's distinctive landmarks: a cemetery on a hill, a Stations of the Cross, and a chimney on the skyline.
+    - Stations of the Cross show up in OSM as a cluster of `historic=wayside_shrine` nodes (14 in two rows). Query shrine clusters within 10 km and rank the cemeteries by shrines within 800 m.
+    - The line from the chimney (`man_made=chimney`) through the landmark gives the camera heading.
+    - Then check the candidate in mapy.com 3D (`&m3d=1&yaw=<deg>`).
+  - The proof is the parcel areas. Sum the RÚIAN layer 5 `vymeraparcely` of the parcels under and around the candidate, and compare the sums with the areas written on the listing photos: 211 + 1,864 = 2,075 and 1,175 + 23 = 1,198 matched exactly.
+- **No address point for the house** (unnumbered or unregistered): `Get-Cadastre` then anchors on the nearest neighbour's address point. It reports that neighbour's building, and its parcel roles centre on the neighbour's plot.
+  - Check `address_point.data.distance_from_input_m`: anything over about 15 m is suspect.
+  - To correct it, set `address_point` and `building` to `no-data` with an explanation, reassign the parcel roles, and set the same roles on the `k: "parcel"` features in `mapdata.json`. Keep the collector's original output next to it as `*.collector-original.json`.
+- **Ad-hoc registry lookups must be as name-safe as the snippet.** In December 2026, a one-off regex for the "Stavba" line captured 140 characters and ran into the owner table, printing a private name. Cut the text at `Sousední parcely` / `Vlastníci` before matching anything, or extend the snippet instead.
 
 ### `data/listing.json` shape
 ```json

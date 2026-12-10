@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-mode="facts">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{DESCRIPTION}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="bar" id="bar"><div class="wrap">
+<span class="brand" id="brand"></span>
+<nav class="sec" aria-label="Sections" id="secnav">
+<a href="#map" data-ui="nav.map"></a>
+<a href="#claims" data-ui="nav.claims"></a>
+<a href="#flags" data-ui="nav.flags"></a>
+<a href="#risks" data-ui="nav.risks"></a>
+<a href="#legal" data-ui="nav.legal"></a>
+<a href="#energy" data-ui="nav.energy"></a>
+<a href="#market" data-ui="nav.market"></a>
+<a href="#hood" data-ui="nav.hood"></a>
+<a href="#checklist" data-ui="nav.checklist"></a>
+<a href="#questions" data-ui="nav.questions"></a>
+<a href="#assessment" class="assess" data-ui="nav.assessment"></a>
+<a href="#sources" data-ui="nav.sources"></a>
+</nav>
+<div class="sw">
+<div class="seg" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-cs" aria-pressed="false">CS</button></div>
+<div class="seg" role="group" aria-label="Mode"><button type="button" id="mode-facts" aria-pressed="true" data-ui="facts"></button><button type="button" id="mode-assess" aria-pressed="false" data-ui="assess"></button></div>
+</div>
+</div></header>
+
+<main class="wrap">
+<section class="hero" id="top">
+<div class="herogrid">
+<div class="h-t">
+<h1 id="h1"></h1>
+<p class="finding" id="finding"></p>
+<p class="meta" id="hmeta"></p>
+</div>
+<div class="h-m" id="map">
+<div class="mapwrap" id="mapwrap">
+<div class="maptools">
+<button type="button" class="btn" id="view-plot" aria-pressed="true"></button>
+<button type="button" class="btn" id="view-hood" aria-pressed="false"></button>
+<div class="seg" role="group" id="colseg" data-ui-aria="map.colour"><button type="button" id="col-role" aria-pressed="true" data-ui="map.byrole"></button><button type="button" id="col-owner" aria-pressed="false" data-ui="map.byowner"></button></div>
+<span style="flex:1"></span>
+<button type="button" class="btn" id="zoom-in" data-ui-aria="map.zin">+</button>
+<button type="button" class="btn" id="zoom-out" data-ui-aria="map.zout">&minus;</button>
+<button type="button" class="btn" id="zoom-reset" data-ui="map.reset"></button>
+</div>
+<div id="mapbox"><svg id="mapsvg" role="img"></svg></div>
+<div class="layers" id="layers"></div>
+<div class="parcelchips" id="parcelchips"></div>
+<div class="info" id="mapinfo" aria-live="polite"></div>
+<div class="legend" id="maplegend"></div>
+<div class="attr" id="attr"></div>
+</div>
+</div>
+<div class="h-f"><div class="figs" id="figs"></div></div>
+</div>
+</section>
+
+<section id="claims"><h2 data-ui="sec.claims"></h2><div id="b-claims"></div></section>
+<section id="flags"><h2 data-ui="sec.flags"></h2><div id="b-flags"></div></section>
+<section id="risks"><h2 data-ui="sec.risks"></h2><div id="b-risks"></div></section>
+<section id="legal"><h2 data-ui="sec.legal"></h2><div id="b-legal"></div></section>
+
+<section id="energy"><h2 data-ui="sec.energy"></h2>
+<div id="b-energy-top"></div>
+<h3 data-ui="energy.calcTitle"></h3>
+<div id="calcwrap">
+<div class="calc">
+<div>
+<label class="fld"><span><span data-ui="calc.n"></span>: <b id="o-n">1</b></span><input type="range" id="in-n" min="1" max="5" step="1" value="1"></label>
+<label class="fld"><span data-ui="calc.q"></span><select id="in-q"></select></label>
+<label class="fld"><span>SCOP <b id="o-scop">3.25</b></span><input type="range" id="in-scop" min="2.5" max="4.5" step="0.05" value="3.25"></label>
+<label class="fld"><span data-ui="calc.price"></span><input type="number" id="in-price" min="1" max="12" step="0.1" value="4.0" inputmode="decimal"></label>
+<label class="fld"><span data-ui="calc.fixed"></span><input type="number" id="in-fixed" min="0" max="3000" step="25" value="575" inputmode="numeric"></label>
+<label class="fld"><span data-ui="calc.dhw"></span><select id="in-dhw"><option value="boiler" id="opt-boiler"></option><option value="hp" id="opt-hp"></option></select></label>
+<label class="fld"><span><span data-ui="calc.pv"></span>: <b id="o-pv">0</b></span><input type="range" id="in-pv" min="0" max="10" step="0.5" value="0"></label>
+</div>
+<div>
+<div class="big" aria-live="polite">
+<div><b id="r-m">0</b><span data-ui="calc.permonth"></span></div>
+<div><b id="r-y">0</b><span data-ui="calc.peryear"></span></div>
+</div>
+<div class="bars" id="r-bars"></div>
+<div class="scale" id="r-scale" aria-hidden="true"></div>
+<div class="sum" id="r-sum"></div>
+<div id="calc-note"></div>
+</div>
+</div>
+<div id="calc-assump"></div>
+</div>
+<div id="b-energy-bottom"></div>
+</section>
+
+<section id="market"><h2 data-ui="sec.market"></h2>
+<div class="cols w3">
+<div id="chartwrap">
+<div class="fld" style="margin-bottom:8px"><div class="seg" role="group" data-ui-aria="chart.measure"><button type="button" id="ch-ppm" aria-pressed="true">CZK/m²</button><button type="button" id="ch-price" aria-pressed="false" data-ui="chart.price"></button></div></div>
+<div class="chartbox" id="chartbox"><svg id="chartsvg" role="img"></svg></div>
+<div class="info" id="chartinfo" aria-live="polite" style="border:1px solid var(--rule);border-top:0;min-height:56px"></div>
+<div id="chartnote"></div>
+</div>
+<div id="b-market-right"></div>
+</div>
+<div id="b-market-bottom"></div>
+</section>
+
+<section id="hood"><h2 data-ui="sec.hood"></h2><div id="b-hood"></div></section>
+
+<section id="checklist"><h2 data-ui="sec.checklist"></h2>
+<p id="ck-intro"></p>
+<div class="prog" id="ckprog"><b id="ck-count">0 / 0</b><span id="ck-status" class="sm"></span></div>
+<div id="ckBody"></div>
+</section>
+
+<section id="questions"><h2 data-ui="sec.questions"></h2><div id="b-questions"></div></section>
+<section id="assessment" class="assess"><h2 data-ui="sec.assessment"></h2><div id="b-assessment"></div></section>
+<section id="sources" class="src"><h2 data-ui="sec.sources"></h2><div id="b-sources"></div>
+<footer id="footer"></footer>
+</section>
+</main>
+<script type="application/json" id="dossier">{{DOSSIER}}</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>

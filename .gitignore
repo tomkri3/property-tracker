@@ -1,0 +1,3 @@
+# house-research runs: may contain owner-type data from the land registry; keep them out of git
+houses/
+.claude/skills/house-research/tests/out/

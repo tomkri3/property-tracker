@@ -36,8 +36,8 @@ The skill turns one property listing link into a fixed-layout, bilingual (EN/CS)
 
 | Function | Purpose |
 |---|---|
-| `Invoke-HrGet -Uri <string> [-Query <hashtable>] [-Raw]` | GET with UA, gzip, 30 s timeout, 3 retries with backoff. Returns the parsed JSON, or the string with `-Raw`. Throws after the retries. |
-| `Invoke-HrPost -Uri <string> -Body <string> [-ContentType <string>]` | POST (Overpass) with the same policy |
+| `Invoke-HrGet -Uri <string> [-Query <hashtable>] [-Raw] [-TimeoutSec 30] [-Retries 3]` | GET with UA, gzip, timeout, retries with backoff. Returns the parsed JSON, or the string with `-Raw`. Throws after the retries, quoting the start of a non-JSON answer. |
+| `Invoke-HrPost -Uri <string> -Body <string> [-ContentType <string>] [-Raw] [-TimeoutSec 30] [-Retries 3]` | POST with the same policy. For Overpass, pass `-TimeoutSec` above the query's `[timeout:N]` (the 30 s default aborts it) and `-Retries 1`, letting the caller rotate mirrors. |
 | `ConvertTo-HrLocal -Lat <double> -Lon <double> -OriginLat <double> -OriginLon <double>` | → `@{x; y}`, in metres, north up. `x = (lon−lon0)·111320·cos(lat0)`, `y = (lat−lat0)·110574` |
 | `Get-HrDistance -Lat1 -Lon1 -Lat2 -Lon2` | Haversine distance in metres |
 | `Write-HrJson -Object <obj> -Path <string> [-Depth 30]` | UTF-8 without BOM, `ConvertTo-Json -Depth`; creates the folder |

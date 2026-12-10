@@ -57,15 +57,17 @@ function ConvertTo-HrQueryString {
 }
 
 function Invoke-HrGet {
-    param([Parameter(Mandatory)][string]$Uri, [hashtable]$Query, [switch]$Raw)
+    param([Parameter(Mandatory)][string]$Uri, [hashtable]$Query, [switch]$Raw, [int]$TimeoutSec = 30, [int]$Retries = 3)
     $full = $Uri + (ConvertTo-HrQueryString $Query)
-    return Invoke-HrRequest -Uri $full -Raw:$Raw
+    return Invoke-HrRequest -Uri $full -Raw:$Raw -TimeoutSec $TimeoutSec -Retries $Retries
 }
 
+# Long-running services (Overpass) need -TimeoutSec above their own server-side [timeout:N]; the 30 s default aborts them.
 function Invoke-HrPost {
     param([Parameter(Mandatory)][string]$Uri, [Parameter(Mandatory)][string]$Body,
-          [string]$ContentType = 'application/x-www-form-urlencoded; charset=utf-8', [switch]$Raw)
-    return Invoke-HrRequest -Uri $Uri -Method 'POST' -Body $Body -ContentType $ContentType -Raw:$Raw
+          [string]$ContentType = 'application/x-www-form-urlencoded; charset=utf-8', [switch]$Raw,
+          [int]$TimeoutSec = 30, [int]$Retries = 3)
+    return Invoke-HrRequest -Uri $Uri -Method 'POST' -Body $Body -ContentType $ContentType -Raw:$Raw -TimeoutSec $TimeoutSec -Retries $Retries
 }
 
 function ConvertTo-HrLocal {

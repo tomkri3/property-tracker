@@ -27,14 +27,15 @@ function Fmt([double]$v) { return $v.ToString('0.###', $ci) }
 function FmtGeo([double]$v) { return $v.ToString('0.#######', $ci) }
 
 # ---------- Overpass (2 logical queries; backoff + mirror fallback) ----------
-$endpoints = @('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter')
+$endpoints = @('https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter')
 function Invoke-Overpass([string]$ql) {
     $body = 'data=' + [Uri]::EscapeDataString($ql)
     $last = $null
     for ($round = 1; $round -le 3; $round++) {
         foreach ($ep in $endpoints) {
             try {
-                $txt = Invoke-HrPost -Uri $ep -Body $body -Raw
+                # client timeout must exceed the query's server-side [timeout:180]; rounds below do the retrying
+                $txt = Invoke-HrPost -Uri $ep -Body $body -Raw -TimeoutSec 200 -Retries 1
                 # an overloaded mirror answers 200 with an HTML/XML error page; only accept a JSON document with elements
                 if ($txt.TrimStart().StartsWith('{') -and $txt.Contains('"elements"')) { return @{ text = $txt; endpoint = $ep } }
                 $last = "non-JSON answer from $ep"

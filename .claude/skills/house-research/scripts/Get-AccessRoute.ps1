@@ -51,13 +51,14 @@ function Dist2($a, $b) { [Math]::Sqrt(($a[0] - $b[0]) * ($a[0] - $b[0]) + ($a[1]
 function Round1($v) { [Math]::Round([double]$v, 1) }
 
 # ---------- Overpass (single query, mirror fallback, non-JSON answers rejected) ----------
-$endpoints = @('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter')
+$endpoints = @('https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter')
 function Invoke-Overpass([string]$ql) {
     $body = 'data=' + [Uri]::EscapeDataString($ql); $last = $null
     for ($round = 1; $round -le 3; $round++) {
         foreach ($ep in $endpoints) {
             try {
-                $txt = Invoke-HrPost -Uri $ep -Body $body -Raw
+                # client timeout must exceed the query's server-side [timeout:120]; rounds below do the retrying
+                $txt = Invoke-HrPost -Uri $ep -Body $body -Raw -TimeoutSec 150 -Retries 1
                 if ($txt.TrimStart().StartsWith('{') -and $txt.Contains('"elements"')) { return $txt }
                 $last = "non-JSON answer from $ep"
             } catch { $last = $_.Exception.Message }

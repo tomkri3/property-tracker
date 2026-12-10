@@ -10,7 +10,7 @@ Work in a tab of your own. Close it at the end of the run.
 1. `navigate` to the listing URL, then `get_page_text`. This gives the description, parameter table and amenities.
 2. Run the structured-data probe below with `javascript_tool`. It returns candidate fields from JSON-LD, `__NEXT_DATA__`, `dataLayer` and meta tags. Its output omits URLs because query strings in output get blocked.
 3. Write `houses/<slug>/data/listing.json` yourself in the shape below. Use judgment: GPS from the object that also holds the address/locality, not from POIs or agency offices.
-4. If no GPS is present: resolve the address via RÚIAN in `scripts/Get-Cadastre.ps1 -Address`. If that fails too, ask the user to confirm the address.
+4. If no GPS is present: leave `gps` out of `listing.json`. `Invoke-Collectors.ps1` then resolves the address through `Resolve-HrAddress`, which handles "287", "287/7" and evidence numbers like "č.ev. 1". If that fails too, ask the user to confirm the address.
 
 ```js
 // structured-data probe: run on the listing page
@@ -25,7 +25,17 @@ out.jsonld=JSON.parse(JSON.stringify(out.jsonld).replace(/https?:[^"]*/g,'URL'))
 JSON.stringify(out).slice(0,12000)
 ```
 
-On Sreality, the listing's own GPS is in `__NEXT_DATA__` under `"locality":{"latitude":…,"longitude":…,…,"houseNumber":…}`. The other lat/lon pairs on the page belong to POIs and the agency.
+**Sreality:** skip the generic probe. Its output gets blocked ("Cookie/query string data"), as it did in the December 2026 run. Read the listing's own `locality` object directly instead. The first `"locality":{` in `__NEXT_DATA__` is the listing; the others belong to POIs and the agency.
+```js
+const t=document.getElementById('__NEXT_DATA__').textContent; const i=t.indexOf('"locality":{');
+t.slice(i,i+600).replace(/https?:[^"]*/g,'URL').replace(/[?&=]/g,' ')
+```
+If `houseNumber` is null, the page says "Lokalita je pouze orientační" and the pin is only approximate. In that case:
+1. List the RÚIAN address points within about 400 m of the pin (layer 1, `distance=400`).
+2. Pick the one that matches the listing: the street, or an evidence number (č.ev.) that the text names.
+3. Use that point as the GPS, with `precision: "address"` and the pin's offset in `from`.
+
+`Resolve-HrAddress` in the module does the address-to-point lookup when only an address is known.
 
 ### `data/listing.json` shape
 ```json
@@ -58,46 +68,73 @@ Never embed or link the photos in the dossier: they are copyrighted.
 ## Step 4 — land-registry LV numbers (public part, no sign-in)
 
 1. Open https://nahlizenidokn.cuzk.gov.cz/ZobrazObjekt.aspx?typ=parcela&id=<ISKN id of the house parcel> in the tab. Scripts get blocked by bot protection there; your own tab doesn't.
-2. Run the snippet below with the parcel ids from `data/cadastre.json` (house + touching parcels) and `data/access.json` (route parcels).
-3. If the user's browser is signed in, the snippet also classifies owner TYPE. It never returns a private person's name.
+2. Run the snippet below with the parcel ids from `data/cadastre.json` (house + touching parcels) and `data/access.json` (every parcel on every route).
+3. Without a sign-in it returns LV, area and land type. **Signed in** (step 5) it also returns owner type and count, the state-property manager, and restriction, record and price-proceeding types.
+4. **It never returns a private person's name.** The owner table is read in the page, and only legal-entity names leave it. Restrictions are read from the type column only, so beneficiaries never leave the page either.
+5. The tool output is cut off after about 1,000 characters. So the snippet returns one short line per parcel and keeps the full result in `window.__regS`. Read it in 900-character slices in one `browser_batch`: `window.__regS.slice(0,900)`, `slice(900,1800)`, and so on (`chars=` gives the total).
 
 ```js
-// fill ids: {"<parcel number>": <ISKN id>, ...}
-const ids = {/*"2613/2":783247833*/};
+// land-registry snippet v2 (tested 2026-12-10). Fill ids: {"<parcel number>": <ISKN id>, ...}
+const ids = {/*"3134/4":795254833*/};
+const LEGAL = /(statutární město|město |obec |česká republika|kraj|s\.r\.o\.|a\.s\.|s\.p\.|státní podnik|z\.s\.|z\.ú\.|o\.p\.s\.|družstvo|v\.o\.s\.|k\.s\.|spol\. s r\.)/i;
+const typeOf = e => /město|obec/i.test(e)?'city':/česká republika|státní/i.test(e)?'state':/kraj/i.test(e)?'region':'company';
+const STOP = '(?= Generování| Ukázka| Způsob| Druh| Součástí| Nemovitost| Typ| Zobrazen|$)';
 const out = {};
 for (const [k,id] of Object.entries(ids)) {
   try {
     const h = await fetch('/ZobrazObjekt.aspx?typ=parcela&id='+id).then(r=>r.text());
     const d = new DOMParser().parseFromString(h,'text/html');
-    const t = (d.querySelector('#content')||d.body).innerText.replace(/\s+/g,' ');
-    const pick = re => { const m=t.match(re); return m?m[1].trim():null; };
-    const own = pick(/Vlastnické právo\s*Podíl\s*(.+?)(?= Způsob ochrany| Seznam BPEJ| Omezení|$)/);
-    let owner_type = null, owner_entity = null;
-    if (own) {
-      const legal = own.match(/(Statutární město[^,]*|Město [^,]*|Obec [^,]*|Česká republika[^,]*|[^,]*kraj[^,]*|[^,]*(s\.r\.o\.|a\.s\.|s\.p\.|státní podnik|spol\. s r\.o\.|z\.s\.|družstvo|v\.o\.s\.)[^,]*)/i);
-      if (legal) { owner_entity = legal[0].trim(); owner_type = /město|obec/i.test(owner_entity)?'city':/Česká republika|státní/i.test(owner_entity)?'state':/kraj/i.test(owner_entity)?'region':'company'; }
-      else owner_type = 'private';
+    const root = d.querySelector('#content')||d.body;
+    const all = root.innerText.replace(/\s+/g,' ');
+    const pick = re => { const m=all.match(re); return m?m[1].trim():null; };
+    const before = t => { const r=d.createRange(); r.setStart(root,0); r.setEndBefore(t); return r.toString().replace(/\s+/g,' ').slice(-300); };
+    const rec = { iskn_id:id, signed_in: !/vyřešte CAPTCHA/.test(all), lv:pick(/Číslo LV:\s*([0-9]+)/), ku:pick(/Katastrální území:\s*(.+?\[[0-9]+\])/),
+      area_m2:+pick(/Výměra \[m2\]:\s*([0-9]+)/), druh:pick(new RegExp('Druh pozemku:\\s*(.+?)'+STOP)), vyuziti:pick(new RegExp('Způsob využití:\\s*(.+?)'+STOP)),
+      owner_type:null, owner_entity:null, owner_count:null, owner_shares:[], owner_sjm:false, manager_entity:null,
+      restrictions:[], other_records:[], protection:[], price_records:+(pick(/cenový údaj \(celkem ([0-9]+)\)/)||0), price_proceedings:[] };
+    for (const t of root.querySelectorAll('table')) {
+      const ths = [...t.querySelectorAll('th')].map(x=>x.innerText.trim());
+      if (ths.includes('Vlastnické právo')) {            // owner table: only legal-entity names leave the page
+        let sec='', own=[], mgr=[];
+        for (const tr of t.querySelectorAll('tr')) {
+          const th=tr.querySelector('th'); if (th) { sec=th.innerText.trim(); continue; }
+          const c=[...tr.querySelectorAll('td')].map(x=>x.innerText.trim()); if (!c.length) continue;
+          const legal=LEGAL.test(c[0]); const row={legal, entity: legal?c[0].split(',')[0].trim():null, sjm:/^SJM/.test(c[0]), share:c[1]||null};
+          (/hospodaření|hospodařit|správ/i.test(sec)?mgr:own).push(row);   // "Právo hospodaření s majetkem státu" = manager, not owner
+        }
+        const le = own.filter(o=>o.legal);
+        rec.owner_count = own.length; rec.owner_shares = own.map(o=>o.share).filter(Boolean); rec.owner_sjm = own.some(o=>o.sjm);
+        rec.owner_type = !own.length ? 'unknown' : le.length===own.length ? typeOf(le[0].entity) : le.length ? 'mixed' : 'private';
+        rec.owner_entity = le.length && le.length===own.length ? le.map(o=>o.entity).join('; ') : null;
+        rec.manager_entity = mgr.filter(o=>o.legal).map(o=>o.entity).join('; ') || (mgr.length?'private':null);
+        continue;
+      }
+      const sect = before(t);
+      const at = Math.max(...['Omezení vlastnického práva','Jiné zápisy','Způsob ochrany','cenový údaj'].map(s=>sect.lastIndexOf(s)));
+      const label = at<0 ? '' : sect.slice(at, at+30);
+      const first = [...t.querySelectorAll('tr')].map(tr=>tr.querySelector('td')).filter(Boolean).map(td=>td.innerText.trim().replace(/\s+/g,' '));
+      if (/^Omezení/.test(label)) rec.restrictions = first;      // type column only
+      else if (/^Jiné/.test(label)) rec.other_records = first;
+      else if (/^Způsob/.test(label)) rec.protection = first;
+      else if (/^cenový/.test(label)) rec.price_proceedings = [...t.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('td')].map(x=>x.innerText.trim())).filter(r=>r.length).map(r=>({proceeding:r[0], filed:r[1]||null}));
     }
-    out[k] = { iskn_id:id, lv:pick(/Číslo LV:\s*([0-9]+)/), area_m2:+pick(/Výměra \[m2\]:\s*([0-9]+)/),
-      druh:pick(/Druh pozemku:\s*(.+?)(?= Ukázka| Způsob| Součástí| Nemovitost| Typ| Zobrazen|$)/),
-      vyuziti:pick(/Způsob využití:\s*(.+?)(?= Druh| Ukázka| Nemovitost| Součástí| Zobrazen|$)/),
-      owner_type, owner_entity,
-      restrictions: pick(/Omezení vlastnického práva\s*(?:Typ\s*)?(.+?)(?= Jiné zápisy| Řízení|$)/),
-      other_records: pick(/Jiné zápisy\s*(?:Typ\s*)?(.+?)(?= Řízení|$)/),
-      price_records: pick(/cenový údaj \(celkem ([0-9]+)\)/) };
+    out[k] = rec;
   } catch(e) { out[k] = { iskn_id:id, error:String(e) }; }
 }
-JSON.stringify(out)
+window.__reg = out; window.__regS = JSON.stringify(out);
+Object.entries(out).map(([k,v])=>[k,v.lv,v.owner_type,v.owner_count,v.manager_entity||'-',(v.restrictions||[]).length,(v.other_records||[]).length,v.price_records].join('|')).join('\n')+'\nchars='+window.__regS.length
 ```
 
 LV numbers are per cadastral area: `LV 10001` was the city of Havířov's title deed in k.ú. Dolní Suchá, but the same number can belong to anyone elsewhere. So never infer an owner from an LV number alone. A signed-in view or a sibling parcel whose owner is known settles it.
 
-## Step 5 — the user's signed-in view
+`owner_type: "mixed"` means private persons and legal entities share the title. Record it in `registry.json` as `private` and add a note: `Test-Dossier` accepts only own, city, state, company, private and unknown.
 
-Owner, restrictions and transfers need a CAPTCHA or a sign-in, and Claude never solves CAPTCHAs. Ask with AskUserQuestion, giving the direct links, for:
+## Step 5 — the signed-in view (the user signs in, never Claude)
 
-1. The house parcel page: the owner section, *Omezení vlastnického práva*, *Jiné zápisy*, and the price-record proceeding (its V-number and dates).
-2. Every route or neighbouring parcel whose owner is still unknown and matters for access.
+Owner, restrictions and transfers need a CAPTCHA or a sign-in, and Claude never solves CAPTCHAs or types credentials. Ask with AskUserQuestion and offer two ways:
+
+- **Sign in yourself in Chrome (preferred, used in the second run):** the user signs in to Nahlížení in the same Chrome profile. Then rerun the step 4 snippet with every house and route parcel. It covers 20+ parcels in one call. Afterwards, close your tab and tell the user they may want to sign out.
+- **Paste:** the user pastes, for the house parcel and every route or neighbouring parcel whose owner is unknown, the owner section, *Omezení vlastnického práva*, *Jiné zápisy* and the price-record proceeding (its V-number and dates).
 
 Record into `data/registry.json` (shape in `design.md`):
 - owner **type** and count, and legal-entity names

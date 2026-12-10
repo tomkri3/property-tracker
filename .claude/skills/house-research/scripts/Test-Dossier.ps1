@@ -35,7 +35,10 @@ $OWNERS = @('own', 'city', 'state', 'company', 'private', 'unknown')
 $PARTKEYS = @('p', 'sm', 'an', 'ul', 'ol', 'table', 'box')
 
 function Test-RichText([string]$s, [string]$path) {
-  foreach ($m in [regex]::Matches($s, '\{([A-Za-z]+)\}')) { if ($TAGS -notcontains $m.Groups[1].Value) { Fail "${path}: unknown inline token {$($m.Groups[1].Value)}" } }
+  foreach ($m in [regex]::Matches($s, '\{([A-Za-z]+)\}')) {
+    $tok = $m.Groups[1].Value
+    if ($path -like 'footer.*' -and $tok -ceq 'd') { continue }   # data-contract: {d} in footer = meta.asOf
+    if ($TAGS -notcontains $tok) { Fail "${path}: unknown inline token {$tok}" } }
   if (([regex]::Matches($s, '\*\*')).Count % 2 -ne 0) { Fail "${path}: unbalanced ** bold markers" }
   if ($s -match '<[a-zA-Z/]') { Fail "${path}: contains HTML (use plain text, **bold** and {TAG} tokens only)" }
 }

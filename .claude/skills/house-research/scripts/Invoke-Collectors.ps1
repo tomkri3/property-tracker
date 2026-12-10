@@ -47,13 +47,8 @@ elseif (Has $L 'address') {
     Write-Host "No GPS in listing.json; resolving address in RUIAN: $addrText"
     try {
         $a = $L.address
-        $w = "nespravny IS NULL AND cislodomovni=$([int]$a.house_no)"
-        if ($a.street) { $w += " AND adresa LIKE '%" + ([string]$a.street).Replace("'", "''") + "%'" }
-        if ($a.city) { $w += " AND adresa LIKE '%" + ([string]$a.city).Replace("'", "''") + "%'" }
-        $q = @{ f = 'json'; where = $w; outFields = 'kod,adresa'; returnGeometry = 'true'; outSR = '4326'; resultRecordCount = '5' }
-        $r = Invoke-HrGet -Uri 'https://ags.cuzk.cz/arcgis/rest/services/RUIAN/MapServer/1/query' -Query $q
-        $hit = @($r.features)
-        if ($hit.Count -ge 1) { $lat = [double]$hit[0].geometry.y; $lon = [double]$hit[0].geometry.x; Write-Host "RUIAN address point: $lat, $lon ($($hit[0].attributes.adresa); $($hit.Count) hit(s))" }
+        $hit = Resolve-HrAddress -Street ([string]$a.street) -HouseNo ([string]$a.house_no) -City ([string]$a.city)
+        if ($hit) { $lat = $hit.lat; $lon = $hit.lon; Write-Host "RUIAN address point: $lat, $lon ($($hit.adresa); $($hit.hits) hit(s))" }
     } catch { Write-Host "Address lookup failed: $($_.Exception.Message)" }
 }
 if ($null -eq $lat) { throw 'No GPS in listing.json and the address could not be resolved. Ask the user to confirm the address or GPS.' }

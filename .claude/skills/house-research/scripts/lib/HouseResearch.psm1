@@ -106,4 +106,26 @@ function New-HrResult {
     return [ordered]@{ status = $Status; query = $Query; data = $Data; error = $ErrorText; at = (Get-Date).ToString('s') }
 }
 
-Export-ModuleMember -Function Invoke-HrGet, Invoke-HrPost, ConvertTo-HrLocal, Get-HrDistance, Write-HrJson, Read-HrJson, New-HrResult
+# Resolves a listing address to a RUIAN address point (layer 1). HouseNo may be "287", "287/7"
+# (house number / street number) or an evidence number such as "c.ev. 1" / "ev. 1" (any spelling
+# containing "ev"). Returns @{ lat; lon; adresa; hits } for the first hit, or $null.
+function Resolve-HrAddress {
+    param([string]$Street, [string]$HouseNo, [string]$City)
+    $w = 'nespravny IS NULL'
+    $m = [regex]::Match([string]$HouseNo, '[0-9]+')
+    if ($m.Success) {
+        $n = [int]$m.Value
+        $w += " AND cislodomovni=$n"
+        # RUIAN writes evidence numbers as "c.ev. N," (with a hacek); match the ASCII tail only.
+        if ($HouseNo -match '(?i)ev') { $w += " AND adresa LIKE '%ev. $n,%'" } else { $w += " AND adresa NOT LIKE '%ev. %'" }
+    }
+    if ($Street) { $w += " AND adresa LIKE '%" + $Street.Replace("'", "''") + "%'" }
+    if ($City) { $w += " AND adresa LIKE '%" + $City.Replace("'", "''") + "%'" }
+    $q = @{ f = 'json'; where = $w; outFields = 'kod,adresa'; returnGeometry = 'true'; outSR = '4326'; resultRecordCount = '5' }
+    $r = Invoke-HrGet -Uri 'https://ags.cuzk.cz/arcgis/rest/services/RUIAN/MapServer/1/query' -Query $q
+    $hit = @($r.features)
+    if ($hit.Count -lt 1) { return $null }
+    return @{ lat = [double]$hit[0].geometry.y; lon = [double]$hit[0].geometry.x; adresa = $hit[0].attributes.adresa; hits = $hit.Count }
+}
+
+Export-ModuleMember -Function Invoke-HrGet, Invoke-HrPost, ConvertTo-HrLocal, Get-HrDistance, Write-HrJson, Read-HrJson, New-HrResult, Resolve-HrAddress

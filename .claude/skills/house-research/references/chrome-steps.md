@@ -37,6 +37,10 @@ If `houseNumber` is null, the page says "Lokalita je pouze orientační" and the
 
 `Resolve-HrAddress` in the module does the address-to-point lookup when only an address is known.
 
+**When the listing hides the address** (December 2026 lessons):
+- `inaccuracyType: "street"` (street known, no number): list the street's RÚIAN address points and compare each building's attributes with the listing: built-up area, completion year, floors, utilities. Then check for a house number visible in the photos. Martinov was pinned this way in a few minutes.
+- `entityType: "municipality"` (only the town): ask the user at intake to get the street or parcel numbers from the agency. Petřvald took more than 10 agent runs without a result. They covered RÚIAN attribute matching, parcel-sum enumeration, public notices, orthophoto sector scans, ZABAGED forest-edge contact sheets and mapy.com 3D. An unregistered building and drone photos taken from an unknown direction defeat all of these.
+
 ### `data/listing.json` shape
 ```json
 {
@@ -70,14 +74,15 @@ Never embed or link the photos in the dossier: they are copyrighted.
 1. Open https://nahlizenidokn.cuzk.gov.cz/ZobrazObjekt.aspx?typ=parcela&id=<ISKN id of the house parcel> in the tab. Scripts get blocked by bot protection there; your own tab doesn't.
 2. Run the snippet below with the parcel ids from `data/cadastre.json` (house + touching parcels) and `data/access.json` (every parcel on every route).
 3. Without a sign-in it returns LV, area and land type. **Signed in** (step 5) it also returns owner type and count, the state-property manager, and restriction, record and price-proceeding types.
-4. **It never returns a private person's name.** The owner table is read in the page, and only legal-entity names leave it. Restrictions are read from the type column only, so beneficiaries never leave the page either.
+4. **It never returns a private person's name.** The owner table is read in the page, and only legal-entity names leave it. Restrictions and records are read from the type column only, and `clean` cuts everything after " - ": some record types carry a person's name there. An insolvency record ("Rozhodnutí o úpadku … - <name>") leaked a name through v2 in December 2026.
 5. The tool output is cut off after about 1,000 characters. So the snippet returns one short line per parcel and keeps the full result in `window.__regS`. Read it in 900-character slices in one `browser_batch`: `window.__regS.slice(0,900)`, `slice(900,1800)`, and so on (`chars=` gives the total).
 
 ```js
-// land-registry snippet v2 (tested 2026-12-10). Fill ids: {"<parcel number>": <ISKN id>, ...}
+// land-registry snippet v3 (v2 tested 2026-12-10; v3 adds clean, BPEJ skip, more legal forms). Fill ids: {"<parcel number>": <ISKN id>, ...}
 const ids = {/*"3134/4":795254833*/};
-const LEGAL = /(statutární město|město |obec |česká republika|kraj|s\.r\.o\.|a\.s\.|s\.p\.|státní podnik|z\.s\.|z\.ú\.|o\.p\.s\.|družstvo|v\.o\.s\.|k\.s\.|spol\. s r\.)/i;
-const typeOf = e => /město|obec/i.test(e)?'city':/česká republika|státní/i.test(e)?'state':/kraj/i.test(e)?'region':'company';
+const LEGAL = /(statutární město|město |městský obvod|obec |česká republika|kraj|s\.r\.o\.|a\.s\.|s\.p\.|státní podnik|státní organizace|příspěvková organizace|z\.s\.|z\.ú\.|o\.p\.s\.|družstvo|v\.o\.s\.|k\.s\.|spol\. s r\.)/i;
+const typeOf = e => /město|obec|městský obvod/i.test(e)?'city':/česká republika|státní/i.test(e)?'state':/kraj/i.test(e)?'region':'company';
+const clean = s => s.replace(/\s+-\s+.*$/, '');   // record types may end in " - <person's name>"
 const STOP = '(?= Generování| Ukázka| Způsob| Druh| Součástí| Nemovitost| Typ| Zobrazen|$)';
 const out = {};
 for (const [k,id] of Object.entries(ids)) {
@@ -109,10 +114,11 @@ for (const [k,id] of Object.entries(ids)) {
         rec.manager_entity = mgr.filter(o=>o.legal).map(o=>o.entity).join('; ') || (mgr.length?'private':null);
         continue;
       }
+      if (ths.includes('BPEJ')) continue;                  // soil-quality codes, listed under "Způsob ochrany" but not a protection type
       const sect = before(t);
       const at = Math.max(...['Omezení vlastnického práva','Jiné zápisy','Způsob ochrany','cenový údaj'].map(s=>sect.lastIndexOf(s)));
       const label = at<0 ? '' : sect.slice(at, at+30);
-      const first = [...t.querySelectorAll('tr')].map(tr=>tr.querySelector('td')).filter(Boolean).map(td=>td.innerText.trim().replace(/\s+/g,' '));
+      const first = [...t.querySelectorAll('tr')].map(tr=>tr.querySelector('td')).filter(Boolean).map(td=>clean(td.innerText.trim().replace(/\s+/g,' ')));
       if (/^Omezení/.test(label)) rec.restrictions = first;      // type column only
       else if (/^Jiné/.test(label)) rec.other_records = first;
       else if (/^Způsob/.test(label)) rec.protection = first;

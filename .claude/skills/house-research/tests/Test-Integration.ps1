@@ -84,7 +84,7 @@ if (Test-Path -LiteralPath $cpath) {
 }
 [IO.File]::WriteAllText((Join-Path $out 'narrative.json'), $nar, (New-Object Text.UTF8Encoding($false)))
 Copy-Item -LiteralPath (Join-Path $ex 'data\registry.json') -Destination (Join-Path $data 'registry.json') -Force
-$bc = Invoke-Ps 'Build-Dossier.ps1' @('-HouseDir', $out, '-ForbiddenNames', 'Zzz Testname;Qqq Othername')
+$bc = Invoke-Ps 'Build-Dossier.ps1' @('-HouseDir', $out, '-ForbiddenNames', 'Zzz Testname;Qqq Othername', '-NoArchive')
 Check 'Build-Dossier (incl. Test-Dossier) exit code 0' ($bc -eq 0) "exit $bc"
 $tc = Invoke-Ps 'Test-Dossier.ps1' @('-HouseDir', $out)
 Check 'Test-Dossier exit code 0' ($tc -eq 0) "exit $tc"

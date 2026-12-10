@@ -75,6 +75,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\Build-Dossie
 Under `powershell -File`, separate the names with `;`: a comma list arrives as one string.
 `-Publishable` strips private registry detail from the embedded data. The build runs `Test-Dossier.ps1` and must pass.
 
+A publishable build that passes is also stored as HTML at `dossiers/<slug>/<yyyy-MM-dd>.html` plus `latest.html`. That gives a dated history per property, readable offline. `-NoArchive` skips it, and non-publishable builds, like the writer's draft iterations, never archive.
+
+`dossiers/` is committed. The user chose on 2026-12-10 to keep dossiers in the repo even though it is **public on GitHub**. That is exactly why only `-Publishable` builds that passed the forbidden-names check land there.
+
 Then publish:
 1. Call the artifacts `guide` once per session (intent `other`, topic `pages`). The template already meets its page rules.
 2. Call `publish_files` with `houses\<slug>\index.html` as `index.html`, title `<Street> <number> dossier` and icon `house`.
@@ -85,6 +89,10 @@ Then publish:
 Give the user the link and the top findings: open with the decisive ones, list the open items, and say what needs an office or an inspection.
 - Ask for corrections and extra checks before calling it final.
 - If they want more research, run another researcher round on the listed gaps only, then rerun the writer on the changed sections and rebuild.
+
+When the user accepts the final draft:
+1. Commit `dossiers/<slug>/`, on a branch when the repo is on `main`, with the message "Add dossier <slug> <date>".
+2. Push it. The repo is public, so confirm the push in that same final question.
 
 ## Files
 

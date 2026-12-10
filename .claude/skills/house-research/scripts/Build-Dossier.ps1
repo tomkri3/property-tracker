@@ -12,12 +12,19 @@
 .PARAMETER ForbiddenNames
   Private names the page must not contain (case-insensitive), passed to Test-Dossier on every run. Give them on the command
   line only, never on disk. Under powershell -File separate several names with ';' (e.g. -ForbiddenNames 'Name One;Name Two').
+.PARAMETER ArchiveDir
+  Where a publishable build that passes Test-Dossier is also stored as HTML: <ArchiveDir>\<slug>\<yyyy-MM-dd>.html plus
+  latest.html. Default: <repo>\dossiers (committed; the repo is public, so only -Publishable builds are archived).
+.PARAMETER NoArchive
+  Skip the HTML archive copy.
 #>
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string]$HouseDir,
   [switch]$Publishable,
-  [string[]]$ForbiddenNames = @()
+  [string[]]$ForbiddenNames = @(),
+  [string]$ArchiveDir,
+  [switch]$NoArchive
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Web.Extensions
@@ -184,4 +191,21 @@ if (Test-Path -LiteralPath $fn) { $names += @(Get-Content -LiteralPath $fn -Enco
 & (Join-Path $PSScriptRoot 'Test-Dossier.ps1') -HouseDir $HouseDir -ForbiddenNames $names
 $code = $LASTEXITCODE
 if ($problems.Count -gt 0) { $code = 1 }
+
+# ---- HTML archive: only publishable builds that passed every check ----
+if (-not $NoArchive) {
+  if (-not $Publishable) { Write-Host '  archive: skipped (not -Publishable)' }
+  elseif ($code -ne 0) { Write-Host '  archive: skipped (checks failed)' -ForegroundColor Yellow }
+  else {
+    if (-not $ArchiveDir) { $ArchiveDir = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $SkillRoot))) 'dossiers' }
+    $slug = [string](Get-Dig $meta @('slug') (Split-Path -Leaf (Resolve-Path -LiteralPath $HouseDir).Path))
+    $slug = ($slug.ToLowerInvariant() -replace '[^a-z0-9-]+', '-').Trim('-')
+    $dir = Join-Path $ArchiveDir $slug
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+    $dated = Join-Path $dir ($generated + '.html')
+    [IO.File]::WriteAllText($dated, $html, $utf8)
+    [IO.File]::WriteAllText((Join-Path $dir 'latest.html'), $html, $utf8)
+    Write-Host ("  archive: {0} (+ latest.html)" -f $dated)
+  }
+}
 exit $code

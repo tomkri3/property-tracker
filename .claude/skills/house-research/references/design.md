@@ -12,7 +12,7 @@ The skill turns one property listing link into a fixed-layout, bilingual (EN/CS)
 | 4 | LV numbers for parcels (public part of Nahlížení do KN) | main session (Chrome JS snippet) | `data/registry.json` (lv, land type) |
 | 5 | Owner type, restrictions and transfers from the user's signed-in view | user pastes → main session | `data/registry.json` (types only, never private names) |
 | 6 | Writer | 1 Sonnet agent | `narrative.json` |
-| 7 | Assemble + render + validate | `Build-Dossier.ps1`, `Test-Dossier.ps1` | `dossier.json`, `index.html` |
+| 7 | Assemble + render + validate | `Build-Dossier.ps1`, `Test-Dossier.ps1` | `dossier.json`, `index.html`; publishable builds also go to `dossiers/<slug>/<date>.html` + `latest.html` (committed) |
 | 8 | Publish the artifact and declare `{db:{}, user:{}}` | main session | artifact URL |
 
 `<slug>` = ASCII kebab case of street + house number + municipality, e.g. `pod-svahem-287-havirov`.

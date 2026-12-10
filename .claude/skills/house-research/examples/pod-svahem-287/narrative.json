@@ -1,0 +1,3175 @@
+{
+  "contract": "house-dossier/1",
+  "meta": {
+    "slug": "pod-svahem-287-havirov",
+    "brand": "Pod Svahem 287",
+    "title": "Pod Svahem 287, Havířov",
+    "asOf": "2026-12-09",
+    "description": "Bilingual (English/Czech) due-diligence dossier on a 1970 house in Havířov-Dolní Suchá being considered for purchase and energy renovation. It has an interactive cadastral-style plot and neighbourhood map, an energy-cost calculator, a tickable due-diligence checklist and an asking-price scatter chart. Styled like a cadastral map: white paper, fine black parcel lines, blue stream, green forest, red only for red flags."
+  },
+  "header": {
+    "finding": {
+      "en": "Advertised as a renovated family house; registered as a 1970 recreation building inside an undermined coal-mining area.",
+      "cs": "Inzerováno jako zrekonstruovaný rodinný dům; v katastru vedeno jako rekreační stavba z roku 1970 uvnitř poddolovaného území."
+    },
+    "meta": {
+      "en": "Research as of 9 Dec 2026 · listing published 25 Nov 2026 · public sources only · not financial or legal advice.",
+      "cs": "Stav šetření k 9. 12. 2026 · inzerát zveřejněn 25. 11. 2026 · pouze veřejné zdroje · nejde o finanční ani právní poradenství."
+    },
+    "keyFigures": [
+      {
+        "value": "5 999 997 CZK",
+        "label": {
+          "en": "asking price · listed 25 Nov 2026",
+          "cs": "nabídková cena · zveřejněno 25. 11. 2026"
+        }
+      },
+      {
+        "value": "71 429 CZK/m²",
+        "label": {
+          "en": "= Havířov median asking price of 60–120 m² houses (n=9, includes this house)",
+          "cs": "= medián nabídkových cen domů 60–120 m² v Havířově (n=9, včetně tohoto)"
+        }
+      },
+      {
+        "value": "1970",
+        "label": {
+          "en": "completed (cadastre)",
+          "cs": "dokončeno (katastr)"
+        }
+      },
+      {
+        "value": {
+          "en": "Recreation",
+          "cs": "Rekreační"
+        },
+        "label": {
+          "en": "registered use: stavba pro rodinnou rekreaci",
+          "cs": "evidované využití: stavba pro rodinnou rekreaci"
+        },
+        "flag": true
+      },
+      {
+        "value": "371 vs 475 m²",
+        "label": {
+          "en": "plot offered vs. land on LV 182",
+          "cs": "nabízený pozemek vs. pozemky na LV 182"
+        },
+        "flag": true
+      },
+      {
+        "value": {
+          "en": "Label G",
+          "cs": "Třída G"
+        },
+        "label": {
+          "en": "no energy certificate supplied (what the law prints)",
+          "cs": "průkaz nepředložen (třída, kterou zákon předepisuje)"
+        }
+      }
+    ]
+  },
+  "map": {
+    "houseLabel": "Pod Svahem 287",
+    "hatch": {
+      "en": "hatch: whole extent lies inside the undermined area \"Dolní Suchá\" and the mining area (dobývací prostor)",
+      "cs": "šrafa: celý výřez leží v poddolovaném území „Dolní Suchá“ a v dobývacím prostoru"
+    },
+    "intro": {
+      "en": "The whole map lies in the undermined area and mining area (hatch).",
+      "cs": "Celá mapa leží v poddolovaném a dobývacím území (šrafa)."
+    },
+    "houseInfo": {
+      "en": "**Pod Svahem 287/7** · č.p. 287 · recreation building, 1970, built-up area 68 m² (listing: 50 m²).",
+      "cs": "**Pod Svahem 287/7** · č.p. 287 · rekreační stavba, 1970, zastavěná plocha 68 m² (inzerát: 50 m²)."
+    },
+    "towerNote": {
+      "en": "Voltage is not recorded in the map data (likely 22 kV); nearest mapped line 70 m. The pole beside the house is probably low voltage.",
+      "cs": "Napětí není v mapových datech zaznamenáno (pravděpodobně 22 kV); nejbližší vedení 70 m. Sloup u domu je pravděpodobně nízké napětí."
+    }
+  },
+  "claims": {
+    "intro": {
+      "en": "What the advertisement says, what the public registers and the photos show, and whether the two agree. Listing statements are paraphrased claims, not facts.",
+      "cs": "Co tvrdí inzerát, co ukazují veřejné rejstříky a fotografie a zda si odpovídají. Údaje z inzerátu jsou jen parafrázovaná tvrzení."
+    },
+    "rows": [
+      {
+        "topic": {
+          "en": "Building type",
+          "cs": "Druh stavby"
+        },
+        "listing": {
+          "en": "Family house, renovated",
+          "cs": "Rodinný dům, zrekonstruovaný"
+        },
+        "record": {
+          "en": "Cadastre and RÚIAN: \"stavba pro rodinnou rekreaci\" (recreation building) with číslo popisné 287; the neighbouring č.p. 278 is recorded as a family house.",
+          "cs": "Katastr a RÚIAN: „stavba pro rodinnou rekreaci“ s číslem popisným 287; sousední č.p. 278 je evidováno jako rodinný dům."
+        },
+        "status": "contradicts",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Year built",
+          "cs": "Rok výstavby"
+        },
+        "listing": {
+          "en": "Not stated",
+          "cs": "Neuvedeno"
+        },
+        "record": {
+          "en": "Completed 31 Dec 1970 (RÚIAN). Year and scope of the \"extensive reconstruction\" are not given anywhere.",
+          "cs": "Dokončeno 31. 12. 1970 (RÚIAN). Rok a rozsah „rozsáhlé rekonstrukce“ nejsou nikde uvedeny."
+        },
+        "status": "unverified",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Usable / built-up area",
+          "cs": "Užitná / zastavěná plocha"
+        },
+        "listing": {
+          "en": "84 m² usable, 50 m² built-up",
+          "cs": "84 m² užitná, 50 m² zastavěná"
+        },
+        "record": {
+          "en": "Built-up area 68 m² in RÚIAN (+18 m²). Usable area is not in any register; room-height rules may reduce it in the attic.",
+          "cs": "Zastavěná plocha 68 m² v RÚIAN (+18 m²). Užitná plocha není v žádném rejstříku; pravidla o výšce místností ji mohou v podkroví snížit."
+        },
+        "status": "contradicts",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Plot",
+          "cs": "Pozemek"
+        },
+        "listing": {
+          "en": "371 m²",
+          "cs": "371 m²"
+        },
+        "record": {
+          "en": "371 m² = parcels 2613/2 (203) + 2613/3 (168). LV 182 holds 475 m²; the track strip (46) and stream bed (58) are not in the offer as advertised.",
+          "cs": "371 m² = parcely 2613/2 (203) + 2613/3 (168). LV 182 obsahuje 475 m²; pruh cesty (46) a koryto (58) nejsou v inzerované nabídce."
+        },
+        "status": "partly",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Sewage",
+          "cs": "Odpadní vody"
+        },
+        "listing": {
+          "en": "Own ČOV (one rendering: \"shared\")",
+          "cs": "Vlastní ČOV (jedna verze textu: „společná“)"
+        },
+        "record": {
+          "en": "RÚIAN: \"žumpa, jímka, septik\" (cesspit/septic), not a ČOV. Two round lids seen in the lawn. No permit seen.",
+          "cs": "RÚIAN: „žumpa, jímka, septik“, nikoli ČOV. Na trávníku dvě kruhová víka. Žádné povolení nedoloženo."
+        },
+        "status": "contradicts",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Water",
+          "cs": "Voda"
+        },
+        "listing": {
+          "en": "Public water mains",
+          "cs": "Veřejný vodovod"
+        },
+        "record": {
+          "en": "RÚIAN: \"nezjištěno\" (not determined); the neighbour č.p. 278 is recorded without water supply.",
+          "cs": "RÚIAN: „nezjištěno“; sousední č.p. 278 je evidováno bez vodovodu."
+        },
+        "status": "unverified",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Energy label",
+          "cs": "Energetický štítek"
+        },
+        "listing": {
+          "en": "G, \"extremely inefficient\"",
+          "cs": "G, „mimořádně nehospodárná“"
+        },
+        "record": {
+          "en": "G is the class an agent must print if no certificate (PENB) was supplied. No PENB shown.",
+          "cs": "G je třída, kterou musí makléř uvést, nebyl-li předložen průkaz (PENB). Žádný PENB nepředložen."
+        },
+        "status": "unverified",
+        "conf": "LIKELY"
+      },
+      {
+        "topic": {
+          "en": "Access road",
+          "cs": "Příjezdová cesta"
+        },
+        "listing": {
+          "en": "Unpaved; \"access\" presented as given",
+          "cs": "Nezpevněná; příjezd prezentován jako samozřejmost"
+        },
+        "record": {
+          "en": "Photos show a gravel/earth track. Every route to a public road crosses parcel 2649, owned by a private company, with no easement registered; city parcel 2620 is a dead-end verge. Only the vehicle track (about 704 m) is continuous, about 630 m of it on company land.",
+          "cs": "Fotografie ukazují štěrkovou/hliněnou cestu. Každá cesta k veřejné komunikaci vede přes parcelu 2649 soukromé společnosti bez zapsaného věcného břemene; městská parcela 2620 je slepý pruh. Souvislá je jen cesta pro vozidla (asi 704 m), z toho asi 630 m po pozemcích společnosti."
+        },
+        "status": "contradicts",
+        "conf": "VERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Promised new access",
+          "cs": "Slíbený nový příjezd"
+        },
+        "listing": {
+          "en": "New access from the estate road in about two years",
+          "cs": "Nový příjezd od sídlištní komunikace asi za dva roky"
+        },
+        "record": {
+          "en": "No trace in the zoning drawings or 2026 council resolutions read; not contradicted either.",
+          "cs": "Žádná stopa v přečtených výkresech územního plánu ani usneseních rady z roku 2026; není ani vyvráceno."
+        },
+        "status": "unverified",
+        "conf": "UNVERIFIED"
+      },
+      {
+        "topic": {
+          "en": "Garage / carport",
+          "cs": "Garáž / přístřešek"
+        },
+        "listing": {
+          "en": "Garage and carport",
+          "cs": "Garáž a přístřešek"
+        },
+        "record": {
+          "en": "Photos show a separate flat-roof garage and a carport. RÚIAN registers only one building on the plot. Probably unregistered.",
+          "cs": "Fotografie ukazují samostatnou garáž s plochou střechou a přístřešek. RÚIAN eviduje na pozemku jen jednu budovu. Pravděpodobně nezapsáno."
+        },
+        "status": "contradicts",
+        "conf": "LIKELY"
+      },
+      {
+        "topic": {
+          "en": "Renovation date and insulation",
+          "cs": "Rekonstrukce a zateplení"
+        },
+        "listing": {
+          "en": "\"Extensive\", fully insulated with 20 cm EPS, no year",
+          "cs": "„Rozsáhlá“, plně zateplená 20 cm EPS, bez roku"
+        },
+        "record": {
+          "en": "Photos: new render on insulation, new windows and radiators, consistent. Thickness, year, permit, roof, attic floor and basement insulation not shown.",
+          "cs": "Fotografie: nová omítka na zateplení, nová okna a radiátory, tedy konzistentní. Tloušťka, rok, povolení, střecha, podlaha půdy a sklep nedoloženy."
+        },
+        "status": "partly",
+        "conf": "OBSERVED"
+      },
+      {
+        "topic": {
+          "en": "Heating and hot water",
+          "cs": "Vytápění a teplá voda"
+        },
+        "listing": {
+          "en": "Heat pump + fireplace, electric; hot water by electric boiler",
+          "cs": "Tepelné čerpadlo + krb, elektřina; teplá voda elektrickým bojlerem"
+        },
+        "record": {
+          "en": "Photos: one outdoor unit and a freestanding wood stove. Pump type (air-water or air-air), indoor unit and boiler not shown. RÚIAN: central heating with boiler in the building.",
+          "cs": "Fotografie: jedna venkovní jednotka a volně stojící kamna na dřevo. Typ čerpadla, vnitřní jednotka a bojler neukázány. RÚIAN: ústřední vytápění, kotel v objektu."
+        },
+        "status": "unverified",
+        "conf": "OBSERVED"
+      },
+      {
+        "topic": {
+          "en": "Running cost",
+          "cs": "Provozní náklady"
+        },
+        "listing": {
+          "en": "About 3 400 CZK/month for one person",
+          "cs": "Asi 3 400 Kč měsíčně pro jednoho"
+        },
+        "record": {
+          "en": "Model: 1 700–2 300 CZK/month for one person, 3 300–4 200 for a family of 3–4. The figure looks like a family figure; ask for 3 years of bills.",
+          "cs": "Model: 1 700–2 300 Kč měsíčně pro jednoho, 3 300–4 200 pro rodinu o 3–4 osobách. Údaj vypadá jako rodinný; vyžádejte si účty za 3 roky."
+        },
+        "status": "unverified",
+        "conf": "CLAIM"
+      }
+    ]
+  },
+  "flags": {
+    "items": [
+      {
+        "title": {
+          "en": "Access crosses a private company's land with no registered easement",
+          "cs": "Příjezd vede přes pozemek soukromé společnosti bez zapsaného věcného břemene"
+        },
+        "text": {
+          "en": "Every route to a public road crosses parcel 2649 (LV 512, ČESMAT Invest s.r.o., no restrictions registered); the only vehicle track (about 704 m) runs about 630 m on company land; city parcel 2620 is a dead-end verge. Route geometry from OSM, accuracy a few metres; the strip is about 4 m wide.",
+          "cs": "Každá cesta k veřejné komunikaci vede přes parcelu 2649 (LV 512, ČESMAT Invest s.r.o., žádná omezení nezapsána); jediná cesta pro vozidla (asi 704 m) vede asi 630 m po pozemcích společnosti; městská parcela 2620 je slepý pruh. Průběh tras z OSM, přesnost několik metrů; pás je široký asi 4 m."
+        },
+        "conf": "VERIFIED"
+      },
+      {
+        "title": {
+          "en": "Registered as a recreation building, not a family house",
+          "cs": "Evidováno jako rekreační stavba, ne rodinný dům"
+        },
+        "text": {
+          "en": "RÚIAN/cadastre use \"stavba pro rodinnou rekreaci\", built 1970; affects lawful housing use, mortgage and subsidies.",
+          "cs": "RÚIAN/katastr: „stavba pro rodinnou rekreaci“, 1970; ovlivňuje zákonné užívání k bydlení, hypotéku i dotace."
+        },
+        "conf": "VERIFIED"
+      },
+      {
+        "title": {
+          "en": "Undermined area, mine gas unassessed, no basement photos",
+          "cs": "Poddolované území, důlní plyn neposouzen, žádné fotografie sklepa"
+        },
+        "text": {
+          "en": "Point lies inside the ČGS undermined polygon and mining area; the 48 m² basement is the usual place for gas, damp and radon and is not shown.",
+          "cs": "Bod leží uvnitř poddolovaného území ČGS a dobývacího prostoru; sklep 48 m² je obvyklé místo pro plyn, vlhkost i radon a není ukázán."
+        },
+        "conf": "VERIFIED"
+      },
+      {
+        "title": {
+          "en": "Easement of unknown content on the house plot",
+          "cs": "Věcné břemeno neznámého obsahu na pozemku domu"
+        },
+        "text": {
+          "en": "One \"věcné břemeno (podle listiny)\" is registered on 2613/2; content and beneficiary are not public. It may be a right of way, a utility or something that limits the buyer.",
+          "cs": "Na 2613/2 je zapsáno jedno „věcné břemeno (podle listiny)“; obsah a oprávněný nejsou veřejné. Může jít o právo cesty, o sítě, nebo o něco, co kupujícího omezuje."
+        },
+        "conf": "VERIFIED"
+      },
+      {
+        "title": {
+          "en": "Wastewater and water unproven",
+          "cs": "Odpadní vody a voda nedoloženy"
+        },
+        "text": {
+          "en": "Listing: ČOV and public water. Register: septic/cesspit and water \"not determined\". Discharge would go to the adjacent stream.",
+          "cs": "Inzerát: ČOV a veřejný vodovod. Rejstřík: septik/žumpa a voda „nezjištěno“. Vypouštění by směřovalo do sousedního potoka."
+        },
+        "conf": "UNVERIFIED"
+      },
+      {
+        "title": {
+          "en": "No energy certificate shown",
+          "cs": "Průkaz energetické náročnosti nepředložen"
+        },
+        "text": {
+          "en": "Class G is what law prescribes without a PENB; the owner must hand it over at signing at the latest.",
+          "cs": "Třída G je to, co zákon předepisuje bez PENB; vlastník jej musí předat nejpozději při podpisu."
+        },
+        "conf": "LIKELY"
+      },
+      {
+        "title": {
+          "en": "Garage and carport not in the cadastre; 68 vs 50 m²",
+          "cs": "Garáž a přístřešek nejsou v katastru; 68 vs 50 m²"
+        },
+        "text": {
+          "en": "Only one building registered; unregistered structures may also be excluded from any mining compensation (§37 odst. 7 of 44/1988 Sb.).",
+          "cs": "Evidována jen jedna budova; nezapsané stavby mohou být i vyloučeny z náhrady důlních škod (§37 odst. 7 zák. 44/1988 Sb.)."
+        },
+        "conf": "LIKELY"
+      },
+      {
+        "title": {
+          "en": "104 m² of LV 182 not in the offer",
+          "cs": "104 m² z LV 182 není v nabídce"
+        },
+        "text": {
+          "en": "Track strip 2613/1 and stream bed 2614/2 belong to the same LV as the house but not to the advertised plot.",
+          "cs": "Pruh cesty 2613/1 a koryto 2614/2 jsou na stejném LV jako dům, ale nejsou v inzerovaném pozemku."
+        },
+        "conf": "VERIFIED"
+      },
+      {
+        "title": {
+          "en": "Energy-cost claim does not fit the model",
+          "cs": "Údaj o nákladech neodpovídá modelu"
+        },
+        "text": {
+          "en": "3 400 CZK/month for one person vs 1 700–2 300 modelled; hot water by electric boiler at COP 1.",
+          "cs": "3 400 Kč měsíčně pro jednoho vs. modelových 1 700–2 300; teplá voda bojlerem s COP 1."
+        },
+        "conf": "LIKELY"
+      },
+      {
+        "title": {
+          "en": "Slope, stream, forest edge",
+          "cs": "Svah, potok, okraj lesa"
+        },
+        "text": {
+          "en": "Medium landslide susceptibility, a mapped escarpment, a small unnamed stream beside the house with no designated flood zone, tall trees within falling distance.",
+          "cs": "Střední náchylnost k sesuvům, zmapovaný sráz, malý bezejmenný tok u domu bez vyhlášeného záplavového území, vysoké stromy v dosahu pádu."
+        },
+        "conf": "LIKELY"
+      }
+    ]
+  },
+  "risks": {
+    "intro": {
+      "en": "Levels are for the plot itself. \"Verified\" means an official service was queried for this exact point; most hazard maps are coarse and are not a parcel-level opinion.",
+      "cs": "Úrovně platí pro samotný pozemek. „Ověřeno“ znamená, že byla dotázána oficiální služba pro tento přesný bod; většina map rizik je hrubá a nenahrazuje stanovisko k parcele."
+    },
+    "rows": [
+      {
+        "risk": {
+          "en": "Legal access",
+          "cs": "Právní přístup"
+        },
+        "level": "high",
+        "evidence": {
+          "en": "All routes cross company-owned parcel 2649 with no easement; vehicle track about 704 m, about 630 m on company land; city parcel 2620 is a dead end. OSM line accuracy a few metres, strip about 4 m wide. A purpose-road status or a court-ordered access are possible but unconfirmed.",
+          "cs": "Všechny trasy vedou přes parcelu 2649 ve vlastnictví společnosti bez věcného břemene; cesta pro vozidla asi 704 m, z toho asi 630 m po pozemcích společnosti; městská parcela 2620 je slepá. Přesnost linií OSM několik metrů, pás asi 4 m. Status účelové komunikace či soudně určená cesta jsou možné, ale nepotvrzené."
+        },
+        "source": "KN (signed-in); RÚIAN; OSM",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Undermining / subsidence",
+          "cs": "Poddolování / sedání"
+        },
+        "level": "high",
+        "evidence": {
+          "en": "Inside ČGS polygon \"Dolní Suchá\" (coal; heaps, open adits, sinkholes; coarse 1988 record) and the mining area 2-0031, closed, holder DIAMO. Dukla mine closed about Jan 2007; residual subsidence low to medium.",
+          "cs": "Uvnitř polygonu ČGS „Dolní Suchá“ (uhlí; haldy, otevřená ústí, propadliny; hrubý záznam z 1988) a dobývacího prostoru 2-0031, ukončená těžba, držitel DIAMO. Důl Dukla uzavřen asi v lednu 2007; zbytkové sedání nízké až střední."
+        },
+        "source": "ČGS Dulni_Dila; RÚIAN layers 21–24",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Mine gas (methane/CO2)",
+          "cs": "Důlní plyn (metan/CO2)"
+        },
+        "level": "unknown",
+        "evidence": {
+          "en": "No public layer for the plot; treat as medium-high until measured. Full basement, over former workings; coal-bed gas licence below.",
+          "cs": "Pro pozemek není veřejná vrstva; do změření brát jako střední až vysoké. Plný sklep, nad starými díly; pod pozemkem licence na uhelný metan."
+        },
+        "source": "DIAMO, VŠB-TUO",
+        "conf": "UNVERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Slope instability",
+          "cs": "Nestabilita svahu"
+        },
+        "level": "low-medium",
+        "evidence": {
+          "en": "No registered landslide or slope deformation within about 1 km; medium susceptibility class; a 215 m escarpment line beside the house.",
+          "cs": "V okruhu asi 1 km žádný evidovaný sesuv ani svahová deformace; střední třída náchylnosti; sráz 215 m u domu."
+        },
+        "source": "ČGS Geohazardy; ZABAGED",
+        "conf": "LIKELY"
+      },
+      {
+        "risk": {
+          "en": "River flood",
+          "cs": "Říční povodeň"
+        },
+        "level": "low",
+        "evidence": {
+          "en": "No Q5/Q20/Q100 zone or active zone within 600 m; nearest (Sušanka) 600–800 m. The small stream beside the plot has no designated zone.",
+          "cs": "Žádná zóna Q5/Q20/Q100 ani aktivní zóna do 600 m; nejbližší (Sušanka) 600–800 m. Malý potok u pozemku vyhlášenou zónu nemá."
+        },
+        "source": "VÚV ISVS Voda",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Flash flood / stream bank",
+          "cs": "Přívalová voda / břeh potoka"
+        },
+        "level": "medium",
+        "evidence": {
+          "en": "Small stream run by the city, forest slope behind, unpaved track; no critical point within 500 m, but this dataset does not prove safety. Basement water ingress plausible.",
+          "cs": "Malý tok ve správě města, lesní svah za domem, nezpevněná cesta; do 500 m žádný kritický bod, ale to bezpečnost neprokazuje. Zatékání do sklepa je možné."
+        },
+        "source": "VÚV TGM; ZABAGED",
+        "conf": "LIKELY"
+      },
+      {
+        "risk": {
+          "en": "Radon",
+          "cs": "Radon"
+        },
+        "level": "low-medium",
+        "evidence": {
+          "en": "Maps disagree: index 1 (low) at 1:50 000, \"transitional\" (index 2) at 1:500 000. A 3-month measurement decides.",
+          "cs": "Mapy se liší: index 1 (nízký) v měřítku 1:50 000, „přechodný“ (index 2) v 1:500 000. Rozhodne tříměsíční měření."
+        },
+        "source": "ČGS radon50/radon500",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Air quality",
+          "cs": "Kvalita ovzduší"
+        },
+        "level": "medium-high",
+        "evidence": {
+          "en": "Havířov PM10 20.8 µg/m³ (2025, limit 40); PM2.5 16.9 (2024, limit 20). Benzo[a]pyrene is the problem: nearest stations 1.5–1.8 ng/m³ against a limit of 1.0; Havířov has no BaP station.",
+          "cs": "Havířov PM10 20,8 µg/m³ (2025, limit 40); PM2,5 16,9 (2024, limit 20). Problémem je benzo[a]pyren: nejbližší stanice 1,5–1,8 ng/m³ proti limitu 1,0; Havířov stanici BaP nemá."
+        },
+        "source": "ČHMÚ ISKO",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Noise",
+          "cs": "Hluk"
+        },
+        "level": "low",
+        "evidence": {
+          "en": "Modelled Lden 50–55 dB at the point (strategic map 2022), night below about 50 dB. Modelled, not measured; local streets not covered.",
+          "cs": "Modelované Lden 50–55 dB v bodě (strategická mapa 2022), v noci pod asi 50 dB. Modelováno, neměřeno; místní ulice nejsou pokryty."
+        },
+        "source": "geoportal.mzcr.cz SHM2022",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Power line",
+          "cs": "Elektrické vedení"
+        },
+        "level": "low-medium",
+        "evidence": {
+          "en": "Nearest mapped line 70 m, pylon 73 m (OSM); voltage not recorded (likely 22 kV); 110 kV line 613 m. Photos show a pole beside the house, probably low voltage.",
+          "cs": "Nejbližší zakreslené vedení 70 m, stožár 73 m (OSM); napětí není zaznamenáno (pravděpodobně 22 kV); vedení 110 kV 613 m. Na fotografiích sloup u domu, pravděpodobně nízké napětí."
+        },
+        "source": "ZABAGED; OSM",
+        "conf": "LIKELY"
+      },
+      {
+        "risk": {
+          "en": "Forest next door",
+          "cs": "Les vedle"
+        },
+        "level": "medium",
+        "evidence": {
+          "en": "Forest parcel 2587 (6 176 m²) adjoins the plot: falling trees, fire, shade; building within 50 m of forest needs the forest authority's consent. Owner unknown.",
+          "cs": "Lesní parcela 2587 (6 176 m²) sousedí s pozemkem: pády stromů, požár, stín; stavba do 50 m od lesa vyžaduje souhlas orgánu státní správy lesů. Vlastník neznámý."
+        },
+        "source": "RÚIAN; lesní zákon 289/1995",
+        "conf": "VERIFIED"
+      },
+      {
+        "risk": {
+          "en": "Contamination / industry",
+          "cs": "Kontaminace / průmysl"
+        },
+        "level": "medium",
+        "evidence": {
+          "en": "Former Dukla mine site (remediation, waste storage) and an ash storage in the cadastral area; waste layers show 0 hits within 2 km. SEKM and IRZ not checked.",
+          "cs": "Areál bývalého dolu Dukla (sanace, skladování odpadů) a skládka popela v k.ú.; vrstvy odpadů ukazují 0 zásahů do 2 km. SEKM a IRZ nezkontrolovány."
+        },
+        "source": "ČGS; polar.cz",
+        "conf": "LIKELY"
+      },
+      {
+        "risk": {
+          "en": "Social / crime",
+          "cs": "Sociální poměry / kriminalita"
+        },
+        "level": "low-medium",
+        "evidence": {
+          "en": "Not in the named excluded localities (1.4–1.9 km away); 2019 recorded crime in the Šumbark district office area 22.4 per 1 000 vs 17.6 elsewhere in Havířov. Dated, area-level.",
+          "cs": "Mimo pojmenované vyloučené lokality (1,4–1,9 km); evidovaná kriminalita 2019 v obvodu OOP Šumbark 22,4 na 1 000 vs. 17,6 jinde v Havířově. Staré údaje, úroveň oblasti."
+        },
+        "source": "město Havířov; mapakriminality.cz",
+        "conf": "LIKELY"
+      }
+    ]
+  },
+  "legal": {
+    "parcelsTitle": {
+      "en": "Parcels on LV 182 and neighbours",
+      "cs": "Parcely na LV 182 a okolní"
+    },
+    "parcels": [
+      {
+        "n": "2613/2",
+        "role": {
+          "en": "House plot",
+          "cs": "Pozemek domu"
+        },
+        "druh": {
+          "en": "built-up area and yard",
+          "cs": "zastavěná plocha a nádvoří"
+        },
+        "note": {
+          "en": "Building č.p. 287, recreation building, 1970. In the offer. Sole private owner since 21 Sep 2021; one easement of unknown content; no mortgage.",
+          "cs": "Budova č.p. 287, rekreační stavba, 1970. V nabídce. Výlučný soukromý vlastník od 21. 9. 2021; jedno věcné břemeno neznámého obsahu; bez hypotéky."
+        }
+      },
+      {
+        "n": "2613/3",
+        "role": {
+          "en": "Garden",
+          "cs": "Zahrada"
+        },
+        "druh": {
+          "en": "garden",
+          "cs": "zahrada"
+        },
+        "note": {
+          "en": "In the offer (371 m² with 2613/2).",
+          "cs": "V nabídce (371 m² spolu s 2613/2)."
+        }
+      },
+      {
+        "n": "2613/1",
+        "role": {
+          "en": "Own track strip",
+          "cs": "Vlastní pruh cesty"
+        },
+        "druh": {
+          "en": "other area, other road",
+          "cs": "ostatní plocha, ostatní komunikace"
+        },
+        "note": {
+          "en": "North side. Same LV (same owner), not in the offer as advertised. Touches 2649.",
+          "cs": "Severní strana. Stejné LV (stejný vlastník), v inzerované nabídce není. Dotýká se 2649."
+        }
+      },
+      {
+        "n": "2614/2",
+        "role": {
+          "en": "Own stream bed",
+          "cs": "Vlastní koryto potoka"
+        },
+        "druh": {
+          "en": "water area, watercourse bed",
+          "cs": "vodní plocha, koryto toku"
+        },
+        "note": {
+          "en": "West side. Same LV, not in the offer as advertised.",
+          "cs": "Západní strana. Stejné LV, v inzerované nabídce není."
+        }
+      },
+      {
+        "n": "2614/1",
+        "role": {
+          "en": "Stream, other owner",
+          "cs": "Potok, jiný vlastník"
+        },
+        "druh": {
+          "en": "water area, watercourse bed",
+          "cs": "vodní plocha, koryto toku"
+        },
+        "note": {
+          "en": "Continuation of the stream. Different LV, owner not known.",
+          "cs": "Pokračování potoka. Jiné LV, vlastník neznámý."
+        }
+      },
+      {
+        "n": "2620",
+        "role": {
+          "en": "Road, city (LV 10001)",
+          "cs": "Cesta, město (LV 10001)"
+        },
+        "druh": {
+          "en": "other area, other road",
+          "cs": "ostatní plocha, ostatní komunikace"
+        },
+        "note": {
+          "en": "City of Havířov. A 1–2 m verge strip west of 2649, a dead end 7 m before the junction. One easement of unknown content.",
+          "cs": "Statutární město Havířov. Pruh široký 1–2 m západně od 2649, slepý 7 m před křižovatkou. Jedno věcné břemeno neznámého obsahu."
+        }
+      },
+      {
+        "n": "2649",
+        "role": {
+          "en": "Road, private company (LV 512)",
+          "cs": "Cesta, soukromá společnost (LV 512)"
+        },
+        "druh": {
+          "en": "other area, other road",
+          "cs": "ostatní plocha, ostatní komunikace"
+        },
+        "note": {
+          "en": "ČESMAT Invest s.r.o. About 4 m wide, runs about 580 m along the vehicle track. No restriction registered: no easement for the house.",
+          "cs": "ČESMAT Invest s.r.o. Široká asi 4 m, vede asi 580 m podél cesty pro vozidla. Nezapsáno žádné omezení: žádné věcné břemeno pro dům."
+        }
+      },
+      {
+        "n": "2587",
+        "role": {
+          "en": "Forest",
+          "cs": "Les"
+        },
+        "druh": {
+          "en": "forest land",
+          "cs": "lesní pozemek"
+        },
+        "note": {
+          "en": "Adjoins the plot to the east and south-east. Owner not known.",
+          "cs": "Navazuje na pozemek východně a jihovýchodně. Vlastník neznámý."
+        }
+      }
+    ],
+    "parcelTotals": [
+      {
+        "lv": "182",
+        "note": {
+          "en": "Advertised plot: 371 m² (2613/2 + 2613/3).",
+          "cs": "Inzerovaný pozemek: 371 m² (2613/2 + 2613/3)."
+        }
+      }
+    ],
+    "parcelsNote": {
+      "en": "The listing's 371 m² equals 2613/2 + 2613/3. The other 104 m² on the same LV (track strip 2613/1 and stream bed 2614/2) are not in the offer as advertised. Ask whether they are included: the strip is part of the way in, the stream bed carries duties towards the stream manager (the city of Havířov per ZABAGED).",
+      "cs": "Inzerovaných 371 m² odpovídá parcelám 2613/2 + 2613/3. Zbylých 104 m² na stejném LV (pruh cesty 2613/1 a koryto 2614/2) v nabídce uvedeno není. Zeptejte se, zda jsou zahrnuty: pruh je součástí příjezdu, koryto přináší povinnosti vůči správci toku (podle ZABAGED statutární město Havířov)."
+    },
+    "registry": {
+      "title": {
+        "en": "Land registry, signed-in view (Nahlížení do KN, 9 Dec 2026, 14:20)",
+        "cs": "Katastr nemovitostí, přihlášený náhled (Nahlížení do KN, 9. 12. 2026, 14:20)"
+      },
+      "conf": "VERIFIED",
+      "checkedAt": "2026-12-09T14:20",
+      "items": [
+        {
+          "t": {
+            "en": "Owner of LV 182.",
+            "cs": "Vlastník LV 182."
+          },
+          "x": {
+            "en": "One private individual, sole ownership. The owner's registered address is this house. Owner since 21 Sep 2021: deposit (vklad) V-17595/2021-807 at the Ostrava cadastral office, filed 30 Aug 2021, acquired from three private sellers. A price is recorded for 4 properties; the amount is not public. Names of private persons are deliberately left out of this page.",
+            "cs": "Jedna soukromá osoba, výlučné vlastnictví. Adresa trvalého pobytu vlastníka je tento dům. Vlastníkem od 21. 9. 2021: vklad V-17595/2021-807 u Katastrálního pracoviště Ostrava, podáno 30. 8. 2021, nabyto od tří soukromých prodávajících. Cena je zapsána pro 4 nemovitosti; částka není veřejná. Jména soukromých osob jsou na této stránce záměrně vynechána."
+          }
+        },
+        {
+          "t": {
+            "en": "Encumbrances.",
+            "cs": "Zatížení."
+          },
+          "x": {
+            "en": "No mortgage lien and no enforcement or insolvency notes. One easement, \"věcné břemeno (podle listiny)\", is registered on 2613/2; its content and beneficiary are not visible in the public view. Parcel 2620 (city) carries one too, possibly the same deed (unverified).",
+            "cs": "Žádné zástavní právo, žádná exekuce ani insolvence. Na 2613/2 je zapsáno jedno věcné břemeno „podle listiny“; jeho obsah a oprávněný nejsou ve veřejném náhledu vidět. Parcela 2620 (město) má také jedno, možná podle téže listiny (neověřeno)."
+          }
+        },
+        {
+          "t": {
+            "en": "Protection and mining.",
+            "cs": "Ochrana a těžba."
+          },
+          "x": {
+            "en": "Protected deposit area (CHLÚ); \"the parcel lies in a mining area (dobývací prostor)\".",
+            "cs": "Chráněné ložiskové území (CHLÚ); „pozemek se nachází v dobývacím prostoru“."
+          }
+        },
+        {
+          "t": {
+            "en": "Road parcels.",
+            "cs": "Parcely cest."
+          },
+          "x": {
+            "en": "2620: city of Havířov (LV 10001). 2649: private company ČESMAT Invest s.r.o. (LV 512), \"no restrictions registered\", so no registered right of way over it for this house.",
+            "cs": "2620: statutární město Havířov (LV 10001). 2649: soukromá společnost ČESMAT Invest s.r.o. (LV 512), „nejsou evidována žádná omezení“, tedy žádné zapsané právo cesty pro tento dům."
+          }
+        },
+        {
+          "t": {
+            "en": "Still open.",
+            "cs": "Stále otevřené."
+          },
+          "x": {
+            "en": "Content of the easement and the deed behind it; the 2021 purchase price. Both are obtainable (see checklist). {UNVERIFIED}",
+            "cs": "Obsah věcného břemene a listina, na které stojí; kupní cena z roku 2021. Obojí lze získat (viz checklist). {UNVERIFIED}"
+          }
+        }
+      ]
+    },
+    "columns": [
+      [
+        {
+          "parts": [
+            {
+              "p": {
+                "en": "The plot most likely lies in zone BI, \"plochy bydlení individuálního\" (areas of individual housing) of the Havířov zoning plan, full text after amendment no. 7 (effective 14 Jul 2025). {LIKELY} The plan PDFs carry no parcel numbers, so the position was read off the drawing, not from a parcel query. The main use is family houses; new recreation buildings, allotment huts and allotment colonies are not admissible. Built-up share up to 50 % of the plot, up to 3 floors, height to match the surroundings. New buildings in landslide areas need proof that stability is not impaired. The existing recreation building is a matter of legal continuity, so the zoning does not block conversion to housing; the building office still decides. Amendment no. 8 is not published on the regional geoportal (whether one exists is unknown). Get a written \"informace o území\" from the city before paying any reservation fee.",
+                "cs": "Pozemek leží nejspíše v ploše BI, „plochy bydlení individuálního“, územního plánu Havířova, úplné znění po změně č. 7 (účinná od 14. 7. 2025). {LIKELY} PDF plánu neobsahují čísla parcel, poloha byla tedy určena z výkresu, nikoli dotazem na parcelu. Hlavní využití jsou rodinné domy; nové stavby pro rodinnou rekreaci, zahrádkářské chaty a osady nejsou přípustné. Zastavitelnost do 50 % pozemku, nejvýše 3 nadzemní podlaží, výška podle okolí. Nové stavby v sesuvných územích vyžadují doložení, že nebude narušena stabilita. Stávající rekreační stavba je otázkou právní kontinuity, územní plán tedy přeměně na bydlení nebrání; rozhoduje stavební úřad. Změna č. 8 není na krajském geoportálu zveřejněna (zda existuje, není známo). Před zaplacením rezervačního poplatku si od města vyžádejte písemnou informaci o území."
+              }
+            }
+          ],
+          "h": {
+            "en": "Zoning",
+            "cs": "Územní plán"
+          }
+        },
+        {
+          "parts": [
+            {
+              "p": {
+                "en": "Every route from the house to a public road crosses parcel 2649 (LV 512), the long narrow strip east of the house. It belongs to a private company, ČESMAT Invest s.r.o., and the registry shows no easement over it. {VERIFIED} Route geometry comes from OpenStreetMap lines matched to cadastral parcels; OSM positions are accurate to a few metres and the 2649 strip is only about 4 m wide, so single segments can be mis-attributed, while the totals below are robust (per-parcel lengths on route A are ±20 m). {LIKELY}",
+                "cs": "Každá cesta od domu k veřejné komunikaci vede přes parcelu 2649 (LV 512), dlouhý úzký pás východně od domu. Patří soukromé společnosti ČESMAT Invest s.r.o. a v katastru není zapsáno žádné věcné břemeno. {VERIFIED} Průběh tras pochází z linií OpenStreetMap přiřazených ke katastrálním parcelám; polohy OSM jsou přesné na několik metrů a pás 2649 je široký jen asi 4 m, takže jednotlivé úseky mohou být přiřazeny chybně, zatímco součty níže jsou spolehlivé (délky po parcelách na trase A ±20 m). {LIKELY}"
+              }
+            },
+            {
+              "ul": [
+                {
+                  "en": "**Route B** (solid on the map): the only continuous vehicle track, about 704 m to the street Na Kopci. About 630 m runs on the company's land (2649 about 580 m, 2580/75 about 51 m) and about 72 m on city parcels (2750/10, 2750/16). Surface not recorded.",
+                  "cs": "**Trasa B** (plná čára na mapě): jediná souvislá cesta pro vozidla, asi 704 m k ulici Na Kopci. Asi 630 m vede po pozemcích společnosti (2649 asi 580 m, 2580/75 asi 51 m) a asi 72 m po městských parcelách (2750/10, 2750/16). Povrch není zaznamenán."
+                },
+                {
+                  "en": "**Route A** (dashed): shorter, about 282 m to Chrpová, but only an OSM footpath: about 100 m on 2649, then stream parcels, a garden (2626/2), three parcels of one unknown owner (LV 2887), then city land. Not a vehicle access as recorded.",
+                  "cs": "**Trasa A** (čárkovaně): kratší, asi 282 m k ulici Chrpová, ale jen pěšina v OSM: asi 100 m po 2649, pak parcely potoka, zahrada (2626/2), tři parcely jednoho neznámého vlastníka (LV 2887) a poté městský pozemek. Podle záznamu to není příjezd pro vozidla."
+                },
+                {
+                  "en": "City parcel 2620 (LV 10001) is a 1–2 m verge strip and a dead end 7 m short of the junction: city land alone does not connect the house to a public road. The own strip 2613/1 touches 2649 but leads nowhere else.",
+                  "cs": "Městská parcela 2620 (LV 10001) je 1–2 m široký pruh a slepá ulička 7 m před křižovatkou: městský pozemek sám dům s veřejnou komunikací nespojuje. Vlastní pruh 2613/1 se dotýká 2649, ale jinam nevede."
+                }
+              ]
+            },
+            {
+              "p": {
+                "en": "**Legal nuance.** A long-used track on private land can still be a publicly accessible purpose road (veřejně přístupná účelová komunikace, act 13/1997 Sb. §7); the road authority, Magistrát Havířov (transport department), can confirm its status by a declaratory decision. Failing that, the Civil Code allows a court-ordered necessary access (nezbytná cesta, §1029 and following) against compensation. {LIKELY} Neither equals a registered easement, and banks usually want access secured by an easement or a public road: ask the bank. The listing's promise of a new access in about two years was searched for in the zoning plan's main and transport drawings (no road is drawn to the plot), the 19 council (RMH) resolution files of 2026 (OCR), session 46 of 2024 and the web; nothing was found, which does not contradict it. Not searched: council resolutions of 2025 and earlier 2024, the municipal assembly. {UNVERIFIED}",
+                "cs": "**Právní nuance.** Dlouhodobě užívaná cesta na soukromém pozemku může být přesto veřejně přístupnou účelovou komunikací (zákon 13/1997 Sb. §7); její status může potvrdit silniční správní úřad, Magistrát Havířov (odbor dopravy), deklaratorním rozhodnutím. Jinak občanský zákoník umožňuje soudem určenou nezbytnou cestu (§1029 a násl.) za náhradu. {LIKELY} Ani jedno nenahrazuje zapsané věcné břemeno a banky obvykle chtějí příjezd zajištěný věcným břemenem nebo veřejnou komunikací: zeptejte se banky. Slib nového příjezdu do dvou let byl hledán v hlavním a dopravním výkrese územního plánu (k pozemku není kreslena žádná komunikace), v 19 souborech usnesení rady města z roku 2026 (OCR), ze 46. schůze 2024 a na webu; nic nalezeno nebylo, což slib nevyvrací. Neprohledáno: usnesení rady za rok 2025 a dřívější část roku 2024, zastupitelstvo. {UNVERIFIED}"
+              }
+            }
+          ],
+          "h": {
+            "en": "Access road: no registered right over the company's strip",
+            "cs": "Příjezd: žádné zapsané právo přes pás soukromé společnosti"
+          }
+        }
+      ],
+      [
+        {
+          "parts": [
+            {
+              "ul": [
+                {
+                  "t": {
+                    "en": "Permanent residence.",
+                    "cs": "Trvalý pobyt."
+                  },
+                  "x": {
+                    "en": "Possible: the register-of-residents law (133/2000 Sb. §10) allows it at a building with a číslo popisné intended for housing, accommodation or individual recreation. It gives no building-law right to live there. {VERIFIED}",
+                    "cs": "Možný: zákon o evidenci obyvatel (133/2000 Sb. §10) jej připouští v objektu s číslem popisným určeném k bydlení, ubytování nebo individuální rekreaci. Stavebně-právní oprávnění k bydlení tím nevzniká. {VERIFIED}"
+                  }
+                },
+                {
+                  "t": {
+                    "en": "Change of use (změna v užívání stavby).",
+                    "cs": "Změna v užívání stavby."
+                  },
+                  "x": {
+                    "en": "Needed to use it lawfully as a house under building act 283/2021 Sb.; application form in annex 13 of decree 149/2024 Sb., fee 2 000 CZK, plus documentation and statements of affected authorities (mining office, water, hygiene, fire). Non-official ranges: 1–3 months without works, 3–6 with works, 6–12 or more if complex; documents about 20 000–80 000 CZK; works 50 000–500 000 CZK or more. {LIKELY} Technical hurdles from decree 146/2024 Sb.: habitable room height at least 2.5 m (2.2 m over at most half of the floor, 2.2 m in the attic), floor area under 1.2 m height not counted, windows at least one tenth of floor area. A 1.5-storey house with sloped ceilings may lose usable area against the 84 m² claimed. That decree is repealed from 1 Jan 2027 by 215/2026 Sb.; what replaces it is unverified. If the \"extensive reconstruction\" happened without a change-of-use decision, the current use may be unlawful, and a buyer inherits the problem. {UNVERIFIED}",
+                    "cs": "Je nutná k oprávněnému užívání jako rodinný dům podle stavebního zákona 283/2021 Sb.; formulář je v příloze 13 vyhlášky 149/2024 Sb., poplatek 2 000 Kč, k tomu dokumentace a stanoviska dotčených orgánů (báňský úřad, vodoprávní, hygiena, hasiči). Neoficiální rozpětí: 1–3 měsíce bez stavebních prací, 3–6 s pracemi, 6–12 a více u složitých případů; dokumentace cca 20 000–80 000 Kč; stavební práce 50 000–500 000 Kč a více. {LIKELY} Technické překážky podle vyhlášky 146/2024 Sb.: světlá výška obytné místnosti nejméně 2,5 m (2,2 m nad nejvýše polovinou podlahy, v podkroví 2,2 m), plocha pod 1,2 m výšky se nezapočítává, okna alespoň jedna desetina podlahové plochy. U 1,5podlažního domu se šikmými stropy může užitná plocha oproti uváděným 84 m² klesnout. Vyhláška bude od 1. 1. 2027 zrušena předpisem 215/2026 Sb.; co ji nahradí, není ověřeno. Pokud proběhla „rozsáhlá rekonstrukce“ bez rozhodnutí o změně užívání, může být současné užívání neoprávněné a kupující problém zdědí. {UNVERIFIED}"
+                  }
+                },
+                {
+                  "t": {
+                    "en": "Mortgage.",
+                    "cs": "Hypotéka."
+                  },
+                  "x": {
+                    "en": "Banks lend on such a building if it has a číslo popisné, stands on own land, has road access and is year-round habitable (KB conditions). Quoted loan-to-value ranges differ and are dated: up to 70 % (broker, 2022–24), up to 80–90 % for ordinary mortgages (comparison site). ČNB caps owner-occupied housing at 80 % (90 % under 36). The bank's appraiser sees the recreation class on the LV and may ask for the change-of-use decision. Get a bank's written view before reserving. {LIKELY}",
+                    "cs": "Banky na takový objekt půjčují, pokud má číslo popisné, stojí na vlastním pozemku, má příjezd a je celoročně obyvatelný (podmínky KB). Uváděné LTV se liší a jsou starší: do 70 % (makléř, 2022–24), do 80–90 % u běžných hypoték (srovnávač). ČNB u vlastního bydlení stanoví strop 80 % (90 % do 36 let). Odhadce vidí rekreační druh na LV a může požadovat rozhodnutí o změně užívání. Před rezervací si vyžádejte písemný názor banky. {LIKELY}"
+                  }
+                },
+                {
+                  "t": {
+                    "en": "Subsidies (Nová zelená úsporám).",
+                    "cs": "Dotace (Nová zelená úsporám)."
+                  },
+                  "x": {
+                    "en": "Eligible only if the building is actually used for housing and recorded in the cadastre with a č.p./č.ev.; a building used only for recreation is not. The loan programme requires permanent residence for the applicant and household through a 5-year sustainability period. The applicant must already own the property. {LIKELY}",
+                    "cs": "Způsobilé jsou jen stavby skutečně užívané k bydlení a evidované v katastru s č.p./č.ev.; stavba užívaná jen k rekreaci způsobilá není. Půjčka vyžaduje trvalý pobyt žadatele a domácnosti po celou 5letou dobu udržitelnosti. Žadatel musí být již vlastníkem. {LIKELY}"
+                  }
+                },
+                {
+                  "t": {
+                    "en": "Wastewater duties.",
+                    "cs": "Povinnosti u odpadních vod."
+                  },
+                  "x": {
+                    "en": "A cesspit (žumpa) must be watertight and its content hauled to a treatment plant; proof for the last two calendar years can be demanded. A septic tank that discharges needs a water-law permit and is not a \"ČOV\". A domestic ČOV needs building approval and a discharge permit; the stream next to the plot suggests discharge there. Running cost of a ČOV is roughly 3 000–6 000 CZK/yr (estimate). {VERIFIED} (statute) {UNVERIFIED} (cost)",
+                    "cs": "Žumpa musí být vodotěsná a obsah odvážen na čistírnu; doklady za poslední dva kalendářní roky lze vyžadovat. Septik s vypouštěním potřebuje povolení podle vodního zákona a není „ČOV“. Domovní ČOV potřebuje stavební povolení a povolení k vypouštění; potok u pozemku napovídá vypouštění do něj. Provoz ČOV vychází zhruba na 3 000–6 000 Kč ročně (odhad). {VERIFIED} (zákon) {UNVERIFIED} (náklady)"
+                  }
+                }
+              ]
+            },
+            {
+              "an": {
+                "en": "Order of operations: change of use, mortgage and subsidy all depend on the same fix. Making the change-of-use decision (or a binding opinion on it) a condition of the contract moves the risk to the seller.",
+                "cs": "Pořadí kroků: změna užívání, hypotéka i dotace závisí na stejném kroku. Pokud se rozhodnutí o změně užívání (nebo závazné stanovisko k ní) stane podmínkou smlouvy, přesouvá se riziko na prodávajícího."
+              }
+            }
+          ],
+          "h": {
+            "en": "What the recreation status means",
+            "cs": "Co znamená rekreační status"
+          }
+        }
+      ]
+    ]
+  },
+  "energy": {
+    "photos": {
+      "title": {
+        "en": "What the photos show (text only)",
+        "cs": "Co ukazují fotografie (jen text)"
+      },
+      "intro": {
+        "en": "The 25 listing photos were viewed; none is reproduced here. Observed means clearly visible; the agency photos are wide-angle and edited.",
+        "cs": "25 fotografií z inzerátu bylo prohlédnuto, žádná zde není reprodukována. „Pozorováno“ znamená zřetelně viditelné; fotografie realitní kanceláře jsou širokoúhlé a upravené."
+      },
+      "items": [
+        {
+          "text": {
+            "en": "1.5-storey gable house, steep roof with asphalt shingles, one roof window, one chimney.",
+            "cs": "Dům o 1,5 podlaží se sedlovou strmou střechou, asfaltové šindele, jedno střešní okno, jeden komín."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "New thin-coat render on insulation (ETICS); the thickness is not visible, so the 20 cm EPS claim is neither confirmed nor refuted.",
+            "cs": "Nová tenkovrstvá omítka na zateplení (ETICS); tloušťka není vidět, tvrzení o 20 cm EPS tedy není potvrzeno ani vyvráceno."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Basement plinth with stone-pattern blocks and no visible insulation: a likely thermal bridge and the place where damp would show.",
+            "cs": "Sokl sklepa s kamenným obkladem a bez viditelné izolace: pravděpodobný tepelný most a místo, kde by se projevila vlhkost."
+          },
+          "conf": "LIKELY"
+        },
+        {
+          "text": {
+            "en": "One white outdoor heat-pump unit on the side wall; make and type not readable. A wooden box beside it of unknown purpose.",
+            "cs": "Jedna bílá venkovní jednotka tepelného čerpadla na boční stěně; značka a typ nečitelné. Vedle dřevěná skříň neznámého účelu."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Inside: new kitchen, laminate floors, new panel radiators, new plastic windows, a freestanding wood stove with a flue into the wall.",
+            "cs": "Uvnitř: nová kuchyň, laminát, nové deskové radiátory, nová plastová okna, volně stojící kamna na dřevo s kouřovodem do zdi."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Upstairs: two rooms with sloped ceilings, OSB-board floors, worn original staircase, cheaper bathroom finish. Rooms are small, furniture staged.",
+            "cs": "Patro: dvě místnosti se šikmými stropy, podlahy z OSB desek, obtížená původní schodiště, levnější koupelna. Místnosti jsou malé, nábytek aranžovaný."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Separate flat-roof masonry garage with a green door and a carport or shed beside it.",
+            "cs": "Samostatná zděná garáž s plochou střechou a zelenými vraty a vedle přístřešek nebo kůlna."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Two round lids in the lawn (aerial view), likely septic, ČOV or cesspit chambers.",
+            "cs": "Dvě kruhová víka na trávníku (letecký pohled), pravděpodobně komory septiku, ČOV nebo žumpy."
+          },
+          "conf": "LIKELY"
+        },
+        {
+          "text": {
+            "en": "A ditch with a plank footbridge in front of the garage, matching the stream parcels.",
+            "cs": "Příkop s dřevěnou lávkou před garáží, odpovídá parcelám potoka."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Concrete pole with overhead wires beside the house; a lattice pylon in the cluster of houses; deciduous forest on a slope directly behind the plot.",
+            "cs": "Betonový sloup s nadzemním vedením u domu; příhradový stožár ve shluku domů; listnatý les na svahu hned za pozemkem."
+          },
+          "conf": "OBSERVED"
+        },
+        {
+          "text": {
+            "en": "Not shown: the 48 m² basement, indoor heat-pump unit and tank, electrical panel, roof space from inside, septic or ČOV chambers, garage interior, the road beyond the gate, the hot-water boiler.",
+            "cs": "Neukázáno: sklep 48 m², vnitřní jednotka a nádrž tepelného čerpadla, rozvaděč, krov zevnitř, komory septiku či ČOV, interiér garáže, cesta za bránou, bojler."
+          },
+          "conf": "UNVERIFIED"
+        }
+      ]
+    },
+    "penb": {
+      "parts": [
+        {
+          "p": {
+            "en": "Under §7a odst. 2 písm. e) of act 406/2000 Sb., if the estate agent does not receive the graphic part of the energy performance certificate (PENB), the agent must state the worst class in the advertisement, which is G. So G here is what the law prints when no certificate was supplied; it is not a measured result. {VERIFIED} (statute wording) · {UNVERIFIED} whether a PENB exists. The owner must hand the buyer the certificate at the latest at signing (písm. c); fine up to 200 000 CZK for a natural person. A PENB is valid 10 years or until a major change or a change of heating. Ask for it now, with the expert's ID and register number.",
+            "cs": "Podle §7a odst. 2 písm. e) zákona 406/2000 Sb. musí zprostředkovatel, který neobdrží grafickou část průkazu energetické náročnosti budovy (PENB), v inzerci uvést nejhorší klasifikační třídu, tedy G. Třída G zde je tedy to, co zákon předepisuje, když průkaz nebyl předložen; není to naměřený výsledek. {VERIFIED} (znění zákona) · {UNVERIFIED}, zda PENB existuje. Vlastník musí průkaz předat kupujícímu nejpozději při podpisu smlouvy (písm. c); pokuta až 200 000 Kč u fyzické osoby. PENB platí 10 let nebo do podstatné změny či změny vytápění. Vyžádejte si jej hned, včetně ID odborníka a evidenčního čísla."
+          }
+        },
+        {
+          "an": {
+            "en": "A missing PENB is a legal point and a safety signal at once: if it exists, why was it not given to the agent; if not, the \"very good condition\" pitch is undocumented.",
+            "cs": "Chybějící PENB je zároveň právní bod i varovný signál: pokud existuje, proč jej realitní kancelář nedostala; pokud ne, tvrzení o „velmi dobrém stavu“ není doloženo."
+          }
+        }
+      ],
+      "h": {
+        "en": "The energy label \"G\"",
+        "cs": "Energetická třída „G“"
+      }
+    },
+    "calculator": {
+      "areaM2": 84,
+      "claimCzkMonth": 3400,
+      "claimLabel": {
+        "en": "Seller's claim, one person",
+        "cs": "Tvrzení prodávajícího, jedna osoba"
+      },
+      "note": {
+        "en": "Excluded: water and sewage charges, ČOV/septic running cost (about 250–500 CZK/month all-in), wood for the stove. The seller's 3 400 CZK/month for one person is a claim; in this model it matches a household of 3–4. Estimates, not tariff offers; electricity prices rise about 3 % in 2027 on the regulated part alone.",
+        "cs": "Nezahrnuto: vodné a stočné, provoz ČOV/septiku (zhruba 250–500 Kč měsíčně celkem), dřevo do kamen. Údaj prodávajícího 3 400 Kč měsíčně pro jednoho je tvrzení; v tomto modelu odpovídá domácnosti 3–4 osob. Jde o odhady, ne o nabídku sazeb; regulovaná část cen elektřiny má v roce 2027 stoupnout o 17 %, celkově zhruba o 3 %."
+      },
+      "assumptions": {
+        "en": "Heating = heat demand × 84 m² × use factor ÷ SCOP, use factor 0.70 (1 person), 0.85 (2), 1.00 (3+): a one-person household heats part of the house (estimate). Hot water, electric boiler = 760 kWh per person + 200 kWh standing losses (45 l/day at 50 °C); heat-pump water heater = the same ÷ 3.0. Appliances and cooking = 1.5 MWh for one person, 2.3 / 3.0 / 3.5 / 4.0 MWh for two to five (table values). PV = 1 000 kWh per kWp, 35 % self-used at the all-in price, the rest exported at 1.8 CZK/kWh. Default price: supplier about 2.7 + regulated 0.755 + system services and tax about 0.35 = 3.8 excl. VAT; ×1.21 gives about 4.6 (high tariff) and 3.8 (low tariff); blended 4.0. Fixed: 3×16 A breaker 355 + supplier fee about 120 = 475, ×1.21 = 575 CZK/month. Distributor ČEZ Distribuce (likely), tariff D57d. Sources: tzb-info regulated prices, kurzy.cz D57d offers. {ESTIMATE}",
+        "cs": "Vytápění = potřeba tepla × 84 m² × koeficient užívání ÷ SCOP; koeficient 0,70 (1 osoba), 0,85 (2), 1,00 (3+): jednočlenná domácnost vytápí jen část domu (odhad). Teplá voda, elektrický bojler = 760 kWh na osobu + 200 kWh ztráty (45 l/den při 50 °C); tepelné čerpadlo na ohřev vody = totéž ÷ 3,0. Spotřebiče a vaření = 1,5 MWh pro jednu osobu, 2,3 / 3,0 / 3,5 / 4,0 MWh pro dvě až pět (tabulkové hodnoty). FVE = 1 000 kWh na kWp, 35 % vlastní spotřeba za celkovou cenu, zbytek přetok za 1,8 Kč/kWh. Výchozí cena: dodavatel cca 2,7 + regulovaná složka 0,755 + systémové služby a daň cca 0,35 = 3,8 bez DPH; ×1,21 dává cca 4,6 (VT) a 3,8 (NT); průměr 4,0. Fixní platby: jistič 3×16 A 355 + poplatek dodavatele cca 120 = 475, ×1,21 = 575 Kč/měsíc. Distributor ČEZ Distribuce (pravděpodobně), sazba D57d. Zdroje: tzb-info regulované ceny, kurzy.cz nabídky D57d. {ESTIMATE}"
+      }
+    },
+    "renovation": {
+      "table": {
+        "cols": [
+          {
+            "h": {
+              "en": "Measure",
+              "cs": "Opatření"
+            },
+            "b": 1
+          },
+          {
+            "h": {
+              "en": "Cost, CZK",
+              "cs": "Cena, Kč"
+            },
+            "n": 1
+          },
+          {
+            "h": {
+              "en": "Saving",
+              "cs": "Úspora"
+            }
+          },
+          {
+            "h": {
+              "en": "Payback",
+              "cs": "Návratnost"
+            }
+          },
+          {
+            "h": {
+              "en": "Subsidy",
+              "cs": "Podpora"
+            }
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Heat-pump water heater, 200 l (replaces electric boiler)",
+              "cs": "Tepelné čerpadlo na ohřev vody, 200 l (místo bojleru)"
+            },
+            "35 000–60 000",
+            {
+              "en": "1 person about 2 400/yr; family about 9 200/yr",
+              "cs": "1 osoba asi 2 400 Kč/rok; rodina asi 9 200 Kč/rok"
+            },
+            {
+              "en": "1 person 15–25 yr; family 4–6 yr",
+              "cs": "1 osoba 15–25 let; rodina 4–6 let"
+            },
+            {
+              "en": "NZÚ loan up to 100 000; recreation status decides",
+              "cs": "Půjčka NZÚ do 100 000; rozhoduje rekreační status"
+            }
+          ],
+          [
+            {
+              "en": "PV 6 kWp, no battery",
+              "cs": "FVE 6 kWp, bez baterie"
+            },
+            "150 000–190 000",
+            {
+              "en": "about 15 000/yr",
+              "cs": "asi 15 000 Kč/rok"
+            },
+            {
+              "en": "10–13 yr",
+              "cs": "10–13 let"
+            },
+            {
+              "en": "NZÚ loan 25 000/kWp (interest-free); roof orientation unknown",
+              "cs": "Půjčka NZÚ 25 000/kWp (bezúročná); orientace střechy neznámá"
+            }
+          ],
+          [
+            {
+              "en": "PV 6 kWp + 10 kWh battery",
+              "cs": "FVE 6 kWp + baterie 10 kWh"
+            },
+            "270 000–340 000",
+            {
+              "en": "about 19 400/yr",
+              "cs": "asi 19 400 Kč/rok"
+            },
+            {
+              "en": "14–17 yr",
+              "cs": "14–17 let"
+            },
+            {
+              "en": "NZÚ loan incl. battery",
+              "cs": "Půjčka NZÚ včetně baterie"
+            }
+          ],
+          [
+            {
+              "en": "Attic floor insulation 30 cm, only if missing",
+              "cs": "Zateplení podlahy půdy 30 cm, jen pokud chybí"
+            },
+            "40 000–70 000",
+            {
+              "en": "about 4 800/yr",
+              "cs": "asi 4 800 Kč/rok"
+            },
+            {
+              "en": "8–15 yr",
+              "cs": "8–15 let"
+            },
+            {
+              "en": "NZÚ loan 2 000/m²",
+              "cs": "Půjčka NZÚ 2 000/m²"
+            }
+          ],
+          [
+            {
+              "en": "Windows (about 15 m²), only if old",
+              "cs": "Výměna oken (asi 15 m²), jen pokud jsou stará"
+            },
+            "120 000–180 000",
+            {
+              "en": "about 1 600/yr",
+              "cs": "asi 1 600 Kč/rok"
+            },
+            {
+              "en": "over 50 yr on energy alone",
+              "cs": "přes 50 let jen z energie"
+            },
+            {
+              "en": "NZÚ loan 12 000/m²",
+              "cs": "Půjčka NZÚ 12 000/m²"
+            }
+          ],
+          [
+            {
+              "en": "Heat-recovery ventilation",
+              "cs": "Rekuperace"
+            },
+            "150 000–250 000",
+            {
+              "en": "about 2 000/yr",
+              "cs": "asi 2 000 Kč/rok"
+            },
+            {
+              "en": "over 50 yr; justified by air quality and damp",
+              "cs": "přes 50 let; důvodem je kvalita vzduchu a vlhkost"
+            },
+            {
+              "en": "NZÚ loan up to 200 000",
+              "cs": "Půjčka NZÚ do 200 000"
+            }
+          ],
+          [
+            {
+              "en": "Weather-compensated control, thermostats",
+              "cs": "Ekvitermní regulace, termostaty"
+            },
+            "5 000–20 000",
+            {
+              "en": "700–1 800/yr",
+              "cs": "700–1 800 Kč/rok"
+            },
+            {
+              "en": "5–10 yr",
+              "cs": "5–10 let"
+            },
+            {
+              "en": "none",
+              "cs": "žádná"
+            }
+          ],
+          [
+            {
+              "en": "Basement damp or drainage works",
+              "cs": "Sanace vlhkosti a drenáž sklepa"
+            },
+            {
+              "en": "unknown",
+              "cs": "neznámé"
+            },
+            "—",
+            "—",
+            "—"
+          ]
+        ]
+      },
+      "note": {
+        "en": "Costs and savings are estimates for 2026. National programme (NZÚ 2026) for family houses is mostly an interest-free loan of 100 000–2 000 000 CZK, not a grant; the grant (NZÚ Light) is income-tested. Insulation is eligible only for houses completed before 1 Jul 2013, a heat source only before 1 Jan 2023; same measure cannot be funded twice; 5-year sustainability period. Eligibility of this building depends on its recreation status (see Legal). A house already insulated and with a heat pump leaves little to fund beyond PV, hot water, ventilation, roof and windows. Ask whether the seller took any subsidy that carries a retention duty.",
+        "cs": "Náklady a úspory jsou odhady pro rok 2026. Státní program (NZÚ 2026) je u rodinných domů hlavně bezúročná půjčka 100 000–2 000 000 Kč, nikoli dotace; dotace (NZÚ Light) je vázána na příjem. Zateplení je způsobilé jen u domů dokončených před 1. 7. 2013, zdroj tepla jen před 1. 1. 2023; stejné opatření nelze podpořit dvakrát; udržitelnost 5 let. Způsobilost tohoto objektu závisí na jeho rekreačním statusu (viz Právní stav). U domu již zatepleného a s tepelným čerpadlem zbývá k podpoře málo kromě FVE, teplé vody, větrání, střechy a oken. Zeptejte se, zda prodávající čerpal dotaci se zachovávací povinností."
+      }
+    }
+  },
+  "market": {
+    "chartNote": {
+      "en": "Asking prices of 23 of the 27 Havířov family houses on Sreality (9 Dec 2026); four larger houses are not shown. Band = 60–120 m². Medians are of that band. Hover or tap a dot.",
+      "cs": "Nabídkové ceny 23 z 27 rodinných domů v Havířově na Srealitě (9. 12. 2026); čtyři větší domy nejsou zobrazeny. Pás = 60–120 m². Mediány jsou z tohoto pásu. Najeďte nebo klepněte na bod."
+    },
+    "compare": {
+      "parts": [
+        {
+          "table": {
+            "cols": [
+              {
+                "h": {
+                  "en": "Set",
+                  "cs": "Soubor"
+                },
+                "b": 1
+              },
+              {
+                "h": {
+                  "en": "n",
+                  "cs": "n"
+                },
+                "n": 1
+              },
+              {
+                "h": {
+                  "en": "p25",
+                  "cs": "p25"
+                },
+                "n": 1
+              },
+              {
+                "h": {
+                  "en": "Median",
+                  "cs": "Medián"
+                },
+                "n": 1
+              },
+              {
+                "h": {
+                  "en": "p75",
+                  "cs": "p75"
+                },
+                "n": 1
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Karviná district, all houses (asking, CZK/m²)",
+                  "cs": "Okres Karviná, všechny domy (nabídkové, Kč/m²)"
+                },
+                243,
+                "29 158",
+                "43 987",
+                "68 486"
+              ],
+              [
+                {
+                  "en": "Karviná district, 60–120 m² (asking, CZK/m²)",
+                  "cs": "Okres Karviná, 60–120 m² (nabídkové, Kč/m²)"
+                },
+                94,
+                "43 750",
+                "64 257",
+                "78 625"
+              ],
+              [
+                {
+                  "en": "Havířov, all houses (asking, CZK/m²)",
+                  "cs": "Havířov, všechny domy (nabídkové, Kč/m²)"
+                },
+                27,
+                "38 048",
+                "50 600",
+                "64 409"
+              ],
+              [
+                {
+                  "en": "Havířov, 60–120 m² (asking, CZK/m²)",
+                  "cs": "Havířov, 60–120 m² (nabídkové, Kč/m²)"
+                },
+                9,
+                "61 845",
+                "71 429",
+                "80 000"
+              ],
+              [
+                {
+                  "en": "Realised (ČSÚ), Karviná district 2024, all houses (realised, different measure)",
+                  "cs": "Realizované (ČSÚ), okres Karviná 2024, všechny domy (realizované, jiné měřítko)"
+                },
+                "—",
+                "—",
+                "40 678",
+                "—"
+              ]
+            ]
+          }
+        },
+        {
+          "p": {
+            "en": "The ČSÚ realised average of about 40 700 CZK/m² (Karviná district, family houses, 2024) is a measure of completed sales of all houses, large and small, old and new, up to two years old. The asking figures are 2026 offers of houses in a size band where per-m² prices run high. Do not subtract one from the other. The subject is exactly the median of its Havířov band because it is one of the nine.",
+            "cs": "Průměr ČSÚ okolo 40 700 Kč/m² (okres Karviná, rodinné domy, 2024) vychází z uskutečněných prodejů všech domů, velkých i malých, starých i nových, a je nejméně dva roky starý. Nabídkové údaje jsou nabídky z roku 2026 v kategorii velikosti, kde bývá cena za m² vysoká. Jedno od druhého neodečítejte. Posuzovaný dům je přesně mediánem své havířovské kategorie, protože je jedním z devíti."
+          }
+        }
+      ],
+      "h": {
+        "en": "Asking vs realised: not like-for-like",
+        "cs": "Nabídkové vs. realizované: nesrovnatelné"
+      }
+    },
+    "readComparables": [
+      {
+        "id": "3277795404",
+        "name": {
+          "en": "Dolní Suchá, about 1 km NE",
+          "cs": "Dolní Suchá, asi 1 km SV"
+        },
+        "price": "2 550 000",
+        "area": "105 (+50 basement)",
+        "plot": "810",
+        "ppm": "24 286",
+        "text": {
+          "en": "Before renovation, original state. Label G. Septic, gas, brick garage 37 m². Listed 3 Sep 2026.",
+          "cs": "Před rekonstrukcí, původní stav. Třída G. Septik, plyn, zděná garáž 37 m². Zveřejněno 3. 9. 2026."
+        }
+      },
+      {
+        "id": "702902348",
+        "name": {
+          "en": "Šumbark, Lidická",
+          "cs": "Šumbark, Lidická"
+        },
+        "price": "5 995 000",
+        "area": "76 (header) / 89 (text)",
+        "plot": "433",
+        "ppm": "78 882 / 67 360",
+        "text": {
+          "en": "Very good, move-in ready. Label C. Public sewer, gas, 3 parking places. House split in two parts with own plots: ownership to clarify. Listed 23 Nov 2026.",
+          "cs": "Velmi dobrý stav. Třída C. Veřejná kanalizace, plyn, 3 parkovací místa. Dům rozdělen na dvě části s vlastními pozemky: vlastnictví je třeba upřesnit. Zveřejněno 23. 11. 2026."
+        }
+      }
+    ],
+    "context": [
+      {
+        "en": "Mortgage rates: the Swiss Life Hypoindex average was 5.96 % in Nov 2026, the eighth monthly rise, from 4.89 % in March. {LIKELY} (headline read via search).",
+        "cs": "Sazby hypoték: průměr Hypoindexu Swiss Life dosáhl v listopadu 2026 5,96 %, osmý měsíční nárůst, z 4,89 % v březnu. {LIKELY} (titulek načten přes vyhledávání)."
+      },
+      {
+        "en": "Havířov population at end 2025: 67 998, down 676 in the year (births 426, deaths 938, net migration −164). {LIKELY} (aggregator of ČSÚ data).",
+        "cs": "Obyvatelstvo Havířova na konci roku 2025: 67 998, za rok −676 (narození 426, úmrtí 938, saldo migrace −164). {LIKELY} (agregátor dat ČSÚ)."
+      },
+      {
+        "en": "Region: Moravian-Silesian houses 43 041 CZK/m² realised in 2024 (+3.3 %); a listing-based figure of about 46 800 in Q2 2026 (+10 %) uses a different method. {UNVERIFIED}",
+        "cs": "Kraj: domy v Moravskoslezském kraji 43 041 Kč/m² realizováno v roce 2024 (+3,3 %); údaj z nabídek za 2. čtvrtletí 2026 asi 46 800 (+10 %) používá jinou metodu. {UNVERIFIED}"
+      },
+      {
+        "en": "Listing history: only the current listing from 25 Nov 2026 was found (also on other portals); no earlier sale listing, and Sreality price history is not public.",
+        "cs": "Historie inzerce: nalezen jen současný inzerát z 25. 11. 2026 (i na dalších portálech); dřívější nabídka k prodeji nenalezena, historie cen na Srealitě není veřejná."
+      }
+    ],
+    "an": {
+      "en": "The comparables bracket the question rather than answer it: an unrenovated house with a larger plot is asked at 2.55 M, a very good small house in Šumbark at about 6 M. What a buyer pays for is therefore the documented renovation, which is exactly what is not yet documented.",
+      "cs": "Srovnatelné nabídky otázku spíše vymezují: nezrekonstruovaný dům s větším pozemkem se nabízí za 2,55 mil., velmi dobrý malý dům v Šumbarku za asi 6 mil. Kupující tedy platí za doloženou rekonstrukci, a ta právě doložena není."
+    },
+    "readTitle": {
+      "en": "The two read comparables",
+      "cs": "Dvě prostudované srovnatelné nabídky"
+    }
+  },
+  "hood": {
+    "columns": [
+      [
+        {
+          "parts": [
+            {
+              "table": {
+                "cols": [
+                  {
+                    "h": {
+                      "en": "To",
+                      "cs": "Kam"
+                    },
+                    "b": 1
+                  },
+                  {
+                    "h": {
+                      "en": "Public transport",
+                      "cs": "MHD a vlak"
+                    }
+                  },
+                  {
+                    "h": {
+                      "en": "How",
+                      "cs": "Jak"
+                    }
+                  },
+                  {
+                    "h": {
+                      "en": "Car",
+                      "cs": "Auto"
+                    }
+                  }
+                ],
+                "rows": [
+                  [
+                    {
+                      "en": "Havířov centre (nám. Republiky)",
+                      "cs": "Havířov, centrum (nám. Republiky)"
+                    },
+                    {
+                      "en": "11–13 min",
+                      "cs": "11–13 min"
+                    },
+                    {
+                      "en": "Bus 416, several per hour in the morning",
+                      "cs": "Autobus 416, ráno několikrát za hodinu"
+                    },
+                    {
+                      "en": "car 3.7 km, 13 min",
+                      "cs": "autem 3,7 km, 13 min"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Havířov railway station",
+                      "cs": "Havířov, nádraží"
+                    },
+                    {
+                      "en": "7 min",
+                      "cs": "7 min"
+                    },
+                    {
+                      "en": "Bus 416; walk about 1.2 km",
+                      "cs": "Autobus 416; pěšky asi 1,2 km"
+                    },
+                    "—"
+                  ],
+                  [
+                    {
+                      "en": "Ostrava main station",
+                      "cs": "Ostrava hl.n."
+                    },
+                    {
+                      "en": "30–41 min",
+                      "cs": "30–41 min"
+                    },
+                    {
+                      "en": "Bus 416 + fast train about hourly; otherwise a change",
+                      "cs": "Autobus 416 + rychlík zhruba hodinově; jinak s přestupem"
+                    },
+                    {
+                      "en": "car 20.7 km, 32 min",
+                      "cs": "autem 20,7 km, 32 min"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Ostrava, Masarykovo nám.",
+                      "cs": "Ostrava, Masarykovo nám."
+                    },
+                    {
+                      "en": "31–35 min",
+                      "cs": "31–35 min"
+                    },
+                    {
+                      "en": "Bus + tram or train + trolleybus",
+                      "cs": "Autobus + tramvaj nebo vlak + trolejbus"
+                    },
+                    {
+                      "en": "car 18.3 km, 27 min",
+                      "cs": "autem 18,3 km, 27 min"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Karviná",
+                      "cs": "Karviná"
+                    },
+                    {
+                      "en": "35–55 min",
+                      "cs": "35–55 min"
+                    },
+                    {
+                      "en": "2–3 buses: poor",
+                      "cs": "2–3 autobusy: špatné spojení"
+                    },
+                    {
+                      "en": "car 14.8 km, 26 min",
+                      "cs": "autem 14,8 km, 26 min"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "sm": {
+                "en": "Public transport from IDOS for Thursday 10 Dec 2026 (stop Havířov, Šumbark, 2.etapa, Orlí, 126–129 m from the house). Evening and weekend service not checked. Car times are free-flow estimates without traffic and ignore the unpaved first stretch. {LIKELY}",
+                "cs": "Veřejná doprava podle IDOS na čtvrtek 10. 12. 2026 (zastávka Havířov, Šumbark, 2.etapa, Orlí, 126–129 m od domu). Večerní a víkendový provoz nezkontrolován. Časy autem jsou odhady bez provozu a nezohledňují nezpevněný úvod cesty. {LIKELY}"
+              }
+            }
+          ],
+          "h": {
+            "en": "Commuting",
+            "cs": "Dojíždění"
+          }
+        },
+        {
+          "parts": [
+            {
+              "p": {
+                "en": "Pod Svahem lies in school district 13 (decree of 15 Dec 2025): catchment school ZŠ a MŠ Havířov-Šumbark, Moravská, about 690 m away. The Czech School Inspectorate report of 28 Mar 2025 (on-site 11–14 Mar) records 446 pupils in 20 classes, about 11 % with a different mother tongue (50 pupils), 60 pupils with special educational needs, and requirements met with no serious finding. Strengths named: partnerships, respectful communication, split classes in core subjects. Weaker: little cooperative learning and self-assessment. Other schools nearby were not researched. {VERIFIED}",
+                "cs": "Pod Svahem spadá do školského obvodu 13 (vyhláška z 15. 12. 2025): spádová škola ZŠ a MŠ Havířov-Šumbark, Moravská, asi 690 m. Zpráva České školní inspekce z 28. 3. 2025 (šetření 11.–14. 3.) uvádí 446 žáků ve 20 třídách, asi 11 % s jiným mateřským jazykem (50 žáků), 60 žáků se speciálními vzdělávacími potřebami, požadavky splněny bez závažného zjištění. Silné stránky: spolupráce s organizacemi, respektující komunikace, dělení tříd v hlavních předmětech. Slabší: málo kooperativního učení a sebehodnocení. Další okolní školy nebyly zkoumány. {VERIFIED}"
+              }
+            }
+          ],
+          "h": {
+            "en": "School",
+            "cs": "Škola"
+          }
+        },
+        {
+          "parts": [
+            {
+              "p": {
+                "en": "The listing names a GP 305 m away; no GP was found within 1.4 km on the map data, and the one found (a paediatric GP) is undated. Whether any practice accepts new patients can only be learned by phoning. Dentist 1.3 km, hospital 1.9 km (rehabilitation hospital 1.4 km); local media report a shortage of doctors in Havířov (undated). {UNVERIFIED}",
+                "cs": "Inzerát uvádí praktického lékaře 305 m daleko; v mapových datech nebyl do 1,4 km žádný praktik nalezen a nalezený (dětský lékař) je bez data. Zda ordinace přijímá nové pacienty, zjistíte jen telefonicky. Zubař 1,3 km, nemocnice 1,9 km (rehabilitační nemocnice 1,4 km); média uvádějí nedostatek lékařů v Havířově (bez data). {UNVERIFIED}"
+              }
+            }
+          ],
+          "h": {
+            "en": "Doctors",
+            "cs": "Lékaři"
+          }
+        }
+      ],
+      [
+        {
+          "parts": [
+            {
+              "table": {
+                "cols": [
+                  {
+                    "h": {
+                      "en": "Place",
+                      "cs": "Místo"
+                    }
+                  },
+                  {
+                    "h": {
+                      "en": "Metres",
+                      "cs": "Metry"
+                    },
+                    "n": 1
+                  },
+                  {
+                    "h": {
+                      "en": "Note",
+                      "cs": "Poznámka"
+                    }
+                  }
+                ],
+                "rows": [
+                  [
+                    {
+                      "en": "Bus stop Orlí (line 416)",
+                      "cs": "Zastávka Orlí (linka 416)"
+                    },
+                    "126",
+                    {
+                      "en": "listing: 124 m",
+                      "cs": "inzerát: 124 m"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Playground",
+                      "cs": "Hřiště"
+                    },
+                    "161",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Albert supermarket",
+                      "cs": "Supermarket Albert"
+                    },
+                    "368",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Convenience shop",
+                      "cs": "Samoobsluha"
+                    },
+                    "662",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "ZŠ Moravská (catchment)",
+                      "cs": "ZŠ Moravská (spádová)"
+                    },
+                    "688",
+                    {
+                      "en": "listing: 696 m",
+                      "cs": "inzerát: 696 m"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "MŠ Dolní Suchá (U Školy)",
+                      "cs": "MŠ Dolní Suchá (U Školy)"
+                    },
+                    "899",
+                    {
+                      "en": "listing: 408 m (MŠ Moravská, not found)",
+                      "cs": "inzerát: 408 m (MŠ Moravská, nenalezena)"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Tesco Extra",
+                      "cs": "Tesco Extra"
+                    },
+                    "873",
+                    {
+                      "en": "listing: 940 m",
+                      "cs": "inzerát: 940 m"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Post office Havířov 7",
+                      "cs": "Pošta Havířov 7"
+                    },
+                    "882",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Lidl",
+                      "cs": "Lidl"
+                    },
+                    "1 102",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Havířov railway station",
+                      "cs": "Nádraží Havířov"
+                    },
+                    "1 156",
+                    {
+                      "en": "listing: 1.15 km",
+                      "cs": "inzerát: 1,15 km"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Pharmacy (Benu)",
+                      "cs": "Lékárna (Benu)"
+                    },
+                    "1 263",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Dentist (unnamed)",
+                      "cs": "Zubař (bez jména)"
+                    },
+                    "1 272",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Doctors, Moje ambulance",
+                      "cs": "Ordinace, Moje ambulance"
+                    },
+                    "1 429",
+                    {
+                      "en": "listing: GP at 305 m, not found",
+                      "cs": "inzerát: praktik 305 m, nenalezen"
+                    }
+                  ],
+                  [
+                    {
+                      "en": "Globus hypermarket",
+                      "cs": "Hypermarket Globus"
+                    },
+                    "1 433",
+                    ""
+                  ],
+                  [
+                    {
+                      "en": "Hospital Havířov",
+                      "cs": "Nemocnice Havířov"
+                    },
+                    "1 941",
+                    ""
+                  ]
+                ]
+              }
+            }
+          ],
+          "h": {
+            "en": "Amenities (straight-line distance)",
+            "cs": "Vybavenost (vzdušná vzdálenost)"
+          }
+        },
+        {
+          "parts": [
+            {
+              "table": {
+                "cols": [
+                  {
+                    "h": {
+                      "en": "Area, 2019",
+                      "cs": "Oblast, 2019"
+                    },
+                    "b": 1
+                  },
+                  {
+                    "h": {
+                      "en": "Population (2018)",
+                      "cs": "Obyvatel (2018)"
+                    },
+                    "n": 1
+                  },
+                  {
+                    "h": {
+                      "en": "Recorded offences",
+                      "cs": "Evidované trestné činy"
+                    },
+                    "n": 1
+                  },
+                  {
+                    "h": {
+                      "en": "per 1 000",
+                      "cs": "na 1 000"
+                    },
+                    "n": 1
+                  },
+                  {
+                    "h": {
+                      "en": "Violent (per 1 000)",
+                      "cs": "Násilné (na 1 000)"
+                    },
+                    "n": 1
+                  }
+                ],
+                "rows": [
+                  [
+                    {
+                      "en": "OOP Havířov 3 (Šumbark, likely)",
+                      "cs": "OOP Havířov 3 (Šumbark, pravděpodobně)"
+                    },
+                    "21 587",
+                    "484",
+                    "22.4",
+                    "39 (1.8)"
+                  ],
+                  [
+                    {
+                      "en": "OOP Havířov 1 (rest of the city)",
+                      "cs": "OOP Havířov 1 (zbytek města)"
+                    },
+                    "59 824",
+                    "1 053",
+                    "17.6",
+                    "106 (1.8)"
+                  ],
+                  [
+                    {
+                      "en": "Moravian-Silesian region",
+                      "cs": "Moravskoslezský kraj"
+                    },
+                    "1 233 622",
+                    "23 846",
+                    "19.3",
+                    "1 976 (1.6)"
+                  ]
+                ]
+              }
+            },
+            {
+              "sm": {
+                "en": "Police open data on mapakriminality.cz end in Nov 2020, so 2019 is the latest full year. The district office (OOP) Havířov 3 sits in Šumbark; that it covers Pod Svahem is likely, not confirmed. Recorded crime per head is a structural indicator for a large estate and says little about one street at the forest edge. Newer region-level: the Moravian-Silesian region recorded 21 247 offences in 2025 (+851), the national total fell 1.9 %. {LIKELY}",
+                "cs": "Otevřená data policie na mapakriminality.cz končí v 11/2020, nejnovější úplný rok je tedy 2019. Obvodní oddělení (OOP) Havířov 3 sídlí v Šumbarku; že pokrývá Pod Svahem, je pravděpodobné, ne potvrzené. Evidovaná kriminalita na obyvatele je strukturální ukazatel velkého sídliště a o jedné ulici na kraji lesa vypovídá málo. Novější údaj za kraj: Moravskoslezský kraj evidoval v roce 2025 21 247 trestných činů (+851), celostátně −1,9 %. {LIKELY}"
+              }
+            }
+          ],
+          "h": {
+            "en": "Crime: 2019 data, 7 years old",
+            "cs": "Kriminalita: data za rok 2019, stará 7 let"
+          }
+        },
+        {
+          "parts": [
+            {
+              "p": {
+                "en": "The city's crime-prevention concept 2017–2020 (a 2017 text) names two socially excluded localities: \"old\" Šumbark (older brick panel blocks between Obránců míru, Jarošova, Dukelská, Anglická and Šenovská, about 1 200 residents by expert estimate) and Prostřední Suchá (about 350 persons). Dolní Suchá is not named, and Orlí, Moravská and Pod Svahem are not in the listed streets; those localities are roughly 1.4–1.9 km away. At city level (ORP Havířov, a ministry report) 9.0 % of the population receive housing allowance, the second highest share in the region; this is not street-level data. {VERIFIED} (documents) · {UNVERIFIED} (current situation)",
+                "cs": "Koncepce prevence kriminality města 2017–2020 (text z roku 2017) uvádí dvě sociálně vyloučené lokality: „starý“ Šumbark (starší cihlové panelové domy mezi ulicemi Obránců míru, Jarošova, Dukelská, Anglická a Šenovská, odborný odhad asi 1 200 obyvatel) a Prostřední Suchou (asi 350 osob). Dolní Suchá uvedena není a ulice Orlí, Moravská a Pod Svahem nejsou mezi vyjmenovanými; lokality jsou vzdáleny zhruba 1,4–1,9 km. Na úrovni města (ORP Havířov, zpráva ministerstva) pobírá příspěvek na bydlení 9,0 % obyvatel, druhý nejvyšší podíl v kraji; nejde o údaj na úrovni ulice. {VERIFIED} (dokumenty) · {UNVERIFIED} (současný stav)"
+              }
+            },
+            {
+              "sm": {
+                "en": "Internet and mobile coverage could not be checked for the address; use the ČTÚ coverage map and ask the seller which line the house has.",
+                "cs": "Internet a mobilní pokrytí pro adresu nebylo možné ověřit; použijte mapu pokrytí ČTÚ a zeptejte se prodávajícího, jakou přípojku dům má."
+              }
+            }
+          ],
+          "h": {
+            "en": "Social exclusion (facts, with age)",
+            "cs": "Sociální vyloučení (fakta, s uvedením stáří)"
+          }
+        }
+      ]
+    ]
+  },
+  "checklist": {
+    "select": [],
+    "groups": [
+      {
+        "id": "documents",
+        "title": {
+          "en": "Documents to demand from the seller",
+          "cs": "Dokumenty k vyžádání od prodávajícího"
+        }
+      },
+      {
+        "id": "offices",
+        "title": {
+          "en": "Offices to ask",
+          "cs": "Úřady, na které se obrátit"
+        }
+      },
+      {
+        "id": "inspections",
+        "title": {
+          "en": "Inspections to order",
+          "cs": "Prohlídky a měření k objednání"
+        }
+      },
+      {
+        "id": "finance-insurance",
+        "title": {
+          "en": "Bank and insurance",
+          "cs": "Banka a pojištění"
+        }
+      },
+      {
+        "id": "contract",
+        "title": {
+          "en": "Contract clauses",
+          "cs": "Smluvní ujednání"
+        }
+      }
+    ],
+    "extra": [
+      {
+        "id": "doc-lv",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Current LV 182 and LVs of 2620 and 2649, cadastral map snippet",
+          "cs": "Aktuální LV 182 a LV parcel 2620 a 2649, snímek katastrální mapy"
+        },
+        "why": {
+          "en": "Owner, liens, easements, notes, proceedings; the agent must supply an extract no older than 3 working days.",
+          "cs": "Vlastník, zástavy, břemena, poznámky, řízení; makléř musí dodat výpis starý nejvýše 3 pracovní dny."
+        },
+        "cost": {
+          "en": "100–200 each online",
+          "cs": "100–200 Kč za výpis"
+        }
+      },
+      {
+        "id": "doc-permit",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Building permit and approval (kolaudace) of the house, of every reconstruction, garage, carport, ČOV and heat pump",
+          "cs": "Stavební povolení a kolaudace domu, každé rekonstrukce, garáže, přístřešku, ČOV a tepelného čerpadla"
+        },
+        "why": {
+          "en": "Proves the build and the reconstruction are lawful; mining compensation is excluded for buildings without required permits.",
+          "cs": "Dokládá zákonnost stavby i rekonstrukce; bez povolení stavba nemá nárok na náhradu důlních škod."
+        },
+        "cost": {
+          "en": "copies a few hundred",
+          "cs": "kopie několik set Kč"
+        }
+      },
+      {
+        "id": "doc-cou",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Decision on change of use, if any",
+          "cs": "Rozhodnutí o změně užívání, pokud existuje"
+        },
+        "why": {
+          "en": "Without it the building is legally a recreation building.",
+          "cs": "Bez něj je stavba právně rekreační."
+        },
+        "cost": null
+      },
+      {
+        "id": "doc-penb",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "PENB (graphic and text part, expert ID, register number) and its calculation basis",
+          "cs": "PENB (grafická i textová část, ID odborníka, evidenční číslo) a podklady výpočtu"
+        },
+        "why": {
+          "en": "Owner must hand it over at the latest at signing (406/2000 Sb. §7a); ask before reserving.",
+          "cs": "Vlastník jej musí předat nejpozději při podpisu (406/2000 Sb. §7a); žádejte před rezervací."
+        },
+        "cost": {
+          "en": "new PENB 5 000–15 000",
+          "cs": "nový PENB 5 000–15 000"
+        }
+      },
+      {
+        "id": "doc-water",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Wastewater: permits, ČOV operating log, sampling results, hauling receipts (ask for 5 years), tightness test",
+          "cs": "Odpadní vody: povolení, provozní deník ČOV, rozbory, doklady o vývozu (žádejte 5 let), zkouška těsnosti"
+        },
+        "why": {
+          "en": "Shows which system exists and whether it is legal.",
+          "cs": "Ukáže, jaký systém existuje a zda je legální."
+        },
+        "cost": null
+      },
+      {
+        "id": "doc-wsupply",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Water supply contract, last bill, meter number, as-built connection drawing; or well analysis",
+          "cs": "Smlouva o dodávce vody, poslední vyúčtování, číslo vodoměru, dokumentace přípojky; nebo rozbor vody ze studny"
+        },
+        "why": {
+          "en": "The register says \"not determined\".",
+          "cs": "Rejstřík uvádí „nezjištěno“."
+        },
+        "cost": {
+          "en": "water analysis a few thousand",
+          "cs": "rozbor vody několik tisíc"
+        }
+      },
+      {
+        "id": "doc-bills",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Electricity, wood and water bills for 3 years, tariff and breaker size",
+          "cs": "Účty za elektřinu, dřevo a vodu za 3 roky, sazba a velikost jističe"
+        },
+        "why": {
+          "en": "Tests the 3 400 CZK/month claim.",
+          "cs": "Ověří tvrzení o 3 400 Kč měsíčně."
+        },
+        "cost": null
+      },
+      {
+        "id": "doc-hp",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Heat pump: make, model, type, installer, commissioning protocol, service log, sizing calculation",
+          "cs": "Tepelné čerpadlo: značka, model, typ, montážní firma, protokol o uvedení do provozu, servisní záznamy, výpočet dimenzování"
+        },
+        "why": {
+          "en": "Air-air units are not central heating; undersizing shows in cold weather.",
+          "cs": "Vzduch-vzduch není ústřední topení; poddimenzování se projeví v mrazu."
+        },
+        "cost": null
+      },
+      {
+        "id": "doc-rev",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Electrical revision report, chimney sweep report and chimney revision for the stove",
+          "cs": "Revizní zpráva elektro, zpráva kominíka a revize komína ke kamnům"
+        },
+        "why": {
+          "en": "Safety and insurance requirement.",
+          "cs": "Požadavek bezpečnosti i pojištění."
+        },
+        "cost": {
+          "en": "revisions 2 000–5 000",
+          "cs": "revize 2 000–5 000"
+        }
+      },
+      {
+        "id": "doc-subs",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Statement on any subsidy taken (NZÚ, boiler grant) and its retention duty",
+          "cs": "Prohlášení o případně čerpané dotaci (NZÚ, kotlíková) a její zachovávací povinnosti"
+        },
+        "why": {
+          "en": "Subsidies may need repaying if the house is sold in the period.",
+          "cs": "Dotace může být nutné vracet při prodeji v době udržitelnosti."
+        },
+        "cost": null
+      },
+      {
+        "id": "doc-claims",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "History of cracks or mining-damage claims, with documents",
+          "cs": "Historie trhlin či nároků na důlní škody včetně dokladů"
+        },
+        "why": {
+          "en": "Past damage is the best indicator of ground behaviour.",
+          "cs": "Dřívější škody jsou nejlepším ukazatelem chování podloží."
+        },
+        "cost": null
+      },
+      {
+        "id": "doc-lvx",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Official LV 182 extract (výpis z LV, part C shows the easement); the agent must supply one no older than 3 working days",
+          "cs": "Úřední výpis z LV 182 (část C ukazuje věcné břemeno); makléř musí dodat výpis starý nejvýše 3 pracovní dny"
+        },
+        "why": {
+          "en": "Reveals the content and beneficiary of the easement on 2613/2 that the public view hides (39/2020 Sb. §11).",
+          "cs": "Odhalí obsah a oprávněného věcného břemene na 2613/2, které veřejný náhled skrývá (39/2020 Sb. §11)."
+        },
+        "cost": {
+          "en": "100–200 if bought",
+          "cs": "100–200 Kč při nákupu"
+        }
+      },
+      {
+        "id": "doc-deeds",
+        "group": "documents",
+        "when": [],
+        "what": {
+          "en": "Copies of the 2021 purchase contract and the easement deed from the cadastre's deed collection (sbírka listin), Katastrální pracoviště Ostrava, deposit V-17595/2021-807",
+          "cs": "Kopie kupní smlouvy z roku 2021 a listiny o věcném břemeni ze sbírky listin katastru, Katastrální pracoviště Ostrava, vklad V-17595/2021-807"
+        },
+        "why": {
+          "en": "Anyone may obtain copies from the deed collection (256/2013 Sb. §52 odst. 1 and 4); shows the easement text and the 2021 price.",
+          "cs": "Kopie ze sbírky listin může získat každý (256/2013 Sb. §52 odst. 1 a 4); ukáže text věcného břemene a cenu z roku 2021."
+        },
+        "cost": {
+          "en": "copies for a fee, amount not checked",
+          "cs": "kopie za poplatek, výše neověřena"
+        }
+      },
+      {
+        "id": "off-diamo",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "DIAMO (branch ODRA) and the district mining office OBÚ Ostrava: written statement on undermining, mine-gas category for parcel 2613/2, liable organisation, atmogeochemical measurement",
+          "cs": "DIAMO (odštěpný závod ODRA) a Obvodní báňský úřad Ostrava: písemné stanovisko k poddolování, kategorie důlního plynu pro parcelu 2613/2, odpovědná organizace, atmogeochemické měření"
+        },
+        "why": {
+          "en": "The mining area covers the plot; the building office will involve the mining office anyway.",
+          "cs": "Dobývací prostor zahrnuje pozemek; stavební úřad báňský úřad stejně přizve."
+        },
+        "cost": {
+          "en": "often free to a few thousand",
+          "cs": "často zdarma až několik tisíc"
+        }
+      },
+      {
+        "id": "off-sua",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "Building office Havířov: building file, change of use, status of garage and carport",
+          "cs": "Stavební úřad Havířov: stavební spis, změna užívání, stav garáže a přístřešku"
+        },
+        "why": {
+          "en": "Learn whether the use as a house is authorised and what it would take.",
+          "cs": "Zjistíte, zda je užívání jako domu povoleno a co by obnášelo."
+        },
+        "cost": {
+          "en": "inspection free",
+          "cs": "nahlédnutí zdarma"
+        }
+      },
+      {
+        "id": "off-smvak",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "SmVaK Ostrava: statement on existing water network for the parcel (vyjadreni.smvak.cz)",
+          "cs": "SmVaK Ostrava: stanovisko k existenci sítí pro parcelu (vyjadreni.smvak.cz)"
+        },
+        "why": {
+          "en": "Technical statements are free; the seller may have to apply.",
+          "cs": "Technická vyjádření jsou zdarma; žádost může muset podat prodávající."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "off-vodo",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "Water authority (city): discharge permit, ongoing proceedings, sewer plans",
+          "cs": "Vodoprávní úřad (město): povolení k vypouštění, probíhající řízení, plány kanalizace"
+        },
+        "why": {
+          "en": "Decides whether the sewage system is legal.",
+          "cs": "Rozhoduje, zda je likvidace odpadních vod legální."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "off-uz",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "Magistrát Havířov, planning department: written \"informace o území\" for 2613/2 and 2613/3, and the status of Change no. 8",
+          "cs": "Magistrát Havířova, územní plánování: písemná informace o území pro 2613/2 a 2613/3 a stav změny č. 8"
+        },
+        "why": {
+          "en": "Confirms zone BI and any plan for the access road.",
+          "cs": "Potvrdí plochu BI a případný záměr příjezdové komunikace."
+        },
+        "cost": {
+          "en": "about 200–1 000 if formal ÚPI",
+          "cs": "asi 200–1 000 při formální ÚPI"
+        }
+      },
+      {
+        "id": "off-road",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "City transport/property office: is 2620/2649 on the road register; who owns them; the new access in writing",
+          "cs": "Odbor dopravy/majetku města: zda je 2620/2649 v pasportu komunikací, kdo je vlastní; nový příjezd písemně"
+        },
+        "why": {
+          "en": "Access without an easement is a bank and a legal risk.",
+          "cs": "Příjezd bez břemene je rizikem právním i bankovním."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "off-flood",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "City environment office: flood plan, stream manager, flash-flood history of this stream",
+          "cs": "Odbor životního prostředí: povodňový plán, správce toku, historie přívalových vod na tomto potoce"
+        },
+        "why": {
+          "en": "The stream is run by the city; no designated flood zone does not mean no flooding.",
+          "cs": "Potok spravuje město; absence záplavové zóny neznamená absenci záplav."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "off-trans",
+        "group": "offices",
+        "when": [],
+        "what": {
+          "en": "Magistrát Havířov, transport department: written statement on the legal status of the track over 2649 (public purpose road or not) and the road register entry",
+          "cs": "Magistrát Havířov, odbor dopravy: písemné vyjádření k právnímu statusu cesty přes 2649 (veřejně přístupná účelová komunikace či ne) a k zápisu v pasportu komunikací"
+        },
+        "why": {
+          "en": "If the track is a publicly accessible purpose road, access does not depend on the company; a declaratory decision settles it (13/1997 Sb. §7).",
+          "cs": "Je-li cesta veřejně přístupnou účelovou komunikací, přístup na společnosti nezávisí; věc řeší deklaratorní rozhodnutí (13/1997 Sb. §7)."
+        },
+        "cost": {
+          "en": "free to a small fee",
+          "cs": "zdarma až malý poplatek"
+        }
+      },
+      {
+        "id": "insp-struct",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "Structural and geotechnical survey incl. basement damp, cracks, foundations, slope and escarpment",
+          "cs": "Statický a geotechnický posudek včetně vlhkosti sklepa, trhlin, základů, svahu a srázu"
+        },
+        "why": {
+          "en": "Undermined area, slope and stream: the biggest hidden-cost items.",
+          "cs": "Poddolované území, svah a potok: největší skryté náklady."
+        },
+        "cost": {
+          "en": "8 000–25 000",
+          "cs": "8 000–25 000"
+        }
+      },
+      {
+        "id": "insp-gas",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "Mine-gas (CH4/CO2) measurement in basement and soil gas",
+          "cs": "Měření důlního plynu (CH4/CO2) ve sklepě a v půdním plynu"
+        },
+        "why": {
+          "en": "No public hazard layer exists for the plot.",
+          "cs": "Pro pozemek není veřejná mapa nebezpečí."
+        },
+        "cost": {
+          "en": "5 000–30 000",
+          "cs": "5 000–30 000"
+        }
+      },
+      {
+        "id": "insp-radon",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "3-month radon measurement in the basement and ground floor",
+          "cs": "Tříměsíční měření radonu ve sklepě a v přízemí"
+        },
+        "why": {
+          "en": "Maps disagree (low vs transitional).",
+          "cs": "Mapy se liší (nízký vs. přechodný)."
+        },
+        "cost": {
+          "en": "1 000–3 000",
+          "cs": "1 000–3 000"
+        }
+      },
+      {
+        "id": "insp-hp",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "Heat pump check and chimney revision",
+          "cs": "Kontrola tepelného čerpadla a revize komína"
+        },
+        "why": {
+          "en": "Pump type, output and noise; chimney safety for the stove.",
+          "cs": "Typ, výkon a hlučnost čerpadla; bezpečnost komína."
+        },
+        "cost": {
+          "en": "3 000–6 000",
+          "cs": "3 000–6 000"
+        }
+      },
+      {
+        "id": "insp-septic",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "Septic / ČOV inspection with lids open, camera, tightness test",
+          "cs": "Prohlídka septiku / ČOV s otevřenými víky, kamera, zkouška těsnosti"
+        },
+        "why": {
+          "en": "Establishes what the two lids are.",
+          "cs": "Zjistí, co ta dvě víka jsou."
+        },
+        "cost": {
+          "en": "few thousand",
+          "cs": "několik tisíc"
+        }
+      },
+      {
+        "id": "insp-thermo",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "Thermal imaging and blower-door test; roof space and attic floor inspection",
+          "cs": "Termovize a blower-door test; prohlídka krovu a podlahy půdy"
+        },
+        "why": {
+          "en": "20 cm EPS is not the whole envelope; roof, windows and floor are undocumented.",
+          "cs": "20 cm EPS není celá obálka; střecha, okna a podlaha nejsou doloženy."
+        },
+        "cost": {
+          "en": "3 000–8 000",
+          "cs": "3 000–8 000"
+        }
+      },
+      {
+        "id": "insp-survey",
+        "group": "inspections",
+        "when": [],
+        "what": {
+          "en": "Surveyor: boundaries, garage and carport against the cadastre (geometric plan)",
+          "cs": "Geodet: hranice, garáž a přístřešek vůči katastru (geometrický plán)"
+        },
+        "why": {
+          "en": "Settles 68 vs 50 m² and what is unregistered.",
+          "cs": "Vyřeší 68 vs. 50 m² a co je nezapsáno."
+        },
+        "cost": {
+          "en": "8 000–25 000",
+          "cs": "8 000–25 000"
+        }
+      },
+      {
+        "id": "fin-bank",
+        "group": "finance-insurance",
+        "when": [],
+        "what": {
+          "en": "Bank pre-check with this exact fact pattern (recreation class, mining area, access, planned renovation) and the appraisal",
+          "cs": "Předběžné posouzení bankou s přesnými fakty (rekreační druh, dobývací prostor, příjezd, plánovaná rekonstrukce) a odhad"
+        },
+        "why": {
+          "en": "The appraiser sees the recreation class and may value it lower or demand the change-of-use decision.",
+          "cs": "Odhadce vidí rekreační druh a může ocenit níže nebo žádat rozhodnutí o změně užívání."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "fin-ins",
+        "group": "finance-insurance",
+        "when": [],
+        "what": {
+          "en": "Written insurance quotes with exclusions: subsidence, undermining, mining tremors, landslide, flood and surface flooding, tree fall, power line, the unregistered garage",
+          "cs": "Písemné nabídky pojištění s výluky: sedání, poddolování, důlní otřesy, sesuv, povodeň a zaplavení, pád stromu, vedení, nezapsaná garáž"
+        },
+        "why": {
+          "en": "No insurer's conditions on mining damage were found; declare the right use (permanent vs recreation).",
+          "cs": "Podmínky pojišťoven k důlním škodám nebyly nalezeny; uvádějte správné užívání (trvalé vs. rekreační)."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "fin-nzu",
+        "group": "finance-insurance",
+        "when": [],
+        "what": {
+          "en": "NZÚ adviser: is this building eligible, and from when residence counts",
+          "cs": "Poradce NZÚ: zda je objekt způsobilý a od kdy se počítá trvalý pobyt"
+        },
+        "why": {
+          "en": "A 2024 rule asked 24 months of residence for recreation buildings; 2026 status unverified.",
+          "cs": "Pravidlo z roku 2024 žádalo 24 měsíců pobytu u rekreačních staveb; stav v 2026 neověřen."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "fin-access",
+        "group": "finance-insurance",
+        "when": [],
+        "what": {
+          "en": "Ask the bank whether access without a registered easement (over the company's parcel 2649) is acceptable",
+          "cs": "Zeptejte se banky, zda je přijatelný příjezd bez zapsaného věcného břemene (přes parcelu 2649 společnosti)"
+        },
+        "why": {
+          "en": "Banks usually want access secured by an easement or a public road; an answer in writing before reserving.",
+          "cs": "Banky obvykle chtějí příjezd zajištěný věcným břemenem nebo veřejnou komunikací; odpověď písemně před rezervací."
+        },
+        "cost": {
+          "en": "free",
+          "cs": "zdarma"
+        }
+      },
+      {
+        "id": "con-lawyer",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "A Czech real-estate lawyer reads the reservation and purchase contracts before anything is signed",
+          "cs": "Český advokát pro nemovitosti prostudoval rezervační i kupní smlouvu dříve, než cokoli podepíšete"
+        },
+        "why": {
+          "en": "Every legal source read points to this.",
+          "cs": "Ukazují na to všechny přečtené právní zdroje."
+        },
+        "cost": {
+          "en": "5 000–15 000",
+          "cs": "5 000–15 000"
+        }
+      },
+      {
+        "id": "con-reserve",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "Reservation: low fee, paid into lawyer escrow, refundable if documents are missing, the lawyer finds a defect, the mortgage is refused or an office statement is negative; no sale or encumbrance meanwhile",
+          "cs": "Rezervace: nízký poplatek, do advokátní úschovy, vratný při chybějících dokumentech, vadě zjištěné advokátem, zamítnutí hypotéky či negativním stanovisku úřadu; mezitím žádný prodej ani zatížení"
+        },
+        "why": {
+          "en": "Market range 2–5 % of the price, normally forfeited if the buyer walks.",
+          "cs": "Obvyklé 2–5 % ceny, při odstoupení kupujícího obvykle propadá."
+        },
+        "cost": null
+      },
+      {
+        "id": "con-warr",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "Seller warranties: lawful building, use as a dwelling permitted, ČOV or system legal with permit number, water connected, garage lawful, no mining claims, listing data correct",
+          "cs": "Prohlášení prodávajícího: stavba zákonná, užívání k bydlení povoleno, ČOV či systém legální s číslem povolení, voda připojena, garáž zákonná, žádné důlní nároky, údaje inzerátu správné"
+        },
+        "why": {
+          "en": "Makes the listing claims enforceable.",
+          "cs": "Činí tvrzení z inzerátu vymahatelnými."
+        },
+        "cost": null
+      },
+      {
+        "id": "con-cond",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "Conditions precedent or withdrawal for: negative zoning statement, refused change of use, mortgage refusal, failed water/ČOV or gas check",
+          "cs": "Odkládací podmínky či právo odstoupit při: negativní informaci o území, zamítnuté změně užívání, zamítnuté hypotéce, neúspěšné kontrole vody/ČOV či plynu"
+        },
+        "why": {
+          "en": "Moves the risk back to the seller.",
+          "cs": "Přesouvá riziko zpět na prodávajícího."
+        },
+        "cost": null
+      },
+      {
+        "id": "con-hold",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "Holdback in escrow for 6–12 months or until permits are delivered; price adjustment per missing item; contractual penalty for false statements",
+          "cs": "Zádržné v úschově na 6–12 měsíců nebo do dodání povolení; úprava ceny za každou chybějící položku; smluvní pokuta za nepravdivá prohlášení"
+        },
+        "why": {
+          "en": "Covers items that cannot be resolved before signing.",
+          "cs": "Kryje věci, které nelze vyřešit před podpisem."
+        },
+        "cost": null
+      },
+      {
+        "id": "con-escrow",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "Price paid into lawyer or notary escrow, released on registration (vklad) free of encumbrances; handover protocol with meter readings; seller keeps liability for fines up to handover",
+          "cs": "Cena do advokátní či notářské úschovy, uvolnění po vkladu bez zatížení; předávací protokol se stavy měřidel; prodávající odpovídá za sankce do předání"
+        },
+        "why": {
+          "en": "Standard protection; the bank will usually require it.",
+          "cs": "Standardní ochrana; banka ji obvykle vyžaduje."
+        },
+        "cost": null
+      },
+      {
+        "id": "con-esmt",
+        "group": "contract",
+        "when": [],
+        "what": {
+          "en": "Contact the owner of 2649 about a registered easement (služebnost cesty) before purchase and make its registration a condition of the contract",
+          "cs": "Oslovte vlastníka 2649 ohledně zapsaného věcného břemene (služebnosti cesty) před koupí a jeho zápis učiňte podmínkou smlouvy"
+        },
+        "why": {
+          "en": "Access without it depends on the goodwill of a private company; cost and time are unknown until the owner answers.",
+          "cs": "Bez něj závisí příjezd na dobré vůli soukromé společnosti; cena a doba jsou neznámé, dokud vlastník neodpoví."
+        },
+        "cost": {
+          "en": "unknown",
+          "cs": "neznámé"
+        }
+      }
+    ],
+    "legacyDbKeys": true
+  },
+  "questions": {
+    "items": [
+      {
+        "en": "What is the easement (věcné břemeno) registered on 2613/2: who benefits, what does it allow, and where is the deed?",
+        "cs": "Co je věcné břemeno zapsané na 2613/2: kdo je oprávněný, co umožňuje a kde je listina?"
+      },
+      {
+        "en": "How do you and the neighbours legally use the track over parcel 2649, which belongs to a private company? Is there any written agreement with the company, and what does it cost?",
+        "cs": "Jak vy a sousedé právně užíváte cestu přes parcelu 2649, která patří soukromé společnosti? Existuje s touto společností písemná dohoda a kolik stojí?"
+      },
+      {
+        "en": "Has the company ever restricted, charged for or objected to the use of the track?",
+        "cs": "Omezila společnost někdy užívání cesty, účtovala za ni nebo proti ní namítala?"
+      },
+      {
+        "en": "Please send the PENB with its registration number. If none exists, why is G shown, and will you commission one before the contract?",
+        "cs": "Pošlete prosím PENB s evidenčním číslem. Pokud neexistuje, proč je uvedena třída G, a necháte jej před smlouvou zpracovat?"
+      },
+      {
+        "en": "Why is the building registered as a recreation building? Is there a change-of-use decision, and who bears the cost of obtaining one?",
+        "cs": "Proč je stavba vedena jako rekreační? Existuje rozhodnutí o změně užívání a kdo ponese náklady jeho získání?"
+      },
+      {
+        "en": "Year and scope of the reconstruction, permits, contractor, invoices, warranties, ETICS certificate. Roof, attic floor, windows and basement: what was done?",
+        "cs": "Rok a rozsah rekonstrukce, povolení, dodavatel, faktury, záruky, certifikát ETICS. Střecha, podlaha půdy, okna a sklep: co bylo provedeno?"
+      },
+      {
+        "en": "Does the sale include parcels 2613/1 (track strip) and 2614/2 (stream bed)? Why is the plot given as 371 m² when LV 182 holds 475 m²?",
+        "cs": "Zahrnuje prodej parcely 2613/1 (pruh cesty) a 2614/2 (koryto)? Proč je pozemek uveden jako 371 m², když LV 182 obsahuje 475 m²?"
+      },
+      {
+        "en": "Which parcels form the road, who owns them, is there an easement of access, who maintains and clears snow? Is there a written statement from the city about the new access?",
+        "cs": "Které parcely tvoří cestu, komu patří, existuje věcné břemeno, kdo ji udržuje a odklízí sníh? Existuje písemné vyjádření města k novému příjezdu?"
+      },
+      {
+        "en": "Is the sewage system a ČOV, a septic tank or a cesspit? Permit number, operator, last sludge removal and sampling, discharge point, who it is shared with?",
+        "cs": "Je odpadní systém ČOV, septik nebo žumpa? Číslo povolení, provozovatel, poslední vývoz kalu a rozbory, místo vypouštění, s kým je sdílen?"
+      },
+      {
+        "en": "Is the house on public water? Contract and meter number.",
+        "cs": "Je dům na veřejném vodovodu? Smlouva a číslo vodoměru."
+      },
+      {
+        "en": "Garage and carport: permits, approval, are they in the cadastre?",
+        "cs": "Garáž a přístřešek: povolení, kolaudace, jsou v katastru?"
+      },
+      {
+        "en": "What exactly is in the 3 400 CZK/month, how many people live there, which tariff and breaker? Please send 3 years of bills.",
+        "cs": "Co přesně obsahuje 3 400 Kč měsíčně, kolik osob tam bydlí, jaká sazba a jistič? Pošlete účty za 3 roky."
+      },
+      {
+        "en": "Heat pump: make, type (air-water or air-air), year, installer, service history. Where is the hot-water tank?",
+        "cs": "Tepelné čerpadlo: značka, typ (vzduch-voda nebo vzduch-vzduch), rok, montážní firma, servis. Kde je zásobník teplé vody?"
+      },
+      {
+        "en": "Any cracks, subsidence, tilting doors, repairs or claims for mining damage? Any gas detector, degassing pipe, special floor in the basement? Water in the basement ever? Radon measured?",
+        "cs": "Trhliny, sedání, naklánějící se dveře, opravy či nároky na důlní škody? Detektor plynu, odvětrání, zvláštní podlaha ve sklepě? Vlhkost ve sklepě? Měřen radon?"
+      },
+      {
+        "en": "Was any subsidy taken (NZÚ, boiler grant) with a retention duty?",
+        "cs": "Byla čerpána dotace (NZÚ, kotlíková) se zachovávací povinností?"
+      },
+      {
+        "en": "Why are you selling, and has the house been listed before? Is the price negotiable, and what furniture is included?",
+        "cs": "Proč prodáváte a byl dům dříve nabízen? Je cena k jednání a jaký nábytek je v ceně?"
+      }
+    ]
+  },
+  "assessment": {
+    "risks": [
+      {
+        "en": "Access: the only vehicle route crosses a private company's land with no registered easement; the promised new road has no public trace.",
+        "cs": "Příjezd: jediná cesta pro vozidla vede po pozemku soukromé společnosti bez zapsaného věcného břemene; slíbená nová cesta nemá veřejnou stopu."
+      },
+      {
+        "en": "Legal status: a recreation building sold as a house. Mortgage, subsidy, lawful use and insurance hang on it.",
+        "cs": "Právní status: rekreační stavba prodávaná jako dům. Na tom závisí hypotéka, dotace, zákonné užívání i pojištění."
+      },
+      {
+        "en": "Ground: a documented undermined area with sinkholes, an unassessed mine-gas question and a basement nobody has shown.",
+        "cs": "Podloží: doložené poddolované území s propadlinami, neposouzená otázka důlního plynu a sklep, který nikdo neukázal."
+      },
+      {
+        "en": "An easement of unknown content is registered on the house plot itself.",
+        "cs": "Na pozemku domu je zapsáno věcné břemeno neznámého obsahu."
+      },
+      {
+        "en": "Unproven services: sewage and water as advertised do not match the register.",
+        "cs": "Nedoložené sítě: odpadní vody a voda podle inzerátu neodpovídají rejstříku."
+      },
+      {
+        "en": "Unknown running cost and envelope quality: no PENB, no bills, no photos of roof or basement.",
+        "cs": "Neznámý provoz a kvalita obálky: žádný PENB, žádné účty, žádné fotografie střechy ani sklepa."
+      }
+    ],
+    "conditions": [
+      {
+        "en": "Precondition: access is secured before the contract becomes binding, by a registered easement over 2649 (and 2580/75 on route B) or by a written confirmation that the track is a publicly accessible purpose road.",
+        "cs": "Předpoklad: příjezd je zajištěn dříve, než se smlouva stane závaznou, zapsaným věcným břemenem přes 2649 (u trasy B i 2580/75) nebo písemným potvrzením, že cesta je veřejně přístupnou účelovou komunikací."
+      },
+      {
+        "en": "The easement on 2613/2 is read and harmless (official extract and deed obtained).",
+        "cs": "Věcné břemeno na 2613/2 je přečteno a neškodné (získán úřední výpis i listina)."
+      },
+      {
+        "en": "The change-of-use decision exists, or is a condition of the contract with the risk on the seller.",
+        "cs": "Rozhodnutí o změně užívání existuje, nebo je podmínkou smlouvy s rizikem na prodávajícím."
+      },
+      {
+        "en": "The mining office or DIAMO statement and the gas and radon measurements are acceptable, and the structural survey of the basement is clean.",
+        "cs": "Stanovisko báňského úřadu či DIAMO a měření plynu a radonu jsou přijatelné a statický posudek sklepa je čistý."
+      },
+      {
+        "en": "Sewage and water are lawful and documented, with permits that transfer.",
+        "cs": "Odpadní vody a voda jsou zákonné a doložené, s povoleními, která přecházejí."
+      },
+      {
+        "en": "A real PENB and three years of bills support the running cost used in the budget.",
+        "cs": "Skutečný PENB a účty za tři roky podporují provozní náklady použité v rozpočtu."
+      },
+      {
+        "en": "A bank has agreed in writing to finance this fact pattern (including the access) and an insurer has quoted with the exclusions in writing.",
+        "cs": "Banka písemně souhlasí s financováním tohoto stavu (včetně příjezdu) a pojišťovna písemně nabídla pojištění včetně výluk."
+      }
+    ],
+    "negotiation": [
+      {
+        "point": {
+          "en": "No PENB",
+          "cs": "Chybí PENB"
+        },
+        "evidence": {
+          "en": "Owner must hand it over at signing; label G is the no-certificate default. A new PENB costs 5 000–15 000 CZK.",
+          "cs": "Vlastník jej musí předat při podpisu; třída G je výchozí bez průkazu. Nový PENB stojí 5 000–15 000 Kč."
+        }
+      },
+      {
+        "point": {
+          "en": "Recreation status",
+          "cs": "Rekreační status"
+        },
+        "evidence": {
+          "en": "Change of use: fee 2 000 CZK, documents about 20 000–80 000 CZK, works 50 000–500 000 CZK or more, 3–12 months; no entitlement.",
+          "cs": "Změna užívání: poplatek 2 000 Kč, dokumentace asi 20 000–80 000 Kč, práce 50 000–500 000 Kč a více, 3–12 měsíců; bez nároku."
+        }
+      },
+      {
+        "point": {
+          "en": "Unregistered garage",
+          "cs": "Nezapsaná garáž"
+        },
+        "evidence": {
+          "en": "One building registered, garage and carport visible; 68 vs 50 m². Surveyor 8 000–25 000 CZK plus possible retroactive approval; no mining compensation for unpermitted buildings.",
+          "cs": "Zapsána jedna budova, garáž a přístřešek jsou vidět; 68 vs 50 m². Geodet 8 000–25 000 Kč plus možné dodatečné povolení; bez náhrady důlních škod pro nepovolené stavby."
+        }
+      },
+      {
+        "point": {
+          "en": "Access not secured",
+          "cs": "Příjezd není zajištěn"
+        },
+        "evidence": {
+          "en": "Every route crosses the company's parcel 2649 with no easement; a bank may refuse access without one. Cost and time of obtaining a registered easement from the owner (or of a declaratory decision or court-ordered access) are unknown and fall on the buyer unless the contract shifts them: ask for the easement as a condition precedent or a holdback.",
+          "cs": "Každá trasa vede přes parcelu 2649 společnosti bez věcného břemene; banka může příjezd bez něj odmítnout. Cena a doba získání zapsaného věcného břemene od vlastníka (nebo deklaratorního rozhodnutí či soudně určené cesty) jsou neznámé a nese je kupující, pokud je smlouva nepřesune: požadujte věcné břemeno jako odkládací podmínku nebo zádržné."
+        }
+      },
+      {
+        "point": {
+          "en": "Easement of unknown content on 2613/2",
+          "cs": "Věcné břemeno neznámého obsahu na 2613/2"
+        },
+        "evidence": {
+          "en": "Until the deed is read, what the buyer takes over is unknown; the seller can be asked to disclose it and warrant that it does not limit use.",
+          "cs": "Dokud není listina přečtena, není známo, co kupující přebírá; prodávajícího lze požádat o zveřejnění a o prohlášení, že užívání neomezuje."
+        }
+      },
+      {
+        "point": {
+          "en": "104 m² of LV 182 outside the offer",
+          "cs": "104 m² LV 182 mimo nabídku"
+        },
+        "evidence": {
+          "en": "The strip is part of the way in; the stream bed carries duties. Either include both or clarify who keeps them.",
+          "cs": "Pruh je součástí příjezdu; koryto přináší povinnosti. Buď zahrnout obě, nebo upřesnit, kdo je ponechá."
+        }
+      },
+      {
+        "point": {
+          "en": "No basement photos",
+          "cs": "Žádné fotografie sklepa"
+        },
+        "evidence": {
+          "en": "The area with the highest damp, gas and radon exposure is undocumented; measurement costs 6 000–35 000 CZK.",
+          "cs": "Prostor s nejvyšší expozicí vlhkosti, plynu a radonu je nedoložen; měření stojí 6 000–35 000 Kč."
+        }
+      },
+      {
+        "point": {
+          "en": "Sewage as advertised does not match the register",
+          "cs": "Odpadní vody podle inzerátu neodpovídají rejstříku"
+        },
+        "evidence": {
+          "en": "Register says septic/cesspit; a ČOV costs 3 000–6 000 CZK/yr to run and needs a permit.",
+          "cs": "Rejstřík uvádí septik/žumpu; ČOV stojí v provozu 3 000–6 000 Kč ročně a vyžaduje povolení."
+        }
+      },
+      {
+        "point": {
+          "en": "Running-cost claim",
+          "cs": "Tvrzení o nákladech"
+        },
+        "evidence": {
+          "en": "3 400 CZK/month for one person does not match the model; the bills decide which side the discrepancy falls on.",
+          "cs": "3 400 Kč měsíčně pro jednoho neodpovídá modelu; o tom, na čí straně nesrovnalost leží, rozhodnou účty."
+        }
+      },
+      {
+        "point": {
+          "en": "Subsidy case is weaker than it looks",
+          "cs": "Dotační argument je slabší, než vypadá"
+        },
+        "evidence": {
+          "en": "Insulation and heat pump are already there and NZÚ is a loan, not a grant; eligibility depends on housing use.",
+          "cs": "Zateplení a tepelné čerpadlo již jsou a NZÚ je půjčka, ne dotace; způsobilost závisí na užívání k bydlení."
+        }
+      }
+    ]
+  },
+  "sources": {
+    "method": {
+      "en": "Method: public registers and official map services were queried for the exact point (49.7987, 18.4244) on 9 Dec 2026; statutes were read on zakonyprolidi.cz; the listing photos were viewed; listings and comparables come from Sreality (13 pages, 243 houses with price and area). Where research rounds disagreed, the later and better-sourced round is used. Tags: VERIFIED = read in a source; LIKELY = consistent indirect evidence; UNVERIFIED = not confirmed; CLAIM = only the listing says so. The map is drawn from OpenStreetMap and cadastral outlines; positions are approximate to a few metres.",
+      "cs": "Metoda: veřejné rejstříky a oficiální mapové služby byly dotazovány pro přesný bod (49,7987; 18,4244) dne 9. 12. 2026; zákony byly čteny na zakonyprolidi.cz; fotografie z inzerátu byly prohlédnuty; nabídky a srovnání pocházejí ze Sreality (13 stran, 243 domů s cenou a plochou). Kde se kola šetření lišila, použito je pozdější a lépe doložené. Značky: OVĚŘENO = přečteno ve zdroji; PRAVDĚPODOBNĚ = souhlasné nepřímé důkazy; NEOVĚŘENO = nepotvrzeno; TVRZENÍ = tvrdí jen inzerát. Mapa je kreslena z dat OpenStreetMap a katastrálních hranic; polohy jsou přibližné na několik metrů."
+    },
+    "groups": [
+      {
+        "title": {
+          "en": "Land registry (signed in) and access route",
+          "cs": "Katastr (přihlášený náhled) a příjezdová trasa"
+        },
+        "items": [
+          {
+            "id": "s1",
+            "url": "https://nahlizenidokn.cuzk.gov.cz/",
+            "conf": "VERIFIED",
+            "note": {
+              "en": "Nahlížení do KN, signed-in view, 9 Dec 2026 14:20: owner, encumbrances, price record, LV numbers along the access routes",
+              "cs": "Nahlížení do KN, přihlášený náhled, 9. 12. 2026 14:20: vlastník, zatížení, záznam o ceně, čísla LV podél příjezdových tras"
+            }
+          },
+          {
+            "id": "s2",
+            "url": "https://www.openstreetmap.org/way/395488961",
+            "conf": "LIKELY",
+            "note": {
+              "en": "access-route method: OSM way geometry (ways 395488961, 1362044296, 1362044297, 395488972) matched to RÚIAN parcels; shortest path in the OSM graph; accuracy a few metres, strip 2649 about 4 m wide",
+              "cs": "metoda příjezdové trasy: geometrie cest OSM (395488961, 1362044296, 1362044297, 395488972) přiřazená k parcelám RÚIAN; nejkratší cesta v grafu OSM; přesnost několik metrů, pás 2649 široký asi 4 m"
+            }
+          },
+          {
+            "id": "s3",
+            "url": "https://www.zakonyprolidi.cz/cs/2013-256",
+            "conf": "VERIFIED",
+            "note": {
+              "en": "256/2013 Sb. §52: copies from the deed collection",
+              "cs": "256/2013 Sb. §52: kopie ze sbírky listin"
+            }
+          },
+          {
+            "id": "s4",
+            "url": "https://www.zakonyprolidi.cz/cs/1997-13",
+            "conf": "UNVERIFIED",
+            "note": {
+              "en": "13/1997 Sb. §7 (purpose roads): taken from the access-route notes, not re-read",
+              "cs": "13/1997 Sb. §7 (účelové komunikace): převzato z podkladů k příjezdu, znovu nečteno"
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Cadastre and RÚIAN",
+          "cs": "Katastr a RÚIAN"
+        },
+        "items": [
+          {
+            "id": "s5",
+            "url": "https://ags.cuzk.cz/arcgis/rest/services/RUIAN/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s6",
+            "url": "https://nahlizenidokn.cuzk.gov.cz/",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s7",
+            "url": "https://regiony.kurzy.cz/katastr/p783247833/",
+            "conf": "VERIFIED"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Zoning and access",
+          "cs": "Územní plán a příjezd"
+        },
+        "items": [
+          {
+            "id": "s8",
+            "url": "https://geoportal.msk.cz/Public/UzemniPlanyObci/PrehledUp/Dokumenty/555088/Texty/555088_zuz07.pdf",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s9",
+            "url": "https://geoportal.msk.cz/Public/UzemniPlanyObci/PrehledUp/Dokumenty/555088/Vykresy/555088_04_zuz07.pdf",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s10",
+            "url": "https://www.havirov-city.cz/rada-mesta/usneseni-rm/usneseni-rady",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s11",
+            "url": "https://geoportal.msk.cz/Public/UzemniPlanyObci/PrehledUp/en/obce/detail/555088",
+            "conf": "VERIFIED"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Law and procedure",
+          "cs": "Právo a postupy"
+        },
+        "items": [
+          {
+            "id": "s12",
+            "url": "https://www.zakonyprolidi.cz/cs/2000-406",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s13",
+            "url": "https://www.zakonyprolidi.cz/cs/2000-133",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s14",
+            "url": "https://www.zakonyprolidi.cz/cs/2024-146",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s15",
+            "url": "https://www.zakonyprolidi.cz/cs/2001-254",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s16",
+            "url": "https://www.zakonyprolidi.cz/cs/1988-44",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s17",
+            "url": "https://www.zakonyprolidi.cz/cs/2020-39",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s18",
+            "url": "https://portal.gov.cz/sluzby-vs/zadost-o-vydani-rozhodnuti-o-povoleni-zmeny-v-uzivani-stavby-S47230",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s19",
+            "url": "https://muj-pravnik.cz/rekolaudace/",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s20",
+            "url": "https://www.estav.cz/cz/10507.mohu-bydlet-trvale-na-chate-jaky-je-rozdil-mezi-domem-pro-rodinnou-rekreaci-a-trvalym-bydlenim",
+            "conf": "LIKELY"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Mining, ground, hazards",
+          "cs": "Hornictví, podloží, rizika"
+        },
+        "items": [
+          {
+            "id": "s21",
+            "url": "https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/poddolovana_uzemi/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s22",
+            "url": "https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/Udaje_o_uzemi/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s23",
+            "url": "https://mapy.geology.cz/arcgis/rest/services/Geohazardy/radon50/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s24",
+            "url": "https://mapy.geology.cz/arcgis/rest/services/Geohazardy/sesuvna_nachylnost/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s25",
+            "url": "https://ekonomickydenik.cz/diamo-ma-novou-specialni-laborator-zamerenou-na-dulni-plyny-sluzby-poskytne-i-verejnosti-napriklad-pro-stavby/",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s26",
+            "url": "https://www.vsb.cz/edudocs/files/21879a6d-8604-4110-b54e-913d23ad4f82",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s27",
+            "url": "https://apps.eurofound.europa.eu/restructuring-events/detail/63100",
+            "conf": "LIKELY"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Water, flood, noise, air, power",
+          "cs": "Voda, povodně, hluk, ovzduší, vedení"
+        },
+        "items": [
+          {
+            "id": "s28",
+            "url": "https://ags.vuv.cz/arcgis/rest/services/isvs_voda/isvs_voda/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s29",
+            "url": "https://agrigis.gov.cz/public/rest/services/ISVS_Voda/sprava_vodnich_toku/MapServer/6",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s30",
+            "url": "https://geoportal.mzcr.cz/server/rest/services/SHM2022",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s31",
+            "url": "https://ags.cuzk.cz/arcgis/rest/services/ZABAGED_POLOHOPIS/MapServer",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s32",
+            "url": "https://ovzdusi.chmi.cz/tabelarniRocenky/2025_enh/",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s33",
+            "url": "https://vyjadreni.smvak.cz",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s34",
+            "url": "https://www.chmi.cz/voda/riziko-privalove-povodne",
+            "conf": "UNVERIFIED"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Building, energy, subsidies",
+          "cs": "Budova, energie, dotace"
+        },
+        "items": [
+          {
+            "id": "s35",
+            "url": "https://vytapeni.tzb-info.cz/30761-ke-zmenam-regulovanych-cen-elektriny-na-rok-2027-vliv-na-tarif-d57d",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s36",
+            "url": "https://www.kurzy.cz/elektrina/d57d",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s37",
+            "url": "https://www.ceskestavby.cz/clanky/nova-zelena-usporam-2026-pro-rodinne-domy-na-co-lze-ziskat-dotaci-a-na-co-zvyhodneny-uver-36035.html",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s38",
+            "url": "https://www.kb.cz/cs/obcane/pujcky/udrzitelne-bydleni/dotace-na-udrzitelne-bydleni/podminky-bezurocne-pujcky-pro-rodinne-domy",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s39",
+            "url": "https://mzp.gov.cz/system/files/2025-11/MZP_2025_270_1150_odpoved-250825.pdf",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s40",
+            "url": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-performance-buildings-directive_en",
+            "conf": "VERIFIED"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Market and mortgages",
+          "cs": "Trh a hypotéky"
+        },
+        "items": [
+          {
+            "id": "s41",
+            "url": "https://www.sreality.cz/hledani/prodej/domy/rodinne-domy/karvina",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s42",
+            "url": "https://www.sreality.cz/detail/prodej/dum/rodinny/havirov/3277795404",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s43",
+            "url": "https://www.sreality.cz/detail/prodej/dum/rodinny/havirov/702902348",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s44",
+            "url": "https://csu.gov.cz/msk/ceny-nemovitosti-v-moravskoslezskem-kraji-v-letech-2022-az-2024",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s45",
+            "url": "https://zpravy.kurzy.cz/881325-swiss-life-hypoindex-listopad-2026-hypoteky-miri-k-6--vrchol-sazeb-ale-muze-byt-blizko/",
+            "conf": "LIKELY"
+          },
+          {
+            "id": "s46",
+            "url": "https://www.kb.cz/cs/clanky/hypoteky/hypoteka-na-chalupu-chatu",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s47",
+            "url": "https://www.hyponamiru.cz/hypoteka-na-rekreacni-nemovitost/",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s48",
+            "url": "https://www.cnb.cz/cs/cnb-news/tiskove-zpravy/CNB-doporucuje-prisnejsi-limity-pro-investicni-hypoteky.-Kapitalove-rezervy-se-nemeni",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s49",
+            "url": "https://regiony.kurzy.cz/havirov",
+            "conf": "LIKELY"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Neighbourhood",
+          "cs": "Okolí"
+        },
+        "items": [
+          {
+            "id": "s50",
+            "url": "https://www.mapakriminality.cz/data/",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s51",
+            "url": "https://www.havirov-city.cz/sites/default/files/files/article-attachments/koncepce-pk-na-2017-2020-v-havirove.pdf",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s52",
+            "url": "https://www.havirov-city.cz/odbor-skolstvi-kultury/odd-skolstvi/obecne-zavazne-vyhlasky-o-vymezeni-skolskych-spadovych-obvodu",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s53",
+            "url": "https://portal.csicr.cz/Files/Get/ad87498ba12c481f8a19a5cfab925aba",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s54",
+            "url": "https://idos.cz/",
+            "conf": "VERIFIED"
+          },
+          {
+            "id": "s55",
+            "url": "https://policie.gov.cz/clanek/vyhodnoceni-kriminality-a-dopravni-nehodovosti-v-moravskoslezskem-kraji.aspx",
+            "conf": "VERIFIED"
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "en": "Content of the easement on 2613/2 and 2620, and the 2021 purchase price: not shown in the public registry view; obtainable from the official extract and the deed collection.",
+        "cs": "Obsah věcného břemene na 2613/2 a 2620 a kupní cena z roku 2021: ve veřejném náhledu katastru nejsou; lze získat z úředního výpisu a ze sbírky listin."
+      },
+      {
+        "en": "Owners of the route-A parcels (LV 2887, LV 118, LV 2107) and of 2750/1: names hidden without sign-in; only owner types are known.",
+        "cs": "Vlastníci parcel na trase A (LV 2887, LV 118, LV 2107) a 2750/1: jména skryta bez přihlášení; známy jsou jen typy vlastníků."
+      },
+      {
+        "en": "Mine-gas category for the plot: no open layer; needs a DIAMO or mining-office statement.",
+        "cs": "Kategorie důlního plynu pro pozemek: není otevřená vrstva; nutné stanovisko DIAMO či báňského úřadu."
+      },
+      {
+        "en": "SEKM and IRZ registers (contaminated sites, polluters): interactive apps without an open query service.",
+        "cs": "Registry SEKM a IRZ (kontaminovaná místa, znečišťovatelé): interaktivní aplikace bez otevřené dotazovací služby."
+      },
+      {
+        "en": "Broadband and mobile coverage: the coverage maps are JavaScript apps that need an address; the ČTÚ map could not be queried.",
+        "cs": "Internet a mobilní pokrytí: mapy pokrytí jsou JavaScriptové aplikace vyžadující adresu; mapu ČTÚ nebylo možné dotázat."
+      },
+      {
+        "en": "Availability of GPs and dentists: only by phone.",
+        "cs": "Dostupnost praktických lékařů a zubařů: jen telefonicky."
+      },
+      {
+        "en": "Zoning Change no. 8 and parcel-exact zoning: the plan PDFs have no parcel numbers; change 8 is not published on the geoportal.",
+        "cs": "Změna č. 8 a přesné zařazení parcely: PDF plánu neobsahují čísla parcel; změna č. 8 není na geoportálu."
+      },
+      {
+        "en": "Total subsidence, \"ended influences\" status, and who pays for old mining damage: not found online.",
+        "cs": "Celkové sedání, status „ukončené vlivy“ a kdo hradí staré důlní škody: online nenalezeno."
+      },
+      {
+        "en": "Council resolutions of 2025 and earlier 2024, assembly resolutions: OCR too heavy; forest owner; crime after 2020.",
+        "cs": "Usnesení rady za 2025 a dřívější část 2024, usnesení zastupitelstva: OCR příliš náročné; vlastník lesa; kriminalita po roce 2020."
+      }
+    ]
+  },
+  "footer": {
+    "en": "Compiled 9 Dec 2026. No listing photos or listing text are reproduced; names of sellers, agents, owners and neighbours are deliberately omitted.",
+    "cs": "Zpracováno 9. 12. 2026. Nejsou reprodukovány fotografie ani text inzerátu; jména prodávajících, makléřů, vlastníků a sousedů jsou záměrně vynechána."
+  }
+}

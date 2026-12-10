@@ -189,7 +189,12 @@ try {
 way(around:$SEARCH_R,$($Lat.ToString('0.0000000', $ci)),$($Lon.ToString('0.0000000', $ci)))[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|track|path|footway|cycleway|bridleway|steps|pedestrian)(_link)?$"];
 out geom;
 "@
-    if ($OverpassCache -and (Test-Path -LiteralPath $OverpassCache)) { $rawOsm = [IO.File]::ReadAllText($OverpassCache, [Text.Encoding]::UTF8) } else { $rawOsm = Invoke-Overpass $ql; if ($OverpassCache) { [IO.File]::WriteAllText($OverpassCache, $rawOsm, (New-Object Text.UTF8Encoding($false))) } }
+    if ($OverpassCache -and (Test-Path -LiteralPath $OverpassCache)) { $rawOsm = [IO.File]::ReadAllText($OverpassCache, [Text.Encoding]::UTF8) } else { $rawOsm = Invoke-Overpass $ql
+        if ($OverpassCache) {
+            # The folder may not exist yet when Get-MapData failed before creating it; a failed cache write must not lose the routes.
+            $cacheDir = Split-Path -Parent $OverpassCache
+            if ($cacheDir -and -not (Test-Path -LiteralPath $cacheDir)) { New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null }
+            [IO.File]::WriteAllText($OverpassCache, $rawOsm, (New-Object Text.UTF8Encoding($false))) } }
     $doc = Parse-Json $rawOsm
     # --- build graph ---
     $ways = New-Object Collections.ArrayList

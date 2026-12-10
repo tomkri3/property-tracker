@@ -43,6 +43,7 @@ The skill turns one property listing link into a fixed-layout, bilingual (EN/CS)
 | `Write-HrJson -Object <obj> -Path <string> [-Depth 30]` | UTF-8 without BOM, `ConvertTo-Json -Depth`; creates the folder |
 | `Read-HrJson -Path <string>` | Reads UTF-8 (BOM-safe) → object |
 | `New-HrResult -Status ok|no-data|failed -Query <string> [-Data <obj>] [-ErrorText <string>]` | The standard provenance wrapper `{status, query, data, error, at}` |
+| `Resolve-HrAddress -Street <string> -HouseNo <string> -City <string>` | RÚIAN address point for a listing address → `@{lat; lon; adresa; hits}` or `$null`. HouseNo may be "287", "287/7" or an evidence number ("č.ev. 1"). Used by `Invoke-Collectors.ps1` when `listing.json` has no GPS. |
 
 ## Data files the template consumes directly (fixed shapes)
 
@@ -82,7 +83,8 @@ The band is ±40 % of the subject's usable area, rounded to tens of m².
 ```
 { "checked_at", "parcels": { "<parcel number>": {"iskn_id","lv","area_m2","druh","vyuziti",
      "owner_type": "own|city|state|company|private|unknown", "owner_entity": "<legal entity name or null>",
-     "owner_count": n|null, "restrictions":["..."], "other_records":["..."], "price_records":[{"proceeding","filed","entered"}]}},
+     "owner_count": n|null, "manager_entity": "<legal entity holding 'právo hospodaření s majetkem státu', e.g. Lesy České republiky, or null>",
+     "restrictions":["..."], "other_records":["..."], "price_records":[{"proceeding","filed","entered"}]}},
   "building": {"cislo","druh_stavby","lv"}, "notes":["..."] }
 ```
 

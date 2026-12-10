@@ -52,10 +52,10 @@ This writes `cadastre.json`, `hazards.json`, `mapdata.json`, `access.json` and `
 
 ### 3. Land registry (main session + user)
 1. **Public part:** run the snippet in `references/chrome-steps.md` step 4 on a Nahlížení do KN tab, using the ISKN ids from `cadastre.json` (house + touching parcels) and `access.json` (route parcels). This gives LV numbers and land types.
-2. **Owner view:** ask the user with AskUserQuestion, giving the direct links, to paste the signed-in view of:
-   - the house parcel: owner, *Omezení vlastnického práva*, *Jiné zápisy*, price-record proceeding
-   - any access parcel whose owner is still unknown
-3. Write `data/registry.json`, types only. Keep the pasted private names in session memory for `-ForbiddenNames`.
+2. **Owner view:** ask the user with AskUserQuestion, giving the direct links. Offer two ways:
+   - **They sign in to Nahlížení in Chrome themselves.** This is preferred. Then rerun the same snippet over all parcels: it returns owner types, the state-property manager and restriction types, never private names.
+   - **They paste the signed-in view** of the house parcel (owner, *Omezení vlastnického práva*, *Jiné zápisy*, price-record proceeding) and of any access parcel whose owner is still unknown.
+3. Write `data/registry.json`, types only. Keep any private names you saw (pastes, the listing's broker) in session memory for `-ForbiddenNames`.
 
 Access matters more than it looks: last time every route crossed a company's parcel with no registered right of way. That became the top red flag.
 

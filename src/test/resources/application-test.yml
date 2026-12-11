@@ -1,0 +1,45 @@
+# FROZEN after wave 0 (package 0A). Activated with @ActiveProfiles("test").
+# No schedule, no startup crawl, and only localhost may be contacted, so a test can never reach a
+# real site. Point the sources at WireMock with the property test.base-url (all sources) or
+# tracker.sources.<code>.base-url (one source), e.g. from a @DynamicPropertySource.
+# The datasource comes from cz.propertytracker.support.PostgisTestConfiguration.
+
+tracker:
+  api:
+    token: test-api-token
+  # the MCP endpoint has a token of its own (P2-FIX-W); /api/** does not accept it
+  mcp:
+    token: test-mcp-token
+  hash-salt: test-hash-salt
+  # the web UI login (P2-C); short on purpose, like the token (min-length 1 below)
+  web:
+    username: test-user
+    password: test-web-password
+  # the fixed token and salt above and the Testcontainers password are shorter than 16 characters
+  secrets:
+    min-length: 1
+  http:
+    user-agent: "property-tracker-test/0.1"
+    min-delay: 0
+    jitter: 0
+    retry-backoff: 10ms
+    connect-timeout: 2s
+    read-timeout: 5s
+    allowed-hosts:
+      - localhost
+  crawl:
+    on-startup: false
+    schedule-enabled: false
+  watchlist:
+    sreality-enabled: false
+  sources:
+    idnes:
+      base-url: ${test.base-url:http://localhost:9}
+    bezrealitky:
+      base-url: ${test.base-url:http://localhost:9}
+    remax:
+      base-url: ${test.base-url:http://localhost:9}
+    bazos:
+      base-url: ${test.base-url:http://localhost:9}
+    sreality:
+      base-url: ${test.base-url:http://localhost:9}

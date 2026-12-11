@@ -1,0 +1,7 @@
+# The image build needs only the build scripts and the main sources. Everything else, including
+# .env, backups and test fixtures, stays out of the build context.
+*
+!build.gradle.kts
+!settings.gradle.kts
+!gradle.properties
+!src/main

@@ -1,0 +1,222 @@
+# Configuration comes from .env (start from .env.example); server checklist: docs/DEPLOY.md.
+# The app and Metabase ports bind to BIND_ADDRESS, Postgres to DB_BIND_ADDRESS (both default
+# 127.0.0.1); never expose them to the internet.
+#   docker compose up -d --build                     db, scraper, metabase, backup (all four)
+#   docker compose --profile tools run --rm metabase-provision   (right after the first start)
+# Database roles (db/init/roles.bash): the app and Flyway use tracker_app, Metabase's settings DB
+# metabase_app, the backup tracker_backup (read-only), Metabase's data connection tracker_ro. The
+# superuser POSTGRES_USER is used only by the db service itself (init, admin work).
+# The project name defaults to property-tracker (volume property-tracker_pgdata). Every checkout
+# that is not the live stack sets COMPOSE_PROJECT_NAME and other *_HOST_PORT values in its .env,
+# so it can never take over the live containers.
+
+name: ${COMPOSE_PROJECT_NAME:-property-tracker}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      # The superuser: init and admin work only, never used by the app, Metabase or the backup.
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Read by db/init/roles.bash: on the first start of an empty volume (db/init/01-init.sh)
+      # and whenever db/migrate-roles.sh runs (which also resets the passwords to these values).
+      TRACKER_APP_PASSWORD: ${TRACKER_APP_PASSWORD:?set TRACKER_APP_PASSWORD in .env}
+      TRACKER_RO_PASSWORD: ${TRACKER_RO_PASSWORD:?set TRACKER_RO_PASSWORD in .env}
+      METABASE_DB_PASSWORD: ${METABASE_DB_PASSWORD:?set METABASE_DB_PASSWORD in .env}
+      TRACKER_BACKUP_PASSWORD: ${TRACKER_BACKUP_PASSWORD:?set TRACKER_BACKUP_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Replaces the image's own init scripts; db/init/roles.bash creates the postgis extension.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # For docker compose exec db bash /tracker-db/migrate-roles.sh (existing installs).
+      - ./db:/tracker-db:ro
+    ports:
+      # Its own bind address: a server whose app and Metabase listen on the LAN keeps Postgres local.
+      - "${DB_BIND_ADDRESS:-127.0.0.1}:${DB_HOST_PORT:-25432}:5432"
+    healthcheck:
+      # TCP on purpose: during first-start init the server listens on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    logging: *logging
+
+  scraper:
+    build: .
+    image: property-tracker:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      # So that "docker compose up -d scraper" also starts the backup (it was once missing for days).
+      backup:
+        condition: service_started
+    stop_grace_period: 40s
+    # Memory cap (P2-FIX-W): the JVM takes 75 % of it as heap (-XX:MaxRAMPercentage=75 in the
+    # Dockerfile, so about 960 MB), the rest is metaspace, thread stacks and buffers. Normal use
+    # is about 400 MB. Without a limit one misbehaving client could grow the heap until the
+    # host starves.
+    mem_limit: 1280m
+    environment:
+      SERVER_PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
+      # The app and Flyway connect as tracker_app (application.yml), never as the superuser.
+      TRACKER_APP_PASSWORD: ${TRACKER_APP_PASSWORD:?set TRACKER_APP_PASSWORD in .env}
+      TRACKER_API_TOKEN: ${TRACKER_API_TOKEN:?set TRACKER_API_TOKEN in .env}
+      # The token of the MCP endpoint /mcp, valid only there; the app refuses to start when it is
+      # weak or equal to TRACKER_API_TOKEN.
+      TRACKER_MCP_TOKEN: ${TRACKER_MCP_TOKEN:?set TRACKER_MCP_TOKEN in .env}
+      TRACKER_HASH_SALT: ${TRACKER_HASH_SALT:?set TRACKER_HASH_SALT in .env}
+      # The web UI login (one user); the app refuses a weak WEB_PASSWORD.
+      WEB_USERNAME: ${WEB_USERNAME:?set WEB_USERNAME in .env}
+      WEB_PASSWORD: ${WEB_PASSWORD:?set WEB_PASSWORD in .env}
+      # Value-less keys are taken from .env when set there; otherwise the application.yml
+      # default applies.
+      CRAWL_USER_AGENT:
+      CRAWL_MIN_DELAY_MS:
+      CRAWL_JITTER_MS:
+      CRAWL_MAX_ATTEMPTS:
+      CRAWL_READ_TIMEOUT:
+      CRAWL_ON_STARTUP:
+      CRAWL_SCHEDULE_ENABLED:
+      CRAWL_ZONE:
+      CRAWL_CRON:
+      CRAWL_DAILY_CRON:
+      CRAWL_DETAIL_CAP_PER_RUN:
+      CRAWL_COMPLETENESS_TOLERANCE_PCT:
+      SOURCES_IDNES_ENABLED:
+      SOURCES_BEZREALITKY_ENABLED:
+      SOURCES_REMAX_ENABLED:
+      SOURCES_BAZOS_ENABLED:
+      SOURCES_SREALITY_ENABLED:
+      SOURCES_IDNES_REQUEST_CAP:
+      SOURCES_BEZREALITKY_REQUEST_CAP:
+      SOURCES_REMAX_REQUEST_CAP:
+      SOURCES_BAZOS_REQUEST_CAP:
+      SOURCES_SREALITY_REQUEST_CAP:
+      WATCHLIST_SREALITY_ENABLED:
+      WATCHLIST_REFRESH_CRON:
+      WATCHLIST_MAX_FETCHES_PER_DAY:
+      WATCHLIST_MAX_ACTIVE:
+      INTEREST_FLAT_MAX_PRICE_CZK:
+      INTEREST_HOUSE_MAX_PRICE_CZK:
+      INTEREST_FLAT_MIN_AREA_M2:
+      INTEREST_FLAT_DISPOSITIONS:
+      INTEREST_FLAT_TOP_FLOOR_ONLY:
+      INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR:
+      INTEREST_HOUSE_MIN_LAND_M2:
+      INTEREST_DISTRICTS:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_HOST_PORT:-28080}:8080"
+    healthcheck:
+      # The JRE image has no curl or wget; bash's /dev/tcp does the job.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q "\"status\":\"UP\"" <&3'
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    logging: *logging
+
+  metabase:
+    image: metabase/metabase:v0.65.9.2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Metabase's own application database "metabase", owned by metabase_app (db/init).
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: db
+      MB_DB_PORT: "5432"
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase_app
+      MB_DB_PASS: ${METABASE_DB_PASSWORD:?set METABASE_DB_PASSWORD in .env}
+      MB_ENCRYPTION_SECRET_KEY: ${MB_ENCRYPTION_SECRET_KEY:?set MB_ENCRYPTION_SECRET_KEY in .env}
+      MB_ANON_TRACKING_ENABLED: "false"
+      MB_CHECK_FOR_UPDATES: "false"
+      JAVA_TIMEZONE: Europe/Prague
+      # no Sample Database (it would come back, with an hourly sync, on every start)
+      MB_LOAD_SAMPLE_CONTENT: "false"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${METABASE_HOST_PORT:-23000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/health > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 240s
+    logging: *logging
+
+  backup:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/backup/backup.sh"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      # Read-only role with pg_read_all_data: dumps both databases, can change nothing. Restores
+      # run as the superuser (docs/DEPLOY.md).
+      PGUSER: tracker_backup
+      PGPASSWORD: ${TRACKER_BACKUP_PASSWORD:?set TRACKER_BACKUP_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      # 07:30, after the daily 04:30 crawl, so the dump holds that morning's data
+      BACKUP_TIME: ${BACKUP_TIME:-07:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      TZ: Europe/Prague
+    volumes:
+      - ./backup:/backup:ro
+      - ./backups:/backups
+    healthcheck:
+      # Unhealthy when a database has no dump younger than 26 h. The script dumps at start when a
+      # round is due and retries a database whose dump failed every hour.
+      test: ["CMD", "bash", "/backup/backup.sh", "--check"]
+      interval: 5m
+      timeout: 30s
+      retries: 2
+      start_period: 15m
+      start_interval: 30s
+    logging: *logging
+
+  # One-off Metabase setup (package MB writes metabase/provision.py; stdlib only).
+  metabase-provision:
+    image: python:3.12-slim
+    profiles: ["tools"]
+    depends_on:
+      metabase:
+        condition: service_healthy
+    working_dir: /metabase
+    environment:
+      MB_URL: http://metabase:3000
+      MB_ADMIN_EMAIL: ${MB_ADMIN_EMAIL:-admin@example.com}
+      MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD}
+      TRACKER_DB_HOST: db
+      TRACKER_DB_PORT: "5432"
+      TRACKER_DB_NAME: ${POSTGRES_DB}
+      TRACKER_RO_USER: tracker_ro
+      TRACKER_RO_PASSWORD: ${TRACKER_RO_PASSWORD}
+      WEB_BASE_URL: ${WEB_BASE_URL:-}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./metabase:/metabase:ro
+    command: ["python", "-u", "/metabase/provision.py"]
+    logging: *logging
+
+volumes:
+  pgdata:

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Properties', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('properties')}"></header>
+<main>
+  <h1>Properties</h1>
+
+  <!--/* Works without JavaScript (a plain GET); htmx swaps only #results and keeps the URL. */-->
+  <form id="filters" class="filters" method="get" action="/"
+        hx-get="/" hx-target="#results" hx-push-url="true" hx-indicator="#results"
+        hx-trigger="submit, change, input changed delay:500ms from:#place">
+    <fieldset class="scope">
+      <legend>Show</legend>
+      <label><input type="radio" name="scope" value="interest"
+                    th:checked="${!filter.allProperties}"> My interest</label>
+      <label><input type="radio" name="scope" value="all"
+                    th:checked="${filter.allProperties}"> All properties</label>
+    </fieldset>
+
+    <div class="grid">
+      <label>Type
+        <select name="type">
+          <option value="" th:selected="${filter.type == null}">any</option>
+          <option value="FLAT" th:selected="${filter.type == 'FLAT'}">flat</option>
+          <option value="HOUSE" th:selected="${filter.type == 'HOUSE'}">house</option>
+        </select>
+      </label>
+      <label>Min price (Kč)
+        <input type="text" name="minPrice" inputmode="numeric" autocomplete="off"
+               th:value="${filter.minPrice}">
+      </label>
+      <label>Max price (Kč)
+        <input type="text" name="maxPrice" inputmode="numeric" autocomplete="off"
+               th:value="${filter.maxPrice}" placeholder="no limit">
+      </label>
+      <label>City or district
+        <input type="search" id="place" name="place" autocomplete="off" maxlength="100"
+               th:value="${filter.place}" placeholder="e.g. Frýdek">
+      </label>
+      <label>Top floor (flats)
+        <select name="topFloor">
+          <option value="any" th:selected="${filter.topFloor == 'any'}">any</option>
+          <option value="yes" th:selected="${filter.topFloor == 'yes'}">top floor</option>
+          <option value="notno" th:selected="${filter.topFloor == 'notno'}">top or unknown</option>
+        </select>
+      </label>
+      <label>Insulation
+        <select name="insulation">
+          <option value="" th:selected="${filter.insulation == null}">any</option>
+          <option value="YES" th:selected="${filter.insulation == 'YES'}">insulated</option>
+          <option value="NO" th:selected="${filter.insulation == 'NO'}">not insulated</option>
+          <option value="UNKNOWN" th:selected="${filter.insulation == 'UNKNOWN'}">unknown</option>
+        </select>
+      </label>
+      <label>Reconstructed
+        <select name="reconstructed">
+          <option value="" th:selected="${filter.reconstructed == null}">any</option>
+          <option value="YES" th:selected="${filter.reconstructed == 'YES'}">yes</option>
+          <option value="NO" th:selected="${filter.reconstructed == 'NO'}">no</option>
+          <option value="UNKNOWN" th:selected="${filter.reconstructed == 'UNKNOWN'}">unknown</option>
+        </select>
+      </label>
+      <label>Source
+        <select name="source">
+          <option value="" th:selected="${filter.source == null}">any</option>
+          <option th:each="s : ${sourceOptions}" th:value="${s}" th:text="${@fmt.source(s)}"
+                  th:selected="${filter.source == s}">idnes</option>
+        </select>
+      </label>
+      <label>Sort
+        <select name="sort">
+          <option value="newest" th:selected="${filter.sort == 'newest'}">newest</option>
+          <option value="ppm" th:selected="${filter.sort == 'ppm'}">price per m²</option>
+          <option value="drop" th:selected="${filter.sort == 'drop'}">biggest price drop</option>
+        </select>
+      </label>
+    </div>
+
+    <details th:open="${!filter.dispositions.isEmpty()}">
+      <summary>Disposition<span th:unless="${filter.dispositions.isEmpty()}"
+            th:text="': ' + ${#strings.listJoin(filter.dispositions, ', ')}"></span></summary>
+      <div class="checks">
+        <label th:each="d : ${dispositionOptions}"><input type="checkbox" name="disposition"
+               th:value="${d}" th:checked="${filter.dispositions.contains(d)}">
+          <span th:text="${d}">3+1</span></label>
+      </div>
+    </details>
+    <details th:open="${!filter.heating.isEmpty()}">
+      <summary>Heating<span th:unless="${filter.heating.isEmpty()}"
+            th:text="': ' + ${@fmt.heating(filter.heating)}"></span></summary>
+      <div class="checks">
+        <label th:each="h : ${heatingOptions}"><input type="checkbox" name="heating"
+               th:value="${h}" th:checked="${filter.heating.contains(h)}">
+          <span th:text="${@fmt.heatingLabel(h)}">gas</span></label>
+      </div>
+    </details>
+    <details th:open="${!filter.energyClasses.isEmpty()}">
+      <summary>Energy class<span th:unless="${filter.energyClasses.isEmpty()}"
+            th:text="': ' + ${#strings.listJoin(filter.energyClasses, ', ')}"></span></summary>
+      <div class="checks">
+        <label th:each="e : ${energyOptions}"><input type="checkbox" name="energy"
+               th:value="${e}" th:checked="${filter.energyClasses.contains(e)}">
+          <span th:text="${e}">A</span></label>
+      </div>
+    </details>
+
+    <div class="actions">
+      <label class="inline"><input type="checkbox" name="includeRemoved" value="true"
+             th:checked="${filter.includeRemoved}"> include removed and sold</label>
+      <button type="submit">Apply</button>
+      <a th:href="@{/}">Reset</a>
+    </div>
+  </form>
+
+  <section id="results" th:fragment="results" aria-live="polite">
+    <p class="count">
+      <strong th:text="${page.total}">0</strong>
+      <span th:text="${page.total == 1} ? 'property' : 'properties'">properties</span>
+      <span th:if="${page.total > 0}"
+            th:text="'· showing ' + ${page.from} + '–' + ${page.to}">· showing 1–50</span>
+      <span th:text="${filter.allProperties} ? '(all properties)' : '(my interest)'"></span>
+    </p>
+
+    <ol class="cards">
+      <li th:each="r : ${page.rows}" class="card">
+        <div class="headline">
+          <a class="price" th:href="@{/property/{id}(id=${r.propertyId})}"
+             th:text="${@fmt.price(r.bestPriceCzk, r.priceOnRequest)}">6 510 000 Kč</a>
+          <span class="muted" th:text="${@fmt.perM2(r.pricePerM2)}">90 000 Kč/m²</span>
+          <span th:if="${r.dropPct != null}" class="badge drop"
+                th:text="'−' + ${r.dropPct} + ' %'">−5 %</span>
+          <span th:if="${r.relisted}" class="badge warn">relisted</span>
+          <span th:if="${r.status != 'ACTIVE'}" class="badge" th:text="${@fmt.status(r.status)}">removed</span>
+        </div>
+        <a class="what" th:href="@{/property/{id}(id=${r.propertyId})}">
+          <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
+          <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
+          <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
+          <span th:if="${r.landAreaM2 != null}" th:text="'land ' + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
+        </a>
+        <div class="where" th:text="${@fmt.place(r.city, r.district)}">Ostrava</div>
+        <div class="sources">
+          <th:block th:each="s : ${r.links}">
+            <a th:if="${s.safeUrl != null}" class="badge src"
+               th:href="${s.safeUrl}" target="_blank" rel="noopener noreferrer"
+               th:text="${@fmt.source(s.source)} + ' ↗'">idnes ↗</a>
+            <span th:unless="${s.safeUrl != null}" class="badge src"
+                  th:text="${@fmt.source(s.source)}">idnes</span>
+          </th:block>
+          <th:block th:if="${r.links.isEmpty()}">
+            <span th:each="s : ${r.sources}" class="badge src" th:text="${@fmt.source(s)}">idnes</span>
+          </th:block>
+          <span th:if="${r.listingCount != null and r.listingCount > 1}" class="muted"
+                th:text="${r.listingCount} + ' listings'">2 listings</span>
+        </div>
+        <th:block th:with="features=${@fmt.features(r)}">
+          <ul class="features" th:unless="${features.isEmpty()}">
+            <li th:each="f : ${features}" th:text="${f}">gas</li>
+          </ul>
+        </th:block>
+      </li>
+    </ol>
+    <p th:if="${page.rows.isEmpty()}" class="empty">No property matches these filters.</p>
+
+    <nav class="pager" th:if="${page.pages > 1}" aria-label="Pages of results">
+      <a th:if="${page.hasPrevious}" th:href="@{${filter.link(page.page - 1)}}"
+         th:hx-get="@{${filter.link(page.page - 1)}}" hx-target="#results" hx-push-url="true"
+         rel="prev">← previous</a>
+      <span th:text="'page ' + ${page.page} + ' of ' + ${page.pages}">page 1 of 3</span>
+      <a th:if="${page.hasNext}" th:href="@{${filter.link(page.page + 1)}}"
+         th:hx-get="@{${filter.link(page.page + 1)}}" hx-target="#results" hx-push-url="true"
+         rel="next">next →</a>
+    </nav>
+  </section>
+</main>
+</body>
+</html>

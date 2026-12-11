@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Property', true)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('properties')}"></header>
+<main class="property">
+  <div th:replace="~{fragments :: flash}"></div>
+  <p class="back"><a th:href="@{/}">← Properties</a></p>
+
+  <h1>
+    <span th:text="${@fmt.type(p.propertyType)}">Flat</span>
+    <span th:if="${p.disposition != null}" th:text="${p.disposition}">3+1</span>
+    <span th:if="${p.usableAreaM2 != null}" th:text="${@fmt.area(p.usableAreaM2)}">72 m²</span>
+    <span class="muted" th:text="${@fmt.place(p.city, p.district)}">Ostrava</span>
+  </h1>
+
+  <p class="headline">
+    <strong class="price" th:text="${@fmt.price(p.bestPriceCzk, p.priceOnRequest)}">6 510 000 Kč</strong>
+    <span class="muted" th:text="${@fmt.perM2(p.pricePerM2)}">90 000 Kč/m²</span>
+    <span th:if="${p.dropPct != null}" class="badge drop"
+          th:text="'−' + ${p.dropPct} + ' % from ' + ${@fmt.czk(p.peakPriceCzk)}">−5 %</span>
+  </p>
+
+  <p class="flags">
+    <span class="badge" th:text="${@fmt.status(p.status)}">active</span>
+    <span th:if="${p.relisted}" class="badge warn">relisted</span>
+    <span th:if="${!listings.?[reserved].isEmpty()}" class="badge warn">reserved</span>
+    <span th:if="${!listings.?[soldBeforeTracking].isEmpty()}" class="badge">sold before tracking</span>
+    <span th:if="${p.listingCount != null}" class="muted"
+          th:text="${p.listingCount} + ' listing(s), ' + ${p.activeListingCount ?: 0} + ' active'">2 listings</span>
+    <span th:if="${p.matchConfidence != null and p.listingCount != null and p.listingCount > 1}"
+          class="muted" th:text="'match confidence ' + ${p.matchConfidence}">match</span>
+  </p>
+
+  <div class="watch">
+    <form th:if="${watched}" th:action="@{/property/{id}/unwatch(id=${p.propertyId})}" method="post">
+      <span class="badge ok">on your watchlist</span>
+      <button type="submit" class="secondary">Unwatch</button>
+    </form>
+    <form th:unless="${watched}" th:action="@{/property/{id}/watch(id=${p.propertyId})}" method="post">
+      <button type="submit" th:disabled="${!watchable}">Watch</button>
+      <span th:unless="${watchable}" class="muted">no active listing to watch</span>
+    </form>
+  </div>
+
+  <section>
+    <h2>Listings</h2>
+    <div class="table-wrap">
+      <table class="listings">
+        <thead>
+        <tr><th>Source</th><th>Listing</th><th>Status</th><th class="num">Price</th>
+          <th>First seen</th><th>Last seen</th><th>Floor</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${listings}">
+          <td>
+            <a th:if="${l.safeUrl != null}" class="badge src"
+               th:href="${l.safeUrl}" target="_blank" rel="noopener noreferrer"
+               th:text="${@fmt.source(l.source)} + ' ↗'">idnes ↗</a>
+            <span th:unless="${l.safeUrl != null}" class="badge src"
+                  th:text="${@fmt.source(l.source)}">idnes</span>
+          </td>
+          <td>
+            <span th:text="${l.title ?: '(no title)'}">Prodej bytu 3+1</span>
+            <div class="muted small" th:if="${l.localityText != null}" th:text="${l.localityText}">Ostrava</div>
+            <div class="muted small" th:if="${l.agencyName != null}" th:text="${l.agencyName}">RK</div>
+          </td>
+          <td>
+            <span th:text="${@fmt.status(l.status)}">active</span>
+            <span th:if="${l.reserved}" class="badge warn">reserved</span>
+            <span th:if="${l.soldBeforeTracking}" class="badge">sold before tracking</span>
+            <span th:if="${l.watched}" class="badge ok">watched</span>
+            <div class="muted small" th:if="${l.removedAt != null and !l.onMarket}"
+                 th:text="${@fmt.date(l.removedAt)} + (${l.removalEvidence != null} ? ' · ' + ${@fmt.evidence(l.removalEvidence)} : '')">removed</div>
+          </td>
+          <td class="num" th:text="${@fmt.price(l.priceCzk, l.priceOnRequest)}">6 510 000 Kč</td>
+          <td th:text="${@fmt.date(l.firstSeenAt)}">2026-12-01</td>
+          <td th:text="${@fmt.date(l.lastSeenAt)}">2026-12-11</td>
+          <td th:text="${@fmt.floors(l.floorNp, l.floorsTotal)}">floor 5 of 6</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Price history</h2>
+    <p th:if="${chart.empty}" class="empty">No price observed yet.</p>
+    <figure th:unless="${chart.empty}" class="chart">
+      <svg class="price-chart" role="img" aria-labelledby="chart-title"
+           th:attr="viewBox=|0 0 ${chart.width} ${chart.height}|">
+        <title id="chart-title">Asking price of each listing over time</title>
+        <g class="grid">
+          <th:block th:each="t : ${chart.yTicks}">
+            <line th:attr="x1=${chart.plotLeft},x2=${chart.plotRight},y1=${t.pos},y2=${t.pos}"></line>
+            <text class="ylabel" th:attr="x=${chart.plotLeft - 6},y=${t.pos}" th:text="${t.label}">6.50M</text>
+          </th:block>
+          <line class="axis" th:attr="x1=${chart.plotLeft},x2=${chart.plotRight},y1=${chart.plotBottom},y2=${chart.plotBottom}"></line>
+          <text th:each="t, st : ${chart.xTicks}" class="xlabel"
+                th:classappend="${st.index > 0} ? 'end'"
+                th:attr="x=${t.pos},y=${chart.height - 8}" th:text="${t.label}">2026-12-01</text>
+        </g>
+        <g th:each="s : ${chart.series}" class="series" th:classappend="${s.cssClass}">
+          <polyline class="line" th:attr="points=${s.points}"></polyline>
+          <g th:each="m : ${s.markers}" class="point">
+            <circle class="dot" r="4" th:attr="cx=${m.cx},cy=${m.cy}"></circle>
+            <circle class="hit" r="12" th:attr="cx=${m.cx},cy=${m.cy}"><title th:text="${m.title}">2026-12-01 · 6 510 000 Kč</title></circle>
+          </g>
+        </g>
+      </svg>
+      <figcaption>
+        <ul class="legend" th:if="${chart.series.size() > 1}">
+          <li th:each="s : ${chart.series}"><span class="key" th:classappend="${s.cssClass}"></span>
+            <span th:text="${s.label}">idnes #1</span></li>
+        </ul>
+        <span th:if="${chart.series.size() == 1}" th:text="${chart.series[0].label}">idnes #1</span>
+      </figcaption>
+    </figure>
+    <details th:unless="${history.isEmpty()}">
+      <summary>Price history table</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Listing</th><th class="num">Price</th></tr></thead>
+          <tbody>
+          <tr th:each="h : ${history}">
+            <td th:text="${@fmt.date(h.observedAt)}">2026-12-01</td>
+            <td th:text="${h.label}">idnes #1</td>
+            <td class="num" th:text="${@fmt.price(h.priceCzk, h.onRequest)}">6 510 000 Kč</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Building</h2>
+    <dl class="facts">
+      <dt>Heating</dt>
+      <dd th:text="${p.heating.isEmpty()} ? 'unknown' : ${@fmt.heating(p.heating)}">gas</dd>
+      <dt>Insulation</dt>
+      <dd th:text="${@fmt.answer(p.insulation)}">yes</dd>
+      <dt>Reconstructed</dt>
+      <dd th:text="${@fmt.answer(p.reconstructed)} + (${p.reconstructionYear != null} ? ' (' + ${p.reconstructionYear} + ')' : '')">yes (2019)</dd>
+      <dt>Energy class</dt>
+      <dd th:text="${p.energyClass ?: 'unknown'}">C</dd>
+      <th:block th:if="${p.flat}">
+        <dt>Top floor</dt>
+        <dd th:text="${@fmt.answer(p.topFloor)}">yes</dd>
+      </th:block>
+      <th:block th:if="${p.landAreaM2 != null}">
+        <dt>Land</dt>
+        <dd th:text="${@fmt.area(p.landAreaM2)}">600 m²</dd>
+      </th:block>
+      <dt>First seen</dt>
+      <dd th:text="${@fmt.date(p.firstSeenAt)}">2026-12-01</dd>
+      <dt>Last seen</dt>
+      <dd th:text="${@fmt.date(p.lastSeenAt)}">2026-12-11</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Map</h2>
+    <div th:if="${p.located}" id="map" class="map" th:data-lat="${p.lat}" th:data-lon="${p.lon}"
+         role="region" aria-label="Map of the property's location"></div>
+    <p th:if="${p.located}" class="muted small">
+      <a th:href="|https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}|"
+         target="_blank" rel="noopener noreferrer">Open in OpenStreetMap ↗</a>
+      · map data © OpenStreetMap contributors
+    </p>
+    <p th:unless="${p.located}" class="empty">No location known.</p>
+  </section>
+</main>
+<script th:if="${p.located}" th:src="@{/vendor/leaflet-1.9.4/leaflet.js}" defer></script>
+<script th:if="${p.located}" th:src="@{/js/property-map.js}" defer></script>
+</body>
+</html>

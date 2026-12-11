@@ -1,0 +1,43 @@
+title	snippet	expected_disposition	expected_area_m2	expected_land_m2	category
+Prodej, byty/3+kk, 113.48 m2, Modelová, Testovací, 71	3+kk | 113 m² | NOVÝ BYT | TESTOVACÍ MĚSTO | Nabízíme prostorný byt 3+kk v modelovém domě. Ukázkový popis pro testování parseru ...	3+kk	113.48		byt
+Prodej 2+1 os.vl. OV - Poruba, ul. Modelová, možná hypotéka	- 2+1 osobní vlastnictví - žádaná lokalita - ul. Modelová, Ostrava - Poruba - výměra 58 m2 - 2 sklepy (samostatná výměra bytu 54 m2) - 7.patro/7 - klidné bydlení ...	2+1	58		byt
+Prodej bytu 1+1, 36 m², Testovací, ul. Fiktivní	Hledáte útulné bydlení? Nabízíme k prodeji světlý byt 1+1 o výměře 36 m² s balkonem. Byt se nachází v 5. patře (6. NP) panelového domu ...	1+1	36		byt
+Prodej bytu 3+1, os.vl., ul. Ukázková, Klimkovice	Hledáte prostorné rodinné bydlení v klidné lokalitě. Nabízíme byt 3+1 v osobním vlastnictví ve 2. nadzemním podlaží nízkopodlažního domu ...	3+1			byt
+Prodej bytu 2+KK Pokusná, Ostrava - skvělá lokalita	Exkluzivně nabízíme byt v osobním vlastnictví s dispozicí 2+KK v modelové lokalitě. Ukázkový popis pro testování parseru ...	2+kk			byt
+Celé podkrovní patro 203 m² v centru Ostravy – bydlení i investice	Nabízím k prodeji celé podkrovní patro, vhodné k bydlení i investici. Vzorový popis pro testování parseru ...		203		byt
+Prodej rodinného domu 4+kk, 149 m2, Modelová Lhota, 900011	Hledáte prostorný novější rodinný dům s větší zahradou? Nabízíme dům 4+kk v klidné lokalitě ...	4+kk	149		dum
+Prodej rodinného domu 4+2, 230 m2, Testovací - Modelov, 900012	Hledáte prostorný rodinný dům s dostatečně velkou zahradou? Nabízíme dům v klidné části města ...	4+2	230		dum
+Úsporná novostavba 6+1 se dvěmi pracovnami a pozemke, 900013	Hledáte místo, kde bude mít každý člen rodiny svůj prostor. Dům o užitné ploše 182 m2 nabízí šest pokojů a dvě pracovny ...	6+1	182		dum
+Prodej domu 5+1 v Kunčicích pod Ondřejníkem	Nabízíme k prodeji domek 5+1 se zahradou a garáží. Pozemek 1920 m’ . Voda ze studny a vytápění plynem ...	5+1		1920	dum
+RD 6+2 okres Opava stodola dílna byty investice	Prodáme RD postavený po roce 1991 v obci Vzorová. V obci škola a obchod. Ukázkový popis pro testování ...	6+2			dum
+Prodej RD 5+kk Hradec nad Moravicí, 900014	Nabízíme ke koupi rodinný dům v klidné lokalitě. Ukázkový popis bez údajů o výměře ...	5+kk			dum
+Prodej rodinného domu 5+1 se zahradou a garáží, Krme, 900015	Exklusivně nabízíme rodinný dům s garáží a hospodářským zázemím. Testovací popis pro parser ...	5+1			dum
+Prodej Rodinný dům, 110㎡	Nabízíme k prodeji řadový dům o zastavěné ploše 65m2, s garáží. Vzorový popis ...		110		dum
+Rodinny dum + garaz + hospodarska budova Senov	Prodam nebo vymenim rodinny dum v Ostrave Senove s pozemkem cca 1000m2 s hospodarskou budovou a garazi ...			1000	dum
+Prodej domu k rekonstrukci ve Vratimově, 900016	Jestli hledáte investiční příležitost nebo projekt pro vlastní realizaci, nabízíme dům k rekonstrukci ...				dum
+Prodej řadového domu v Opavě - Kateřinkách	Hledáte dům přímo v Opavě? Chcete mít možnost se nastěhovat ihned? Nabízíme řadový dům po částečné úpravě ...				dum
+Prodej, byty/2+kk, 41 m2, Modelová 72/36, Slezská Ostrava, 900017	Slezská Ostrava / 2+KK / 41m2. Nabízíme k prodeji bytovou jednotku 2+KK v modelovém domě ...	2+kk	41		byt
+Prodej 2+1 Ostrava - Výškovice, ul. Modelová, 61 m2, lodžie	Ve výhradním zastoupení vlastníka nabízíme byt 2+1 s lodžií. Ukázkový text pro testování parseru ...	2+1	61		byt
+Prodej bytu 2+1, Karviná, ul. Fiktivní	Hledáte klidné bydlení? Nabízíme byt 2+1 o výměře 55,5 m² v klidné lokalitě ...	2+1	55.5		byt
+Prodej dr. bytu 2 + 1, ul. Vzorová, Ostrava - Poruba, 900018	Ve výhradním zastoupení majitele nabízíme družstevní byt s dobrou dostupností centra ...	2+1			byt
+Podkrovní jednotka 88 m² v centru Ostravy – pro vlastní bydlení	Nabízím k prodeji podkrovní jednotku v samotném centru města. Ukázkový popis ...		88		byt
+Moderní ECO novostavba rodinného domu v Šenově u Ost, 900019	V klidné části obce nabízím novostavbu rodinného domu s dispozicí 5+kk, 130 m2 užitnou plochou a zahradou o rozloze 1000 m2 ...	5+kk	130	1000	dum
+Prodej novostavby rodinného domu 5+KK, 149m2, s pozemkem 14	Exkluzivně nabízíme rodinný dům v lokalitě s výbornou dostupností. Ukázkový text ...	5+kk	149		dum
+Prodej rodinného domu, 230 m², Testovací, ul. Modelová	Dovolujeme si nabídnout k prodeji velkorysý rodinný dům 6+1 v klidné obci ...	6+1	230		dum
+Prodej rodinného domu po rekonstrukci, 900020	Nově zrekonstruovaný rodinný dům 4+kk. Rádi bychom vám předvedli prostory ...	4+kk			dum
+Prodej poloviny rodinného dvojdomu 3+1 se zahradou a zastřešenou terasou	Ev.č. 900021 Nabízíme k prodeji polovinu zděného rodinného dvojdomu ...	3+1			dum
+Prodej dvou domů, ul. Modelová, Dětmarovice	Dva domy. Jeden domov. Jedna podnikatelská příležitost. Ukázkový popis ...				dum
+Prodej bytu 1+kk	Nabízíme k prodeji byt 1+kk o výměře 33 m2, nacházející se v klidné části města ...	1+kk	33		byt
+Prodej bytu 3+1, 72 m², Testovací, ul. Fiktivní	Nabízíme k prodeji byt 3+1 s balkonem v modelové lokalitě ...	3+1	72		byt
+Prodej - byt 3+1 - Kunín	Nabízíme ke koupi byt 3+1 s prostornou lodžií v obci Kunín ...	3+1			byt
+Prodej RD 4+kk/104,5 m2 s pozemkem o velikosti 873 m2 v obci	Představte si místo, kde vás každé ráno probudí klid a výhled do krajiny. Ukázkový popis ...	4+kk	104.5	873	dum
+Mobilní dům / Mobilheim 3+kk 44 m² – celoroční bydlení	Nabízíme nový moderní mobilní dům v modelové lokalitě. Ukázkový popis ...	3+kk	44		dum
+Prodej rodinného domu, 268 m², Holčovice	Nabízíme k prodeji velmi zachovalý rodinný dům 5+1 v klidné obci ...	5+1	268		dum
+Prodej rodinného domu 110 m², Kopřivnice - Lubina	Ev.č. 900022 Ve výhradním zastoupení majitele nabízíme řadový dům v klidné části obce ...		110		dum
+Prodej, byty/2+kk, 45.33 m2, Modelová 72/5, Slezská Ostrava, 900023	MODELOVÁ ČTVRŤ | KLID | 2+kk | 45 m² | Nabízíme k prodeji byt 2+kk v klidné lokalitě ...	2+kk	45.33		byt
+Prodej bytu v os.vl.. 2+1+lodžie/58 m2 na ul. Modelová, Testovací	Hledáte krásný, moderně zrekonstruovaný byt s prostornou lodžií? Ukázkový popis ...	2+1	58		byt
+Prodej bytu 2+1, 43 m², Ostrava, ul. Fiktivní	Nabízíme k prodeji družstevní byt 2+1 v klidné části města ...	2+1	43		byt
+Prodej bytu 2+1 po kompletní rekonstrukci v Opavě – do parku	Prodej bytu 2+1 po kompletní rekonstrukci v Opavě – do parku. Ukázkový popis pro testování ...	2+1			byt
+Prodej bytu 2+kk, 58 m², Ostrava, ul. Modelová	Dovolujeme si nabídnout výjimečný byt 2+kk v centru města. Ukázkový popis ...	2+kk	58		byt
+Prodej bytu 2+1, Frenštát pod Radhoštěm	! Cihlový byt se zděným jádrem ! Nabízíme prostorný byt 2+1 o výměře 53,66 m² v modelové lokalitě ...	2+1	53.66		byt
+Prodej bytu 1+1 38 m², Ostrava - Poruba, ev.č. 900024	Ev.č. 900024 Ve výhradním zastoupení majitele nabízíme byt 1+1 v klidné lokalitě ...	1+1	38		byt

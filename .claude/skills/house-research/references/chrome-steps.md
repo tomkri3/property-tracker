@@ -49,6 +49,7 @@ If `houseNumber` is null, the page says "Lokalita je pouze orientační" and the
   - Check `address_point.data.distance_from_input_m`: anything over about 15 m is suspect.
   - To correct it, set `address_point` and `building` to `no-data` with an explanation, reassign the parcel roles, and set the same roles on the `k: "parcel"` features in `mapdata.json`. Keep the collector's original output next to it as `*.collector-original.json`.
 - **Ad-hoc registry lookups must be as name-safe as the snippet.** In December 2026, a one-off regex for the "Stavba" line captured 140 characters and ran into the owner table, printing a private name. Cut the text at `Sousední parcely` / `Vlastníci` before matching anything, or extend the snippet instead.
+- **Never test an owner cell as a whole, and never print raw owner cells.** In December 2026 an ad-hoc owner-type check ran a broad regex over the whole cell (name plus address) and printed a neighbour's private names. Test legal forms on the part before the first comma only. Even for a "quick check", extend the snippet instead.
 
 ### `data/listing.json` shape
 ```json
@@ -87,9 +88,13 @@ Never embed or link the photos in the dossier: they are copyrighted.
 5. The tool output is cut off after about 1,000 characters. So the snippet returns one short line per parcel and keeps the full result in `window.__regS`. Read it in 900-character slices in one `browser_batch`: `window.__regS.slice(0,900)`, `slice(900,1800)`, and so on (`chars=` gives the total).
 
 ```js
-// land-registry snippet v3 (v2 tested 2026-12-10; v3 adds clean, BPEJ skip, more legal forms). Fill ids: {"<parcel number>": <ISKN id>, ...}
+// land-registry snippet v4 (2026-12-11: legal test on the name part only, spaced and foreign legal forms, SJ/SJM always private). Fill ids: {"<parcel number>": <ISKN id>, ...}
 const ids = {/*"3134/4":795254833*/};
-const LEGAL = /(statutární město|město |městský obvod|obec |česká republika|kraj|s\.r\.o\.|a\.s\.|s\.p\.|státní podnik|státní organizace|příspěvková organizace|z\.s\.|z\.ú\.|o\.p\.s\.|družstvo|v\.o\.s\.|k\.s\.|spol\. s r\.)/i;
+const LEGAL_CS = /(statutární město|město |městský obvod|obec |česká republika|kraj(?=$|[\s,.;])|s\.\s?r\.\s?o\.|a\.\s?s\.|s\.\s?p\.|státní podnik|státní organizace|příspěvková organizace|z\.\s?s\.|z\.\s?ú\.|o\.\s?p\.\s?s\.|družstvo|v\.\s?o\.\s?s\.|k\.\s?s\.|spol\.\s?s\s?r\.\s?o\.)/i;
+const LEGAL_FOREIGN = /(\bGmbH\b|\bSE\b|\bAG\b|\bLtd\.?|\bB\.V\.|\bN\.V\.|\bS\.A\.)/;   // case-sensitive on purpose: "se", "ag" are ordinary words; "kraj" must end the word (surnames like Krajčí)
+const isLegal = n => LEGAL_CS.test(n) || LEGAL_FOREIGN.test(n);
+// Known limit: the name is cut at the first comma, so a legal form written after a comma ("Seznam.cz, a.s.") is missed and the row counts as private.
+// That is the safe direction: it under-reports legal entities and never leaks a person's name.
 const typeOf = e => /město|obec|městský obvod/i.test(e)?'city':/česká republika|státní/i.test(e)?'state':/kraj/i.test(e)?'region':'company';
 const clean = s => s.replace(/\s+-\s+.*$/, '');   // record types may end in " - <person's name>"
 const STOP = '(?= Generování| Ukázka| Způsob| Druh| Součástí| Nemovitost| Typ| Zobrazen|$)';
@@ -113,7 +118,9 @@ for (const [k,id] of Object.entries(ids)) {
         for (const tr of t.querySelectorAll('tr')) {
           const th=tr.querySelector('th'); if (th) { sec=th.innerText.trim(); continue; }
           const c=[...tr.querySelectorAll('td')].map(x=>x.innerText.trim()); if (!c.length) continue;
-          const legal=LEGAL.test(c[0]); const row={legal, entity: legal?c[0].split(',')[0].trim():null, sjm:/^SJM/.test(c[0]), share:c[1]||null};
+          const name=c[0].split(',')[0].trim();               // the address after the comma must never reach the legal test
+          const sjm=/^SJM? /.test(c[0]);                       // "SJM " / "SJ " = spouses' joint ownership: always private persons
+          const legal=!sjm && isLegal(name); const row={legal, entity: legal?name:null, sjm, share:c[1]||null};
           (/hospodaření|hospodařit|správ/i.test(sec)?mgr:own).push(row);   // "Právo hospodaření s majetkem státu" = manager, not owner
         }
         const le = own.filter(o=>o.legal);

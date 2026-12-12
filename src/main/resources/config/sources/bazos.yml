@@ -1,0 +1,14 @@
+# Settings of the bazos adapter, owned by its package. Imported by application.yml.
+# Keys go under tracker.sources.bazos.* and override the defaults there; never set "enabled" here.
+#
+# Request budget (docs/PLAN.md 10.4): a FULL sweep is ~230 flat + ~207 house list pages
+# (nationwide lists, filtered to MSK by PSC), so the 600-request cap of application.yml leaves
+# ~160 requests for the detail queue of that run. A NEWEST run is the TOP block (5-8 pages) plus
+# 2-3 newest pages per partition, ~20 requests, leaving the rest for new-listing details.
+tracker:
+  sources:
+    bazos:
+      # Most list pages per partition of a NEWEST run (bazos-only key, BazosProperties). A safety
+      # net: on an empty database nothing is "known", so NEWEST would otherwise page through the
+      # whole country like FULL does.
+      newest-max-pages: 25

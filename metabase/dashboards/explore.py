@@ -1,0 +1,164 @@
+"""Explore listings: every active listing with the filters a buyer needs. Opened first."""
+
+from spec import (
+    ENERGY_CLASSES,
+    FEATURE_COLUMNS,
+    HEATING_VALUES,
+    YES_NO_UNKNOWN,
+    Card,
+    Dashboard,
+    Filter,
+    Tag,
+    Text,
+    rows,
+    search_clause,
+    table_viz,
+)
+
+NAME = "Explore listings"
+
+DISPOSITIONS = (
+    "1+kk", "1+1", "2+kk", "2+1", "3+kk", "3+1", "4+kk", "4+1",
+    "5+kk", "5+1", "6+kk", "6+1", "atyp", "garsoniera",
+)
+
+TAGS = (
+    Tag("property_type", "Property type", "dimension", field=("v_rpt_listings", "property_type")),
+    Tag("disposition", "Disposition", "dimension", field=("v_rpt_listings", "disposition")),
+    Tag("max_price", "Max price (CZK)", "number", default=7000000),
+    Tag("min_price", "Min price (CZK)", "number"),
+    Tag("place", "City or locality", "text"),
+    Tag("top_floor", "Top floor (flats)", "text"),
+    Tag("price_on_request", "Price on request", "text"),
+    Tag("heating", "Heating", "text"),
+    Tag("insulation", "Insulation", "text"),
+    Tag("reconstructed", "Reconstructed", "text"),
+    Tag("energy_class", "Energy class", "dimension", field=("v_rpt_listings", "energy_class")),
+)
+
+# Max/min price keep listings without a price (on request or never seen), like the interest
+# filter does; "Price on request = no" hides them. Top floor filters flats only: other types pass.
+# Heating is a multi-select variable (Metabase expands it to 'A', 'B'): any of the chosen kinds.
+# No square brackets inside [[ ]]: Metabase ends the optional clause at the first "]]".
+# Insulation and Reconstructed treat "not read yet" (null) as UNKNOWN.
+WHERE = f"""
+where status = 'ACTIVE'
+  and {{{{property_type}}}}
+  and {{{{disposition}}}}
+  and {{{{energy_class}}}}
+  [[and (price_czk <= {{{{max_price}}}} or price_czk is null)]]
+  [[and (price_czk >= {{{{min_price}}}} or price_czk is null)]]
+  {search_clause("search_text", "place")}
+  [[and (property_type <> 'FLAT' or coalesce(top_floor, 'UNKNOWN') = upper({{{{top_floor}}}}))]]
+  [[and price_on_request = (lower({{{{price_on_request}}}}) = 'yes')]]
+  [[and exists (select 1 from unnest(heating) h where h in ({{{{heating}}}}))]]
+  [[and coalesce(insulation, 'UNKNOWN') = upper({{{{insulation}}}})]]
+  [[and coalesce(reconstructed, 'UNKNOWN') = upper({{{{reconstructed}}}})]]
+"""
+
+LISTINGS = Card(
+    name="Explore: active listings",
+    description="Active listings matching the filters, cheapest per m² first. The table shows at"
+    " most 2,000 rows; the count card shows the full number.",
+    sql=f"""
+select
+  title                                                     as "Title",
+  property_type                                             as "Type",
+  price_czk                                                 as "Price (CZK)",
+  price_per_m2                                              as "CZK/m²",
+  usable_area_m2                                            as "Usable m²",
+  land_area_m2                                              as "Land m²",
+  disposition                                               as "Disposition",
+  url,
+  floor_text                                                as "Floor (NP/total)",
+  case when property_type = 'FLAT' then coalesce(top_floor, 'UNKNOWN') end
+                                                            as "Top floor",
+{FEATURE_COLUMNS},
+  locality_text                                             as "Locality",
+  (first_seen_at at time zone 'Europe/Prague')::date        as "First seen",
+  days_listed                                               as "Days listed"
+from v_rpt_listings
+{WHERE}
+order by price_per_m2 asc nulls last, price_czk asc nulls last, listing_id
+""",
+    tags=TAGS,
+    viz=table_viz(),
+)
+
+COUNTS = Card(
+    name="Explore: matching listings by type",
+    description="How many active listings match the filters, with median prices.",
+    sql=f"""
+select
+  coalesce(property_type, 'All')                                         as "Type",
+  count(*)                                                               as "Listings",
+  count(price_czk)                                                       as "With price",
+  count(*) filter (where price_on_request)                               as "On request",
+  round(percentile_cont(0.5) within group (order by price_czk))::bigint  as "Median price (CZK)",
+  round(percentile_cont(0.5) within group (order by price_per_m2))::bigint
+                                                                         as "Median CZK/m²"
+from v_rpt_listings
+{WHERE}
+group by rollup (property_type)
+order by grouping(property_type), property_type
+""",
+    tags=TAGS,
+    viz=table_viz(links=()),
+)
+
+START_HERE = Text("""\
+## Start here
+Asking prices of flats and houses for sale in the Moravian-Silesian region, as crawled from the \
+listing portals (idnes, bezrealitky, RE/MAX and bazos). They are asking prices, not sale prices.
+
+- [Explore listings](<<Explore listings>>): this page. Active listings with filters, cheapest \
+per m² first.
+- [Market overview](<<Market overview>>): counts, median price and CZK/m² by district and \
+disposition, new listings per day.
+- [Price drops](<<Price drops>>): listings that got cheaper since the tracker first saw them.
+- [Removed / probably sold](<<Removed / probably sold>>): listings that left the market, at \
+their last asking price.
+- [Map](<<Map>>): listings with GPS coordinates.
+- [Crawl health](<<Crawl health>>): did the crawls run and see the whole site?
+- [My interest](<<My interest>>) and [Watchlist](<<Watchlist>>): your interest filter \
+(`INTEREST_*` in .env) and the listings you watch.
+- [Properties (deduplicated)](<<Properties (deduplicated)>>): one row per flat or house across \
+sites. [Cross-site duplicates](<<Cross-site duplicates>>), [Relists](<<Relists>>) and \
+[Sold calibration](<<Sold calibration>>) check the matching and the "probably sold" guess.
+
+**Filters:** max and min price keep listings with the price on request; set *Price on request* \
+to `no` to hide them. *Top floor* (YES, NO, UNKNOWN) applies to flats only; houses pass through. \
+*Disposition* applies to every type, and idnes houses usually have no disposition, so filtering \
+by disposition hides them. *City or locality* ignores case and accents. *Days listed* counts \
+from the portal's own listing date when it is known. Click *open ↗* to see the listing. The \
+table shows at most 2,000 rows.
+
+**Building features** (heating, insulation, reconstruction, condition, energy class) come from \
+the listing page. A blank cell means that page has not been read yet; the *Insulation* and \
+*Reconstructed* filters count it as UNKNOWN. *Heating* matches any of the chosen kinds; \
+*central* is central heating whose fuel the listing does not name.
+""")
+
+DASHBOARD = Dashboard(
+    name=NAME,
+    description="Active listings with filters for type, price, disposition, place, floor and"
+    " building features.",
+    filters=[
+        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE"),
+               multi=True),
+        Filter("max_price", "Max price (CZK)", "max_price", type="number/=", default=[7000000]),
+        Filter("min_price", "Min price (CZK)", "min_price", type="number/="),
+        Filter("disposition", "Disposition", "disposition", values=DISPOSITIONS, multi=True),
+        Filter("place", "City or locality", "place"),
+        Filter("top_floor", "Top floor (flats)", "top_floor", values=YES_NO_UNKNOWN),
+        Filter("price_on_request", "Price on request", "price_on_request", values=("yes", "no")),
+        Filter("heating", "Heating", "heating", values=HEATING_VALUES, multi=True),
+        Filter("insulation", "Insulation", "insulation", values=YES_NO_UNKNOWN),
+        Filter("reconstructed", "Reconstructed", "reconstructed", values=YES_NO_UNKNOWN),
+        Filter("energy_class", "Energy class", "energy_class", values=ENERGY_CLASSES, multi=True),
+    ],
+    layout=rows(
+        [(START_HERE, 14, 12), (COUNTS, 10, 12)],
+        [(LISTINGS, 24, 18)],
+    ),
+)

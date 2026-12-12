@@ -1,0 +1,178 @@
+# FROZEN after wave 0 (package 0A). Changes go through a CCR, see docs/CONTRACTS.md.
+#
+# Every environment variable is mapped explicitly as ${ENV:default}; relaxed binding is not
+# relied on. docs/CONTRACTS.md has the full key -> property -> default table, and
+# tools/check_env_keys.py checks that every ${ENV} here is documented in .env.example.
+
+spring:
+  application:
+    name: property-tracker
+  main:
+    banner-mode: "off"
+  config:
+    import:
+      # Per-source settings, one file per adapter package (owned by that package).
+      # Values there override the tracker.sources.<code> defaults below.
+      - optional:classpath:config/sources/idnes.yml
+      - optional:classpath:config/sources/bezrealitky.yml
+      - optional:classpath:config/sources/remax.yml
+      - optional:classpath:config/sources/bazos.yml
+      - optional:classpath:config/sources/sreality.yml
+  datasource:
+    # Inside compose DB_URL points at the db service; on the host it defaults to the published port.
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:${DB_HOST_PORT:25432}/${POSTGRES_DB:tracker}}
+    # The app and Flyway connect as tracker_app, the owner of the tracker objects; never as the
+    # superuser POSTGRES_USER (db/init/roles.bash creates the role, db/migrate-roles.sh moves an
+    # existing install over). SPRING_DATASOURCE_USERNAME overrides the name for a non-compose DB.
+    username: tracker_app
+    password: ${TRACKER_APP_PASSWORD:}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: ${SERVER_PORT:28080}
+  shutdown: graceful
+  # Web UI session (P2-C): cookie only (never a jsessionid in URLs), HttpOnly, SameSite=Lax. Not
+  # Secure: the app is served over plain HTTP on the LAN (README), where a Secure cookie would
+  # never come back. Only a logged-in user has a session at all (anonymous requests create none:
+  # WebSecurityConfiguration); the success handler raises its timeout to 12 h, this default is
+  # for every other session.
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+tracker:
+  api:
+    token: ${TRACKER_API_TOKEN:}
+  # The MCP endpoint /mcp (cz.propertytracker.mcp.McpProperties) has a bearer token of its own,
+  # valid only there; /api/** takes only the API token. Startup fails when it is blank, change-me,
+  # short or equal to the API token (McpTokenCheck).
+  mcp:
+    token: ${TRACKER_MCP_TOKEN:}
+  hash-salt: ${TRACKER_HASH_SALT:}
+  # Web UI form login (P2-C, cz.propertytracker.web.WebProperties): one user. Startup fails when
+  # WEB_USERNAME is blank or change-me, or WEB_PASSWORD is blank, change-me or shorter than
+  # tracker.secrets.min-length. /api/** and /mcp/** keep the bearer token.
+  web:
+    username: ${WEB_USERNAME:}
+    password: ${WEB_PASSWORD:}
+    # lockout: this many failed logins from one address within the window refuse further logins
+    # from it until the window has passed
+    max-failed-logins: 10
+    failed-login-window: 15m
+  # StartupSecretsCheck: token, salt and DB password must be at least this long. Not mapped to the
+  # environment on purpose; only the test profile lowers it.
+  secrets:
+    min-length: 16
+
+  http:
+    user-agent: "${CRAWL_USER_AGENT:property-tracker/0.1 (private, non-commercial)}"
+    min-delay: ${CRAWL_MIN_DELAY_MS:2000}
+    jitter: ${CRAWL_JITTER_MS:1000}
+    max-attempts: ${CRAWL_MAX_ATTEMPTS:3}
+    retry-backoff: 5s,15s,45s
+    connect-timeout: 10s
+    read-timeout: ${CRAWL_READ_TIMEOUT:30s}
+    max-redirects: 5
+    robots-cache-ttl: 24h
+    # Empty = the hosts of the enabled adapters. The test profile sets [localhost].
+    allowed-hosts: []
+
+  crawl:
+    on-startup: ${CRAWL_ON_STARTUP:false}
+    schedule-enabled: ${CRAWL_SCHEDULE_ENABLED:true}
+    zone: ${CRAWL_ZONE:Europe/Prague}
+    # Once a day (Europe/Prague): 04:30 FULL crawl of every enabled source (cron), 05:45 RE/MAX
+    # RECONCILE after its FULL run (daily-cron); the watchlist refresher runs at 06:30 and the
+    # backup at 07:30 (BACKUP_TIME). Keep every job out of 02:00-02:59: Europe/Prague skips that
+    # hour in spring and repeats it in autumn.
+    cron: "${CRAWL_CRON:0 30 4 * * *}"
+    daily-cron: "${CRAWL_DAILY_CRON:0 45 5 * * *}"
+    detail-cap-per-run: ${CRAWL_DETAIL_CAP_PER_RUN:300}
+    completeness-tolerance-pct: ${CRAWL_COMPLETENESS_TOLERANCE_PCT:2.0}
+
+  # Defaults per source. enabled comes only from the environment; a source stub
+  # (config/sources/<code>.yml) may override the other keys and add adapter-specific ones.
+  # request-cap (HTTP requests per run and source) can be raised from the environment for a
+  # one-off backfill (SOURCES_<CODE>_REQUEST_CAP).
+  sources:
+    idnes:
+      enabled: ${SOURCES_IDNES_ENABLED:true}
+      base-url: https://reality.idnes.cz
+      request-cap: ${SOURCES_IDNES_REQUEST_CAP:600}
+      schedule:
+        - cron: ${tracker.crawl.cron}
+          mode: FULL
+    bezrealitky:
+      enabled: ${SOURCES_BEZREALITKY_ENABLED:true}
+      base-url: https://www.bezrealitky.cz
+      request-cap: ${SOURCES_BEZREALITKY_REQUEST_CAP:50}
+      schedule:
+        - cron: ${tracker.crawl.cron}
+          mode: FULL
+    remax:
+      enabled: ${SOURCES_REMAX_ENABLED:true}
+      base-url: https://www.remax-czech.cz
+      request-cap: ${SOURCES_REMAX_REQUEST_CAP:100}
+      schedule:
+        - cron: ${tracker.crawl.cron}
+          mode: FULL
+        - cron: ${tracker.crawl.daily-cron}
+          mode: RECONCILE
+    bazos:
+      enabled: ${SOURCES_BAZOS_ENABLED:true}
+      base-url: https://reality.bazos.cz
+      request-cap: ${SOURCES_BAZOS_REQUEST_CAP:600}
+      # one FULL sweep a day (no NEWEST runs since the daily schedule)
+      schedule:
+        - cron: ${tracker.crawl.cron}
+          mode: FULL
+    sreality:
+      # robots.txt and terms forbid crawling; see docs/PLAN.md 10.5. Owner decision only.
+      enabled: ${SOURCES_SREALITY_ENABLED:false}
+      base-url: https://www.sreality.cz
+      request-cap: ${SOURCES_SREALITY_REQUEST_CAP:20}
+      schedule:
+        - cron: ${tracker.crawl.cron}
+          mode: FULL
+
+  watchlist:
+    sreality-enabled: ${WATCHLIST_SREALITY_ENABLED:false}
+    # daily at 06:30, after the 04:30 crawl and the 05:45 RE/MAX RECONCILE
+    refresh-cron: "${WATCHLIST_REFRESH_CRON:0 30 6 * * *}"
+    # Live page fetches that adding to the watchlist may cause per Europe/Prague day (web form,
+    # REST, MCP, Watch button); over it an add is stored without a fetch. Persisted in the DB.
+    max-fetches-per-day: ${WATCHLIST_MAX_FETCHES_PER_DAY:30}
+    # Most actively watched listings; an add above it is refused.
+    max-active: ${WATCHLIST_MAX_ACTIVE:200}
+
+  interest:
+    flat:
+      max-price-czk: ${INTEREST_FLAT_MAX_PRICE_CZK:7000000}
+      min-area-m2: ${INTEREST_FLAT_MIN_AREA_M2:}
+      dispositions: ${INTEREST_FLAT_DISPOSITIONS:}
+      top-floor-only: ${INTEREST_FLAT_TOP_FLOOR_ONLY:true}
+      include-unknown-floor: ${INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR:true}
+    house:
+      max-price-czk: ${INTEREST_HOUSE_MAX_PRICE_CZK:7000000}
+      min-land-m2: ${INTEREST_HOUSE_MIN_LAND_M2:}
+    districts: ${INTEREST_DISTRICTS:}

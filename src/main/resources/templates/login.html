@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Log in', false)}"></head>
+<body class="login-page">
+<main class="login">
+  <h1>Property tracker</h1>
+  <div th:if="${param.locked != null}" class="flash error" role="alert">Too many failed logins
+    from this address. Try again in 15 minutes.</div>
+  <div th:if="${param.error != null}" class="flash error" role="alert">Wrong user name or
+    password.</div>
+  <div th:if="${param.logout != null}" class="flash ok" role="status">You are logged out.</div>
+  <form th:action="@{/login}" method="post">
+    <label>User name
+      <input type="text" name="username" autocomplete="username" required autofocus>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit">Log in</button>
+  </form>
+  <p class="muted small">Plain HTTP on the local network: use this page only on a network you
+    trust.</p>
+</main>
+</body>
+</html>

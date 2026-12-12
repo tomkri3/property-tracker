@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--/* Shared fragments. Listing text is only ever output with th:text (escaped), never th:utext. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, map)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!--/* no eval, no <script> tags in swapped-in HTML, no inline indicator styles (CSP), no page snapshots in localStorage */-->
+  <meta name="htmx-config"
+        content='{"allowEval": false, "allowScriptTags": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <title th:text="${title} + ' · Property tracker'">Property tracker</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link th:if="${map}" rel="stylesheet" th:href="@{/vendor/leaflet-1.9.4/leaflet.css}">
+  <script th:src="@{/vendor/htmx-2.0.11/htmx.min.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="nav(active)" class="top">
+  <a class="brand" th:href="@{/}">Property tracker</a>
+  <nav aria-label="Pages">
+    <a th:href="@{/}" th:classappend="${active == 'properties'} ? 'on'"
+       th:aria-current="${active == 'properties'} ? 'page'">Properties</a>
+    <a th:href="@{/watchlist}" th:classappend="${active == 'watchlist'} ? 'on'"
+       th:aria-current="${active == 'watchlist'} ? 'page'">Watchlist</a>
+    <a th:href="@{/removed}" th:classappend="${active == 'removed'} ? 'on'"
+       th:aria-current="${active == 'removed'} ? 'page'">Removed / sold</a>
+  </nav>
+  <form class="logout" th:action="@{/logout}" method="post">
+    <button type="submit" class="link">Log out</button>
+  </form>
+</header>
+
+<div th:fragment="flash" th:if="${flash != null}" class="flash" th:classappend="${flash.kind}"
+     role="status">
+  <strong th:if="${flash.code != null}" th:text="${flash.code}">201</strong>
+  <span th:text="${flash.text}">Message</span>
+</div>
+
+<th:block th:fragment="removedTable(list, kind)">
+  <p th:if="${list.rows.isEmpty()}" class="empty">None.</p>
+  <div class="table-wrap" th:unless="${list.rows.isEmpty()}">
+    <table class="removed" th:id="${kind}">
+      <thead>
+      <tr><th>Listing</th><th>Source</th><th>Status</th><th>Removed</th>
+        <th class="num">Last asking price</th><th class="num">Change</th>
+        <th class="num">Days on market</th><th>Evidence</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="r : ${list.rows}">
+        <td>
+          <a th:if="${r.propertyId != null}" th:href="@{/property/{id}(id=${r.propertyId})}"
+             th:text="${r.title ?: '(no title)'}">Prodej bytu</a>
+          <span th:if="${r.propertyId == null}" th:text="${r.title ?: '(no title)'}">Prodej bytu</span>
+          <div class="muted small">
+            <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
+            <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
+            <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
+            <span th:text="'· ' + ${@fmt.place(r.city, r.district)}">Ostrava</span>
+          </div>
+          <div class="muted small" th:if="${!r.elsewhere.isEmpty()}">
+            Still listed:
+            <th:block th:each="o : ${r.elsewhere}">
+              <a th:if="${o.safeUrl != null}" class="badge src" th:href="${o.safeUrl}"
+                 target="_blank" rel="noopener noreferrer"
+                 th:text="${@fmt.source(o.source)} + ' ↗'">bazos ↗</a>
+              <span th:unless="${o.safeUrl != null}" class="badge src"
+                    th:text="${@fmt.source(o.source)}">bazos</span>
+            </th:block>
+          </div>
+        </td>
+        <td>
+          <a th:if="${r.safeUrl != null}" class="badge src"
+             th:href="${r.safeUrl}" target="_blank" rel="noopener noreferrer"
+             th:text="${@fmt.source(r.source)} + ' ↗'">idnes ↗</a>
+          <span th:unless="${r.safeUrl != null}" class="badge src"
+                th:text="${@fmt.source(r.source)}">idnes</span>
+        </td>
+        <td th:text="${@fmt.status(r.status)}">removed</td>
+        <td th:text="${@fmt.date(r.removedAt)}">2026-12-10</td>
+        <td class="num" th:text="${@fmt.czk(r.lastPriceCzk)}">6 510 000 Kč</td>
+        <td class="num" th:text="${r.discountPct == null} ? '' : ${@fmt.pct(r.discountPct.negate())}">−5 %</td>
+        <td class="num" th:text="${r.daysOnMarket}">12</td>
+        <td th:text="${@fmt.evidence(r.removalEvidence)}">page gone</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</th:block>
+
+</body>
+</html>

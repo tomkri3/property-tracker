@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Removed / sold', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('removed')}"></header>
+<main>
+  <h1>Removed / probably sold</h1>
+  <p class="muted">Listings that left the market while tracked, newest first, with their last
+    asking price (not a sale price). Listings already sold when first seen are left out. A listing
+    whose property is still on the market in another listing is shown separately below.</p>
+
+  <h2>Probably sold</h2>
+  <p class="muted">Removed, and no other listing of the same property is active.</p>
+  <th:block th:replace="~{fragments :: removedTable(${removed}, 'removed')}"></th:block>
+  <nav class="pager" th:if="${removed.pages > 1}" aria-label="Pages of probably sold listings">
+    <a th:if="${removed.hasPrevious}" th:href="${links.sold(removed.page - 1)}" rel="prev">← previous</a>
+    <span th:text="'page ' + ${removed.page} + ' of ' + ${removed.pages}">page 1 of 2</span>
+    <a th:if="${removed.hasNext}" th:href="${links.sold(removed.page + 1)}" rel="next">next →</a>
+  </nav>
+
+  <h2>Still listed elsewhere</h2>
+  <p class="muted">Removed here, but another listing of the same property (another site, or a
+    re-post) is still on the market: probably not sold.</p>
+  <th:block th:replace="~{fragments :: removedTable(${elsewhere}, 'elsewhere')}"></th:block>
+  <nav class="pager" th:if="${elsewhere.pages > 1}" aria-label="Pages of listings still listed elsewhere">
+    <a th:if="${elsewhere.hasPrevious}" th:href="${links.elsewhere(elsewhere.page - 1)}" rel="prev">← previous</a>
+    <span th:text="'page ' + ${elsewhere.page} + ' of ' + ${elsewhere.pages}">page 1 of 2</span>
+    <a th:if="${elsewhere.hasNext}" th:href="${links.elsewhere(elsewhere.page + 1)}" rel="next">next →</a>
+  </nav>
+
+  <h2>Relisted</h2>
+  <p class="muted">Removed, but the same property was listed again afterwards (a re-post). Such a
+    listing is also under probably sold or still listed elsewhere, by whether the re-post is still
+    on the market.</p>
+  <th:block th:replace="~{fragments :: removedTable(${relisted}, 'relisted')}"></th:block>
+  <nav class="pager" th:if="${relisted.pages > 1}" aria-label="Pages of relisted listings">
+    <a th:if="${relisted.hasPrevious}" th:href="${links.relisted(relisted.page - 1)}" rel="prev">← previous</a>
+    <span th:text="'page ' + ${relisted.page} + ' of ' + ${relisted.pages}">page 1 of 2</span>
+    <a th:if="${relisted.hasNext}" th:href="${links.relisted(relisted.page + 1)}" rel="next">next →</a>
+  </nav>
+</main>
+</body>
+</html>

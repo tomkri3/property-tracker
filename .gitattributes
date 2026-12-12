@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+src/test/resources/fixtures/** -text
+# Vendored third-party files stay byte-for-byte as upstream shipped them (leaflet.css is CRLF);
+# VendoredFilesTest checks their SHA-256.
+src/main/resources/static/vendor/** -text
+*.csv -text
+*.zip binary
+*.jar binary
+*.png binary

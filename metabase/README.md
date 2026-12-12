@@ -52,8 +52,10 @@ docker compose --profile tools run --rm metabase-provision python -u /metabase/v
 
 Runs every card and prints `completed`, `failed` or `pending-view` per card, plus the row counts
 of "Explore listings" with the max price at 7,000,000 for flats and houses, through the
-dashboard's own filters. It then runs every card once more through its dashboard (checking the
-filter mappings), runs the property dashboards through their filters with consistency checks
+dashboard's own filters, with the map's pins (every filter is wired to the map, its lat/lon
+columns are typed as coordinates, every pin has them, and there are as many pins as the count
+card's *Map pins*, or 2,000). It then runs every card once more through its dashboard (checking
+the filter mappings), runs the property dashboards through their filters with consistency checks
 (pairs per site pair = rows of the pair table; Rule = CITY_AREA and a site pair agree across
 cards; the interest-property table has as many rows as its count; the relist table shows its
 empty state while there are none), prints the key numbers, and checks that no sample database
@@ -63,7 +65,7 @@ is left and that the "Tracker" jobs run daily. The exit code is 1 only if someth
 
 | Dashboard | Source |
 |---|---|
-| Explore listings (start here) | `v_rpt_listings`: active listings with their building features; filters for type, price, disposition, place, top floor (flats only, houses pass), price on request, heating, insulation, reconstructed, energy class |
+| Explore listings (start here) | `v_rpt_listings`: active listings with their building features; filters for type, price, disposition, place, top floor (flats only, houses pass), price on request, heating, insulation, reconstructed, energy class. Every filter also drives the **map** ("Explore: map"): one pin per property among the matching listings with GPS (its cheapest listing per m² gives the pin and the tooltip), a click on a pin opens `<WEB_BASE_URL>/property/<id>`; at most 2,000 pins, cheapest per m² first, the count card's *Map pins* gives the full number |
 | Market overview | `v_rpt_listings`: counts, medians by district, disposition and city, new listings |
 | Price drops | `v_rpt_listings`, `listing_price`: latest price below the first one (fills as crawls repeat) |
 | Removed / probably sold | `v_removed_listings`, `v_property`: last asking price, days on market, discount; each removal as probably sold, still listed elsewhere (another listing of the property is still online), sold or gone before tracking; properties by outcome |
@@ -93,3 +95,12 @@ run provisioning again to create them.
 
 To add a card, add a `Card` to a dashboard's `layout` (names must be unique across dashboards),
 declare its `{{template tags}}` in `tags`, then provision and verify.
+
+**Pin maps** (`display="map"`, e.g. "Explore: map"): name the coordinate columns `lat` and `lon`;
+Metabase infers type/Latitude and type/Longitude from these names when the card is saved, and
+`map.latitude_column` / `map.longitude_column` name them too. Keep `map.pin_type` "markers": a
+dashboard card gets at most 2,000 rows anyway, and without it Metabase draws 1,000 rows or more
+as image tiles, without a tooltip per pin. The pin tooltip lists every column of the row
+(formatted with the card's `column_settings`, but under the column's own name), so select only
+what a tooltip should show. A click on a pin follows the card's `click_behavior`, whose
+`{{column}}` placeholders take the clicked row's values.

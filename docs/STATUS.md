@@ -2,6 +2,20 @@
 
 _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `phase-1` (local only, nothing pushed), tags `p1-integrated`, `p1-fixed`, `p1-fix-c`, `p1-fix-d`, `p2-integrated` and `p2-fixed`._
 
+## Phase 3: "New" inbox and bargains (branch `feature/new-and-bargains`, not merged or deployed)
+- **New** (`/new`, nav badge): properties with a listing first seen after you last looked; "Seen",
+  "Mark all seen" or opening a listing through `/go/{listingId}` (302 to the stored URL only) clears
+  them; a property comes back when it gets another listing ("new on <site>" / "relisted"), not on a
+  price change. State = table `listing_seen` keyed **by listing** (property ids can change in a
+  matching rebuild); V9 marks everything existing as seen, so the inbox starts empty.
+- **Bargains** (`/bargains`, badges on `/`, `/new`; MCP `find_bargains`; Metabase cards on
+  "Properties (deduplicated)"): view `v_bargain` (R__70): price per m² at least 15 % below the median
+  of at least 5 comparables (same type and town, flats the same disposition; else the district), or an
+  asking price at least 5 % below the listing's peak price. Thresholds `BARGAIN_BELOW_MEDIAN_PCT`,
+  `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT` in `.env`. Contracts: `docs/CONTRACTS.md` §4.3, §5.7.
+- **To deploy:** build, restart the scraper (Flyway runs V9 and R__70), then
+  `docker compose --profile tools run --rm metabase-provision` and `python -I metabase/verify.py`.
+
 ## Phase 2: integrated and deployed (2026-12-11, tag `p2-integrated`)
 Phase 2 (plan: [`docs/PHASE2.md`](PHASE2.md)) is **merged, deployed and smoke-tested**: property
 matching and relists (P2-A), the MCP server and selective re-fetch (P2-D), and the web UI with a

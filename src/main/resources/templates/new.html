@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('new')}"></header>
+<main>
+  <h1>New</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <p class="muted small">Properties first seen since you last looked. A property leaves this list
+    when you press <em>Seen</em>, open one of its listings from here, or press <em>Mark all
+    seen</em>; it comes back when it gets another listing (a new site, a re-post). A price change
+    alone does not bring it back (see <a th:href="@{/bargains}">Bargains</a>).</p>
+
+  <form class="filters" method="get" th:action="@{/new}">
+    <fieldset class="scope">
+      <legend>Show</legend>
+      <label><input type="radio" name="scope" value="interest" th:checked="${!all}"> My interest</label>
+      <label><input type="radio" name="scope" value="all" th:checked="${all}"> All properties</label>
+      <button type="submit" class="secondary">Apply</button>
+    </fieldset>
+  </form>
+
+  <section id="inbox" aria-live="polite">
+    <p class="count">
+      <strong th:text="${total}">0</strong>
+      <span th:text="${total == 1} ? 'new property' : 'new properties'">new properties</span>
+      <span th:text="${all} ? '(all properties)' : '(my interest)'"></span>
+      <span th:if="${total > shown}" th:text="'· showing the newest ' + ${shown}"></span>
+    </p>
+
+    <form th:if="${!rows.isEmpty()}" class="mark-all" method="post" th:action="@{/new/seen-all}">
+      <input type="hidden" name="scope" th:value="${all} ? 'all' : 'interest'">
+      <input type="hidden" name="asOf" th:value="${asOf}">
+      <input type="hidden" name="id" th:each="id : ${propertyIds}" th:value="${id}">
+      <button type="submit" class="secondary">Mark all seen</button>
+    </form>
+
+    <ol class="cards inbox">
+      <li th:each="row : ${rows}" class="card" th:with="r=${row.property}, b=${bargains.get(r.propertyId)}">
+        <div class="headline">
+          <a class="price" th:href="@{/property/{id}(id=${r.propertyId})}"
+             th:text="${@fmt.price(r.bestPriceCzk, r.priceOnRequest)}">6 510 000 Kč</a>
+          <span class="muted" th:text="${@fmt.perM2(r.pricePerM2)}">90 000 Kč/m²</span>
+          <span th:if="${row.hadSeen}" class="badge warn"
+                th:text="${row.relisted} ? 'relisted' : 'new on ' + ${@fmt.sources(row.newSources)}">new on bazos</span>
+          <span th:if="${r.dropPct != null}" class="badge drop"
+                th:text="'−' + ${r.dropPct} + ' %'">−5 %</span>
+          <span th:if="${b != null}" class="badge bargain" th:title="${b.detail}"
+                th:text="${b.label}">bargain −23 % vs median</span>
+        </div>
+        <a class="what" th:href="@{/property/{id}(id=${r.propertyId})}">
+          <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
+          <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
+          <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
+          <span th:if="${r.landAreaM2 != null}" th:text="'land ' + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
+        </a>
+        <div class="where"
+             th:text="${@fmt.place(r.city, r.district)} + ' · first seen ' + ${@fmt.date(row.newAt)}">Ostrava</div>
+        <div class="sources">
+          <!--/* listing links go through /go/{id}: it marks the property seen, then redirects to the stored URL */-->
+          <a th:each="l : ${row.links}" class="badge src" th:classappend="${l.unseen} ? 'fresh'"
+             th:href="@{/go/{id}(id=${l.listingId})}" target="_blank" rel="noopener noreferrer"
+             th:text="${@fmt.source(l.source)} + ' ↗'">idnes ↗</a>
+          <form class="seen" method="post" th:action="@{/new/{id}/seen(id=${r.propertyId})}"
+                th:attr="hx-post=@{/new/{id}/seen(id=${r.propertyId})}"
+                hx-target="closest li" hx-swap="outerHTML">
+            <input type="hidden" name="scope" th:value="${all} ? 'all' : 'interest'">
+            <input type="hidden" name="asOf" th:value="${asOf}">
+            <button type="submit" class="secondary">Seen</button>
+          </form>
+        </div>
+      </li>
+    </ol>
+    <p th:if="${rows.isEmpty()}" class="empty">Nothing new.</p>
+  </section>
+</main>
+</body>
+</html>

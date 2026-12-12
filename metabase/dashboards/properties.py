@@ -22,6 +22,7 @@ from spec import (
 NAME = "Properties (deduplicated)"
 
 TYPE_TAG = Tag("property_type", "Property type", "text")
+SCOPE_TAG = Tag("scope", "Show", "text")
 SOURCE_TAG = Tag("source", "Source", "text")
 SITES_TAG = Tag("sites", "Listed on", "text")
 # For a property view aliased p. Source is a multi-select variable (Metabase expands it to
@@ -29,6 +30,8 @@ SITES_TAG = Tag("sites", "Listed on", "text")
 TYPE_P = "[[and p.property_type = upper({{property_type}})]]"
 SOURCE_P = "[[and exists (select 1 from unnest(p.sources) s where s in ({{source}}))]]"
 SITES_P = "[[and (cardinality(p.sources) > 1) = (lower({{sites}}) = 'several sites')]]"
+# For v_bargain aliased p: "my interest" keeps the interest set, "all" every bargain.
+SCOPE_P = "[[and (p.in_interest or lower({{scope}}) = 'all')]]"
 
 # One link per source and property: its active listing on that site if any, else the one seen
 # last. A CTE named links; join it as k.
@@ -278,6 +281,58 @@ order by 11 desc, p.property_id
     viz=property_table_viz(),
 )
 
+BARGAIN_COUNT = Card(
+    name="Bargains: properties",
+    requires="v_bargain",
+    display="scalar",
+    description="Active properties priced well below comparables (median price per m²) or cut from"
+    " their peak price (v_bargain, thresholds BARGAIN_* in .env).",
+    sql="select count(*) as \"Bargains\" from v_bargain p"
+    f" where true {TYPE_P} {SCOPE_P}",
+    tags=(TYPE_TAG, SCOPE_TAG),
+)
+
+BARGAINS = Card(
+    name="Bargains: properties below the median or cut",
+    requires="v_bargain",
+    description="Properties whose price per m² is at least 15 % (default; BARGAIN_BELOW_MEDIAN_PCT)"
+    " below the median of comparable active properties (same type and town, flats the same"
+    " disposition; the district when the town has fewer than 5 comparables, BARGAIN_MIN_COMPARABLES),"
+    " or whose asking price is at least 5 % (BARGAIN_PRICE_DROP_PCT) below the highest price it ever"
+    " asked. Biggest discount first."
+    " The table shows at most 2,000 rows; the web UI's Bargains page lists them all.",
+    sql=f"""
+with {LINKS_CTE}
+select
+  p.property_id,
+  p.property_type                                               as "Type",
+  p.disposition                                                 as "Disposition",
+  p.usable_area_m2                                              as "Usable m²",
+  p.price_czk                                                   as "Price (CZK)",
+  p.price_per_m2                                                as "CZK/m²",
+  case when p.below_median then p.median_price_per_m2 end       as "Median CZK/m²",
+  case when p.below_median then p.discount_pct end              as "Below median %",
+  case when p.below_median then p.comparable_count end          as "Comparables",
+  case when p.below_median then p.comparable_scope end          as "Compared within",
+  case when p.price_drop then p.peak_price_czk end              as "Peak price (CZK)",
+  case when p.price_drop then p.drop_pct end                    as "Price cut %",
+  case when p.price_drop
+       then (p.drop_since at time zone 'Europe/Prague')::date end as "Cut since",
+  p.bargain_kind                                                as "Kind",
+  p.in_interest                                                 as "In interest set",
+  p.city                                                        as "City",
+  p.district                                                    as "District",
+  {LINK_COLUMNS}
+from v_bargain p
+join links k on k.property_id = p.property_id
+where true {TYPE_P} {SCOPE_P}
+order by p.bargain_score desc, p.property_id
+limit 2000
+""",
+    tags=(TYPE_TAG, SCOPE_TAG),
+    viz=property_table_viz(),
+)
+
 NOTE = Text(f"""\
 ## Properties, not listings
 A **property** is one flat or house. The tracker groups the listings that show it (on several \
@@ -290,7 +345,9 @@ exact location, detail page read, most recently seen.
 *Property* opens the property in the [web UI]({WEB_BASE_URL}/) with every listing, the merged \
 price history and a map; *idnes*, *bezrealitky*, *RE/MAX* and *bazos* open that site's listing. \
 **Filters:** *Property type* applies to every card; *Source* and *Listed on* (one site / several \
-sites) to the two property tables. Back to [Explore listings](<<Explore listings>>).
+sites) to the two property tables; *Show* (my interest / all) to the bargain cards. **Bargains** \
+are active properties far below the median price per m² of their comparables, or cut from their \
+peak price (see the web UI's Bargains page). Back to [Explore listings](<<Explore listings>>).
 """)
 
 DASHBOARD = Dashboard(
@@ -301,6 +358,7 @@ DASHBOARD = Dashboard(
         Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
         Filter("source", "Source", "source", values=SOURCES, multi=True),
         Filter("sites", "Listed on", "sites", values=("one site", "several sites")),
+        Filter("scope", "Show", "scope", values=("my interest", "all"), default=["my interest"]),
     ],
     layout=rows(
         [(ACTIVE, 6, 3), (MULTI_SITE, 6, 3), (INTEREST_PROPERTIES, 6, 3),
@@ -309,6 +367,8 @@ DASHBOARD = Dashboard(
         [(BY_TYPE_STATUS, 10, 8), (BY_DISTRICT, 14, 8)],
         [(INTEREST_TABLE, 24, 16)],
         [(PRICE_SPREAD, 24, 9)],
+        [(BARGAIN_COUNT, 6, 3)],
+        [(BARGAINS, 24, 12)],
         [(BY_DISTRICT_CHART, 24, 7)],
     ),
 )

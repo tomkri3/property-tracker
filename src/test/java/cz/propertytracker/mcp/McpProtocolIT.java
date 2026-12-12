@@ -131,7 +131,8 @@ class McpProtocolIT {
             "remove_from_watchlist",
             "search_listings",
             "get_property",
-            "get_listing");
+            "get_listing",
+            "find_bargains");
     byName
         .values()
         .forEach(t -> {
@@ -386,6 +387,7 @@ class McpProtocolIT {
       assertThat(tools)
           .containsExactly(
               "add_to_watchlist",
+              "find_bargains",
               "get_listing",
               "get_property",
               "list_watchlist",

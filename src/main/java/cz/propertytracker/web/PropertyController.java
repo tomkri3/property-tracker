@@ -43,13 +43,19 @@ public class PropertyController {
   public record HistoryRow(Instant observedAt, String label, Long priceCzk, boolean onRequest) {}
 
   private final PropertyQueries queries;
+  private final BargainQueries bargains;
   private final WatchlistService watchlist;
   private final SourceRegistry registry;
   private final Format fmt;
 
   public PropertyController(
-      PropertyQueries queries, WatchlistService watchlist, SourceRegistry registry, Format fmt) {
+      PropertyQueries queries,
+      BargainQueries bargains,
+      WatchlistService watchlist,
+      SourceRegistry registry,
+      Format fmt) {
     this.queries = queries;
+    this.bargains = bargains;
     this.watchlist = watchlist;
     this.registry = registry;
     this.fmt = fmt;
@@ -66,7 +72,11 @@ public class PropertyController {
       filter = filter.withMaxPrice(queries.interestMaxPrice(filter.type()));
     }
     model.addAttribute("filter", filter);
-    model.addAttribute("page", queries.search(filter));
+    ResultPage<PropertyRow> page = queries.search(filter);
+    model.addAttribute("page", page);
+    model.addAttribute(
+        "bargains",
+        bargains.byProperty(page.rows().stream().map(PropertyRow::propertyId).toList()));
     response.setHeader("Vary", "HX-Request");
     if (Htmx.partial(request)) {
       return "properties :: results";

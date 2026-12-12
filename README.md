@@ -123,6 +123,7 @@ so it must not hold the admin token of `/api/**`. Tools:
 | `search_listings` | `property_type?` (FLAT/HOUSE), `min_price?`, `max_price?`, `district_or_city?`, `disposition?` (`3+kk` or `2+1,3+kk`), `top_floor?`, `heating?`, `insulation?`, `reconstructed?`, `all_active?`, `limit?` (≤ 50, default 20), `offset?` (0–5000, default 0) | the interest list (`v_interest_listings`), or every active listing with `all_active: true`; cheapest first, with URLs; `total`, `offset`, and a `property_id` per row (rows with the same one are the same flat or house on several sites) |
 | `get_listing` | `listing_id` | the listing with its price history; once properties are matched, its property with all listings |
 | `get_property` | `property_id` | the property with all its listings and their price history |
+| `find_bargains` | `property_type?`, `kind?` (`below_median`, `price_drop`), `max_price?`, `district_or_city?`, `disposition?`, `all_active?`, `limit?`, `offset?` | bargain properties, biggest discount first (interest list by default): discount against the median price per m² of comparables, price cut from the peak price |
 
 Results never contain addresses, coordinates, sellers, agencies, descriptions or notes. Titles
 and URLs are text from sellers and web pages: the tool descriptions tell the model to treat them

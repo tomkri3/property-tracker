@@ -624,6 +624,7 @@ keys); otherwise the `application.yml` default applies. An **empty** value count
 | `INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR` | `tracker.interest.flat.include-unknown-floor` | `true` |
 | `INTEREST_HOUSE_MIN_LAND_M2` | `tracker.interest.house.min-land-m2` (BigDecimal) | empty = none |
 | `INTEREST_DISTRICTS` | `tracker.interest.districts` (comma list of okresy) | empty = all of MSK |
+| `BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT` | `tracker.bargain.below-median-pct` (15), `min-comparables` (5), `price-drop-pct` (5) | bargain thresholds (§5.7); written to `bargain_profile` on startup |
 | `MB_ADMIN_EMAIL` | compose: metabase-provision | `admin@example.com` |
 | `MB_ADMIN_PASSWORD` | compose: metabase-provision | required (generated) |
 | `MB_ENCRYPTION_SECRET_KEY` | compose: metabase (`MB_ENCRYPTION_SECRET_KEY`, ≥ 16 chars, never change) | required (generated) |
@@ -718,6 +719,7 @@ chain. Only the health endpoint is exposed by Actuator.
 | `POST /api/admin/refetch-details`, `GET /api/admin/refetch-candidates?reason=redaction-damage` | token | P2-D | §3.1 "Selective re-fetch"; **sends live requests** |
 | `POST /mcp` | token | P2-D | below |
 | `/`, `/property/{id}` (+ `POST …/watch`, `…/unwatch`), `/watchlist` (+ `POST`, `/{listingId}/note`, `/{listingId}/remove`), `/removed`, `/login`, `POST /logout` | web login | P2-C | below |
+| `/new`, `POST /new/{propertyId}/seen`, `POST /new/seen-all`, `GET /go/{listingId}`, `/bargains` | web login (CSRF on the POSTs) | phase 3 | "Phase 3" below |
 
 **MCP server** (P2-D, `mcp/**`; official MCP Java SDK 2.2.1, `HttpServletStatelessServerTransport`
 as its own servlet at `/mcp`): stateless streamable HTTP, protocol versions 2025-03-26, 2025-06-18,
@@ -739,7 +741,12 @@ fields left out; a bad argument or refusal is `isError` with `{"error", "message
   cheapest first, with `total` and `offset`; every row has `property_id` (omitted without a property);
 - `get_listing(listing_id)` (its property with all listings, or `property_matching:
   "not_matched"`) and `get_property(property_id)` (`v_property` row and every listing with its
-  price history; `not_found` for an unknown or vanished id).
+  price history; `not_found` for an unknown or vanished id);
+- `find_bargains(property_type?, kind? (below_median | price_drop), max_price?, district_or_city?,
+  disposition?, all_active?, limit ≤ 50, offset 0–5000)` (phase 3; read-only) from `v_bargain`
+  (§5.7): the interest set by default, every active property with `all_active`, biggest
+  `bargain_score` first, with `total` and `offset`; rows carry `property_id` (use `get_property`
+  for the listings), no location, text or URL.
 
 **Web UI** (P2-C, `web/**`; Thymeleaf 3.1 + htmx 2.0.11 + Leaflet 1.9.4, vendored under
 `static/vendor/`): `/` lists `v_interest_properties` (default) or `v_property` (`scope=all`) with
@@ -753,6 +760,25 @@ price-history chart (inline SVG + table), the features and a Leaflet map with Op
 only through `WatchlistService` plus `watchlist.note` (≤ 2,000 characters); `added_via = 'web'`.
 Listing text is only output escaped (`th:text`), and only absolute http(s) URLs with a host are
 linked.
+
+**Phase 3: "New" inbox and bargains** (`web/Inbox*`, `web/Bargain*`, `bargain/**`, `V9`, `R__70`).
+`/new` lists properties (`v_interest_properties`, or `v_property` with `scope=all`) that have an
+ACTIVE or MISSING listing without a row in `listing_seen`, newest unseen listing first (at most
+200 rows), with price, area, disposition, town, one link per source, the bargain badge and
+"new on <source>" / "relisted" when the property has seen listings too. The navigation shows the
+count of the interest set (`InboxQueries.unseenCount`). **Seen state is keyed by listing, not by
+property:** property ids can change in a matching rebuild (§5.6), a listing id never does, so
+"seen" marks every listing the property has and a property resurfaces exactly when it gets a
+listing nobody has seen (a new site, a re-post); a price change touches no row and never
+resurfaces it. `POST /new/{propertyId}/seen` (htmx: answers 200 with only an out-of-band badge, so
+the row disappears; otherwise redirects to `/new`) and `POST /new/seen-all` (the shown ids and
+the time the page was drawn: a listing first seen after it stays new) need the CSRF token like
+every form. `GET /go/{listingId}` marks the property of the listing seen and answers 302 to the
+`listing.url` stored for that id (http/https only; 404 for an unknown id or another scheme;
+nothing from the request is ever used as the target; login required). Opening a listing from the
+property or bargain pages does not mark anything. `/bargains` lists `v_bargain` (interest set
+by default, `scope=all`; `type`, `kind` = `below_median` / `price_drop`), biggest discount first,
+50 per page; the properties list, `/new` and `/bargains` show a bargain badge from the same view.
 
 ---
 
@@ -1088,6 +1114,33 @@ from tables. **Exclusions (P2-FIX-M):** both views leave out listings that are n
 
 **Table `watchlist_fetch_budget` (V8, P2-FIX-W)**: `day date primary key, fetches int`; live fetches caused by watchlist adds per day of `tracker.crawl.zone`.
 
+### 5.7 Inbox state and bargains (phase 3, `V9__new_inbox_and_bargains.sql`, `R__70_bargain.sql`)
+
+**`listing_seen (listing_id bigint pk → listing on delete cascade, seen_at timestamptz)`**: the
+inbox state, one row per listing the owner has seen. V9 inserts every listing that exists when it
+runs (the baseline: the inbox starts empty and fills with listings first seen after the deploy).
+**`bargain_profile`**: one row (`id boolean pk = true`), `below_median_pct` (15), `min_comparables`
+(5), `price_drop_pct` (5); `BargainProfileSeeder` overwrites it on every startup from
+`tracker.bargain.*` = `BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`,
+`BARGAIN_PRICE_DROP_PCT` (§4.1; the view reads the table, so Metabase and the app agree).
+
+**`v_bargain`** (`R__70`, drop + create; **exception to "tables only"**: it reads `v_property` and
+`v_interest_properties`, because the merged price, area, disposition and place must equal what the
+web UI shows; R__60 never drops its views, and R__70 sorts after it; the web test stubs drop it
+before replacing `v_property` and re-create it from the same file). One row per ACTIVE property with
+`best_price_czk > 0` and `usable_area_m2 > 0` that is a bargain by at least one rule:
+
+| Column | Definition |
+|---|---|
+| `property_id`, `property_type`, `disposition`, `usable_area_m2`, `city`, `district` | from `v_property` |
+| `price_czk`, `price_per_m2` | `best_price_czk`, `round(best_price_czk / usable_area_m2)` (houses too: usable area) |
+| `median_price_per_m2`, `discount_pct`, `comparable_count`, `comparable_scope` | median price per m² of the **comparables** (other ACTIVE properties of the same type and the same `city`; flats also the same `disposition`; the property itself excluded; REMOVED ones never count): `town` when there are at least `min_comparables`, else the same `district` (and disposition) with at least `min_comparables` (`district`), else null (not evaluated). `discount_pct = round(100 * (1 - ppm / median), 1)`, filled whenever a comparison exists |
+| `below_median` | scope not null and `ppm * 100 <= median * (100 - below_median_pct)` |
+| `peak_price_czk`, `drop_pct`, `drop_since`, `price_drop` | of the ACTIVE/MISSING listing of the property with the biggest drop: its highest numeric `listing_price` (peak) against its current `listing.price_czk`; `drop_since` = when the first lower price after the last peak observation was seen; `price_drop` = `(peak - current) * 100 >= peak * price_drop_pct`. A price difference between sites is no drop |
+| `bargain_kind` | `below_median`, `price_drop` or `both` |
+| `bargain_score` | the larger of the `discount_pct` / `drop_pct` that count (sort key) |
+| `in_interest` | the property is in `v_interest_properties` |
+
 ---
 
 ## 6. Ownership
@@ -1292,3 +1345,4 @@ code without an adapter bean it only probes the client (robots.txt + home page).
 | 2026-12-11 | Web UI (§5.x views): `/removed` has three lists: probably sold (no other listing of the property is ACTIVE or MISSING; no property counts as alone; `relisted` is information only), still listed elsewhere (another listing of the property is ACTIVE or MISSING; the row names where) and relisted; each has its own pager (`page`, `epage`, `rpage`). `sort=drop` ranks a property by the biggest `(own peak - own current) / own peak` of its ACTIVE or MISSING listings, from each listing's own `listing_price` history (the price difference between sites and removed listings are no drop); `peak_price_czk` is that listing's peak. The Metabase removed cards still need the same split (P2-MB). Test: `RemovedPageIT`, `PropertiesPageIT`. | P2-FIX-W |
 | 2026-12-11 | Misc: `WebPasswordCheck` refuses a `WEB_PASSWORD` longer than 72 UTF-8 bytes. `.gitattributes`: `src/main/resources/static/vendor/** -text`; `leaflet.css` restored to its CRLF upstream bytes (sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=); `VendoredFilesTest` pins the SHA-256 of leaflet.js, leaflet.css and htmx (htmx not yet compared with upstream). | P2-FIX-W |
 | 2026-12-11 | Metabase (P2-MB; §5.6, §4.1): new views `v_rpt_property_pairs` and `v_rpt_relists` (`R__50_reporting.sql`; columns in §5.6); four new dashboards (Properties (deduplicated), Cross-site duplicates, Relists, Sold calibration) and property counterparts on Interest, Market and Removed; text cards updated (daily watchlist refresh). `provision.py` deletes the Sample Database and its collection, writes only what differs (the summary ends `changes: N`; a second run gives `changes: 0`); `docker-compose.yml`: `MB_LOAD_SAMPLE_CONTENT: "false"` on `metabase` (CCR-MB-1: v0.65 re-creates the Sample Database, with an hourly sync, at every start otherwise) and `WEB_BASE_URL: ${WEB_BASE_URL:-}` on `metabase-provision` (CCR-MB-2). New optional key `WEB_BASE_URL`; `check_env_keys.py` also reads `metabase/mbapi.py`; `verify.py` compares cards with each other, never with fixed counts. Probably sold on the cards follows §5.4 (listing: no other listing of its property ACTIVE or MISSING; property: status REMOVED; a relist is information). Test: `ReportingViewsIT`. | P2-MB |
+| 2026-12-12 | Phase 3 (§4.3, §5.7, `V9__new_inbox_and_bargains.sql`, `R__70_bargain.sql`): **"New" inbox** (`/new`, `POST /new/{id}/seen`, `POST /new/seen-all`, `GET /go/{listingId}`; nav badge) over the new table `listing_seen`, keyed by listing so a rebuild of the property ids cannot lose it (a property resurfaces when it gets an unseen listing, not on a price change; V9 marks all existing listings seen); **bargains**: table `bargain_profile` (thresholds from `BARGAIN_*`, seeded on startup), view `v_bargain` (below the median price per m² of at least 5 comparables in the town, else the district, or a price cut from the listing's peak price; reads `v_property` and `v_interest_properties`, a documented exception to "views read only tables"), page `/bargains`, bargain badges, MCP tool `find_bargains`, Metabase cards "Bargains: properties" and "Bargains: properties below the median or cut" on Properties (deduplicated) with `verify.py` checks. Tests: `NewInboxIT`, `V9MigrationIT`, `BargainViewIT`, `BargainPagesIT`, `McpBargainsToolIT`. | phase 3 |

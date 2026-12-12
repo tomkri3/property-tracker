@@ -125,6 +125,7 @@ class TrackerQueries {
       List<String> dispositions,
       Long maxPrice,
       boolean all,
+      boolean includeFlagged,
       int limit,
       int offset) {}
 
@@ -134,7 +135,7 @@ class TrackerQueries {
       property_id, property_type, disposition, usable_area_m2, city, district, price_czk,
       price_per_m2, median_price_per_m2, discount_pct, comparable_count, comparable_scope,
       below_median, peak_price_czk, drop_pct, drop_since, price_drop, bargain_kind, bargain_score,
-      in_interest
+      in_interest, comparable_class, flags, renovation
       """;
 
   private final JdbcClient jdbc;
@@ -241,6 +242,9 @@ class TrackerQueries {
     MapSqlParameterSource p = new MapSqlParameterSource();
     if (!s.all()) {
       where.add("in_interest");
+    }
+    if (!s.includeFlagged()) {
+      where.add("not flagged");
     }
     if (s.propertyType() != null) {
       where.add("property_type = :type");

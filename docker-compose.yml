@@ -119,6 +119,7 @@ services:
       BARGAIN_BELOW_MEDIAN_PCT:
       BARGAIN_MIN_COMPARABLES:
       BARGAIN_PRICE_DROP_PCT:
+      BARGAIN_HOUSE_MIN_PRICE_CZK:
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${APP_HOST_PORT:-28080}:8080"
     healthcheck:

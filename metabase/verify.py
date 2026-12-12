@@ -178,6 +178,9 @@ def bargain_checks(r: DashboardRunner) -> list[str]:
     check(all(row["In interest set"] for row in mine), "bargains: 'my interest' shows others")
     check(len(mine) == interest, f"bargains: my interest table {len(mine)} rows, count {interest}")
     kinds: dict[str, int] = {}
+    check(all(not row["Red flags"] for row in table), "bargains: a flagged row by default")
+    shown = r.scalar(properties.BARGAIN_COUNT, flagged=["show"])
+    check(shown >= total, f"bargains: {shown} with flagged shown, {total} by default")
     for row in table:
         kinds[row["Kind"]] = kinds.get(row["Kind"], 0) + 1
         below, cut = row["Below median %"], row["Price cut %"]
@@ -188,7 +191,8 @@ def bargain_checks(r: DashboardRunner) -> list[str]:
     for ptype in ("FLAT", "HOUSE"):
         count = r.scalar(properties.BARGAIN_COUNT, property_type=[ptype])
         lines.append(f"{ptype:5} bargains: {count}")
-    lines.append(f"bargains: {total} ({interest} in the interest set); kinds: "
+    lines.append(f"bargains: {total} ({interest} in the interest set; {shown - total} more with"
+                 " red flags); kinds: "
                  + (", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) or "none"))
     return lines
 

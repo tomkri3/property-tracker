@@ -44,6 +44,7 @@ public class PropertyController {
 
   private final PropertyQueries queries;
   private final BargainQueries bargains;
+  private final PropertyFlagQueries flagQueries;
   private final WatchlistService watchlist;
   private final SourceRegistry registry;
   private final Format fmt;
@@ -51,11 +52,13 @@ public class PropertyController {
   public PropertyController(
       PropertyQueries queries,
       BargainQueries bargains,
+      PropertyFlagQueries flagQueries,
       WatchlistService watchlist,
       SourceRegistry registry,
       Format fmt) {
     this.queries = queries;
     this.bargains = bargains;
+    this.flagQueries = flagQueries;
     this.watchlist = watchlist;
     this.registry = registry;
     this.fmt = fmt;
@@ -77,6 +80,9 @@ public class PropertyController {
     model.addAttribute(
         "bargains",
         bargains.byProperty(page.rows().stream().map(PropertyRow::propertyId).toList()));
+    model.addAttribute(
+        "flags",
+        flagQueries.byProperty(page.rows().stream().map(PropertyRow::propertyId).toList()));
     response.setHeader("Vary", "HX-Request");
     if (Htmx.partial(request)) {
       return "properties :: results";

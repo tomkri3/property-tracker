@@ -40,7 +40,17 @@
 <span th:fragment="newBadgeOob" id="new-badge" hx-swap-oob="true" class="badge count"
       th:classappend="${count == 0} ? 'zero'" th:text="${count}">3</span>
 
-<!--/* One property of a list (properties page, bargains page): r is a PropertyRow, b its BargainInfo or null. */-->
+<!--/* Red-flag badges and the neutral renovation badge of one property; f is its PropertyFlags or null. */-->
+<th:block th:fragment="flagBadges(f)">
+  <th:block th:if="${f != null}">
+    <span th:each="label : ${f.flagLabels}" class="badge flag"
+          th:text="${label}" title="Found in the listing text">share sale</span>
+    <span th:if="${f.renovationLabel != null}" class="badge reno"
+          th:text="${f.renovationLabel}" title="Found in the listing text">needs renovation</span>
+  </th:block>
+</th:block>
+
+<!--/* One property of a list (properties page, bargains page): r is a PropertyRow, b its BargainInfo or null; the model's flags map (property id to PropertyFlags) feeds the flag badges. */-->
 <li th:fragment="propertyCard(r, b)" class="card">
   <div class="headline">
     <a class="price" th:href="@{/property/{id}(id=${r.propertyId})}"
@@ -50,6 +60,7 @@
           th:text="'−' + ${r.dropPct} + ' %'">−5 %</span>
     <span th:if="${b != null}" class="badge bargain" th:title="${b.detail}"
           th:text="${b.label}">bargain −23 % vs median</span>
+    <th:block th:replace="~{fragments :: flagBadges(${flags != null ? flags.get(r.propertyId) : null})}"></th:block>
     <span th:if="${r.relisted}" class="badge warn">relisted</span>
     <span th:if="${r.status != 'ACTIVE'}" class="badge" th:text="${@fmt.status(r.status)}">removed</span>
   </div>

@@ -624,7 +624,7 @@ keys); otherwise the `application.yml` default applies. An **empty** value count
 | `INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR` | `tracker.interest.flat.include-unknown-floor` | `true` |
 | `INTEREST_HOUSE_MIN_LAND_M2` | `tracker.interest.house.min-land-m2` (BigDecimal) | empty = none |
 | `INTEREST_DISTRICTS` | `tracker.interest.districts` (comma list of okresy) | empty = all of MSK |
-| `BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT` | `tracker.bargain.below-median-pct` (15), `min-comparables` (5), `price-drop-pct` (5) | bargain thresholds (§5.7); written to `bargain_profile` on startup |
+| `BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT`, `BARGAIN_HOUSE_MIN_PRICE_CZK` | `tracker.bargain.below-median-pct` (15), `min-comparables` (5), `price-drop-pct` (5), `house-min-price-czk` (1000000) | bargain thresholds (§5.7); written to `bargain_profile` on startup; a house (cottage too) priced below the last one is no bargain |
 | `MB_ADMIN_EMAIL` | compose: metabase-provision | `admin@example.com` |
 | `MB_ADMIN_PASSWORD` | compose: metabase-provision | required (generated) |
 | `MB_ENCRYPTION_SECRET_KEY` | compose: metabase (`MB_ENCRYPTION_SECRET_KEY`, ≥ 16 chars, never change) | required (generated) |
@@ -743,10 +743,12 @@ fields left out; a bad argument or refusal is `isError` with `{"error", "message
   "not_matched"`) and `get_property(property_id)` (`v_property` row and every listing with its
   price history; `not_found` for an unknown or vanished id);
 - `find_bargains(property_type?, kind? (below_median | price_drop), max_price?, district_or_city?,
-  disposition?, all_active?, limit ≤ 50, offset 0–5000)` (phase 3; read-only) from `v_bargain`
-  (§5.7): the interest set by default, every active property with `all_active`, biggest
-  `bargain_score` first, with `total` and `offset`; rows carry `property_id` (use `get_property`
-  for the listings), no location, text or URL.
+  disposition?, all_active?, include_flagged?, limit ≤ 50, offset 0–5000)` (phase 3; read-only)
+  from `v_bargain` (§5.7): the interest set by default, every active property with `all_active`,
+  biggest `bargain_score` first, with `total` and `offset`; rows carry `property_id` (use
+  `get_property` for the listings), `comparable_class`, `flags` (a list of red-flag names, empty
+  when none) and `renovation` (`NEEDS` / `DONE`, absent when unknown), no location, free text or
+  URL. Properties with a red flag are left out unless `include_flagged` is true.
 
 **Web UI** (P2-C, `web/**`; Thymeleaf 3.1 + htmx 2.0.11 + Leaflet 1.9.4, vendored under
 `static/vendor/`): `/` lists `v_interest_properties` (default) or `v_property` (`scope=all`) with
@@ -777,8 +779,13 @@ every form. `GET /go/{listingId}` marks the property of the listing seen and ans
 `listing.url` stored for that id (http/https only; 404 for an unknown id or another scheme;
 nothing from the request is ever used as the target; login required). Opening a listing from the
 property or bargain pages does not mark anything. `/bargains` lists `v_bargain` (interest set
-by default, `scope=all`; `type`, `kind` = `below_median` / `price_drop`), biggest discount first,
-50 per page; the properties list, `/new` and `/bargains` show a bargain badge from the same view.
+by default, `scope=all`; `type`, `kind` = `below_median` / `price_drop`; `flagged=true` also shows
+the properties with a red flag, which are hidden by default), biggest discount first, 50 per page;
+the properties list, `/new` and `/bargains` show a bargain badge from the same view (not on a
+flagged property). The shared property card (`fragments :: propertyCard`, and the card of `/new`)
+shows a red badge per red flag (`share sale`, `demolition`, `auction / insolvency`, `lifelong
+tenancy`, `easement`, `rental`) and a neutral grey `needs renovation` / `renovated` badge, from
+`v_property_flags` through `PropertyFlagQueries`; renovation never hides anything.
 
 ---
 
@@ -1120,13 +1127,14 @@ from tables. **Exclusions (P2-FIX-M):** both views leave out listings that are n
 inbox state, one row per listing the owner has seen. V9 inserts every listing that exists when it
 runs (the baseline: the inbox starts empty and fills with listings first seen after the deploy).
 **`bargain_profile`**: one row (`id boolean pk = true`), `below_median_pct` (15), `min_comparables`
-(5), `price_drop_pct` (5); `BargainProfileSeeder` overwrites it on every startup from
-`tracker.bargain.*` = `BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`,
-`BARGAIN_PRICE_DROP_PCT` (§4.1; the view reads the table, so Metabase and the app agree).
+(5), `price_drop_pct` (5), `house_min_price_czk` (1,000,000; added by `V11__bargain_quality.sql`);
+`BargainProfileSeeder` overwrites it on every startup from `tracker.bargain.*` =
+`BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT`,
+`BARGAIN_HOUSE_MIN_PRICE_CZK` (§4.1; the view reads the table, so Metabase and the app agree).
 
-**`v_bargain`** (`R__70`, drop + create; **exception to "tables only"**: it reads `v_property` and
-`v_interest_properties`, because the merged price, area, disposition and place must equal what the
-web UI shows; R__60 never drops its views, and R__70 sorts after it; the web test stubs drop it
+**`v_bargain`** (`R__70`, drop + create; **exception to "tables only"**: it reads `v_property`,
+`v_interest_properties` and `v_property_flags`, because the merged price, area, disposition and place must equal what the
+web UI shows; R__60 never drops its views, and R__65 and R__70 sort after it; the web test stubs drop it
 before replacing `v_property` and re-create it from the same file). One row per ACTIVE property with
 `best_price_czk > 0` and `usable_area_m2 > 0` that is a bargain by at least one rule:
 
@@ -1140,6 +1148,20 @@ before replacing `v_property` and re-create it from the same file). One row per 
 | `bargain_kind` | `below_median`, `price_drop` or `both` |
 | `bargain_score` | the larger of the `discount_pct` / `drop_pct` that count (sort key) |
 | `in_interest` | the property is in `v_interest_properties` |
+| `comparable_class` | `FLAT`; `HOUSE_COTTAGE` when any listing of the property has `property_subtype ~* 'chat\|chalup'` or a title with a word starting `chat` / `chalup`; else `HOUSE`. Comparables (same town, else district; flats also the same disposition) are taken **within the class only**: a cottage is compared with cottages, a house with houses |
+| `flag_share`, `flag_demolition`, `flag_auction`, `flag_lifelong_tenancy`, `flag_easement`, `flag_rental`, `renovation`, `flags`, `flagged` | from `v_property_flags` (below); a property without a row there has all flags false |
+
+**House price floor.** A HOUSE (cottage included) with `best_price_czk < bargain_profile.house_min_price_czk` is not in the view and is not a comparable of other houses (plots, ruins and shares are listed far below the price level of real houses). Flats have no floor.
+
+**`v_property_flags`** (`R__65_property_flags.sql`, `create or replace`, tables only: `listing`, `listing_detail`; new columns only at the end, and a change of its columns needs `R__70` touched too, because `v_bargain` reads it). One row per property that has a listing: `property_id`, `flag_share`, `flag_demolition`, `flag_auction`, `flag_lifelong_tenancy`, `flag_easement`, `flag_rental`, `renovation` (`NEEDS` / `DONE` / null), `flags text[]` (names `SHARE`, `DEMOLITION`, `AUCTION`, `LIFELONG_TENANCY`, `EASEMENT`, `RENTAL`, in that order) and `flagged boolean` (any red flag). The text of a property is the title and the description (`listing_detail.description_text`) of **all** its listings (any status), lower-cased with the diacritics folded; denials (`bez`, `žádné`, `nezatíženo`, `není`, `nemá`, `nejsou`, `nebylo` followed by up to four words and the term: "bez exekucí", "bez věcných břemen", "nejsou evidovány v registru exekucí") are removed first. Rules (Czech):
+- `flag_share`: the **sold object** is a share: `prodej podílu`, `prodej spoluvlastnického podílu`, `prodej id. 1/2`, `prodej 1/2 …`, `podíl` / `id.` / `vlastnický` / `spoluvlastnický` followed within 25 characters by a simple fraction (numerator 1–99, denominator 1–99, or ½ ⅓ ⅔ ¼ ¾), a fraction followed by `[ideálního|vlastnického] podílu`, or `ideální` followed by a fraction. Not a share: `podíl na společných částech`, `spoluvlastnický podíl na pozemku`, fractions with more digits (4521/123456: the common parts of a flat), and a fraction share of land, a road, a garden, a garage, a well or common parts (`podíl 1/3 na příjezdové cestě`) unless the text says `prodej podílu`; `ideální` alone (= perfect) is nothing.
+- `flag_demolition`: `demolic…` (not `demoliční`), `ruin…`, `zbourat` / `zbourání`, `zboření`.
+- `flag_auction`: `dražb…`, `exekuc…`, `insolvenc…`.
+- `flag_lifelong_tenancy`: `dožití`, `doživotní` + (`užívání` | `bydlení` | `právo` | `břemeno`), `právo doživotní…`, `služebnost` + (`bydlení` | `užívání`), `věcné břemeno` + (`bydlení` | `doživotní` | `užívání`).
+- `flag_easement`: `věcné břemeno` (any); every lifelong tenancy by `věcné břemeno` is also an easement.
+- `flag_rental`: a **title** (of any listing) has `pronájem` / `pronajm…` / `k pronájmu` and none of `prodej`, `prodám`, `prodeji`: a rental listed as a sale. Descriptions never count.
+- `renovation`: `NEEDS` for `k [celkové …] rekonstrukci`, `před … rekonstrukcí`, `nutná … rekonstrukce`, `vyžaduje … rekonstrukci`, `ve špatném [technickém] stavu`, `původní stav`; `DONE` for `po [celkové …] rekonstrukci` (up to two words between), `zrekonstruovan…`, `rekonstruovan…` not preceded by `k `. When both match, the phrase that comes first in the text wins (titles come first); neither: null. Information only: it never hides a bargain.
+The red flags hide a property from `/bargains`, from the bargain badges and from `find_bargains` unless asked; Metabase's bargain cards take the dashboard filter *Red flags* (hide by default / show).
 
 The medians come from window arrays, not a self-join (the planner cannot estimate a CTE, and the join took minutes); on the live-sized data (5,392 listings) the view takes about 0.7 s, so the pages query it once each.
 
@@ -1348,3 +1370,4 @@ code without an adapter bean it only probes the client (robots.txt + home page).
 | 2026-12-11 | Misc: `WebPasswordCheck` refuses a `WEB_PASSWORD` longer than 72 UTF-8 bytes. `.gitattributes`: `src/main/resources/static/vendor/** -text`; `leaflet.css` restored to its CRLF upstream bytes (sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=); `VendoredFilesTest` pins the SHA-256 of leaflet.js, leaflet.css and htmx (htmx not yet compared with upstream). | P2-FIX-W |
 | 2026-12-11 | Metabase (P2-MB; §5.6, §4.1): new views `v_rpt_property_pairs` and `v_rpt_relists` (`R__50_reporting.sql`; columns in §5.6); four new dashboards (Properties (deduplicated), Cross-site duplicates, Relists, Sold calibration) and property counterparts on Interest, Market and Removed; text cards updated (daily watchlist refresh). `provision.py` deletes the Sample Database and its collection, writes only what differs (the summary ends `changes: N`; a second run gives `changes: 0`); `docker-compose.yml`: `MB_LOAD_SAMPLE_CONTENT: "false"` on `metabase` (CCR-MB-1: v0.65 re-creates the Sample Database, with an hourly sync, at every start otherwise) and `WEB_BASE_URL: ${WEB_BASE_URL:-}` on `metabase-provision` (CCR-MB-2). New optional key `WEB_BASE_URL`; `check_env_keys.py` also reads `metabase/mbapi.py`; `verify.py` compares cards with each other, never with fixed counts. Probably sold on the cards follows §5.4 (listing: no other listing of its property ACTIVE or MISSING; property: status REMOVED; a relist is information). Test: `ReportingViewsIT`. | P2-MB |
 | 2026-12-12 | Phase 3 (§4.3, §5.7, `V9__new_inbox_and_bargains.sql`, `R__70_bargain.sql`): **"New" inbox** (`/new`, `POST /new/{id}/seen`, `POST /new/seen-all`, `GET /go/{listingId}`; nav badge) over the new table `listing_seen`, keyed by listing so a rebuild of the property ids cannot lose it (a property resurfaces when it gets an unseen listing, not on a price change; V9 marks all existing listings seen); **bargains**: table `bargain_profile` (thresholds from `BARGAIN_*`, seeded on startup), view `v_bargain` (below the median price per m² of at least 5 comparables in the town, else the district, or a price cut from the listing's peak price; reads `v_property` and `v_interest_properties`, a documented exception to "views read only tables"), page `/bargains`, bargain badges, MCP tool `find_bargains`, Metabase cards "Bargains: properties" and "Bargains: properties below the median or cut" on Properties (deduplicated) with `verify.py` checks. Tests: `NewInboxIT`, `V9MigrationIT`, `BargainViewIT`, `BargainPagesIT`, `McpBargainsToolIT`. | phase 3 |
+| 2026-12-12 | Bargain quality (§4.1, §4.3, §5.7, `V11__bargain_quality.sql`, `R__65_property_flags.sql`, `R__70_bargain.sql`): **cottages are compared only with cottages** (`v_bargain.comparable_class` FLAT / HOUSE / HOUSE_COTTAGE, used in the median grouping); **houses below `BARGAIN_HOUSE_MIN_PRICE_CZK` (default 1,000,000; column `bargain_profile.house_min_price_czk`, V11; V10 left to another branch) are no bargains and no comparables**; new view `v_property_flags` (red flags share / demolition / auction / lifelong tenancy / easement / rental and the renovation state NEEDS / DONE, detected in the listing texts; rules in §5.7) named R__65 because `v_bargain` reads it (an exception to "views read only tables" like R__70 itself: it only reads tables). `v_bargain` gains `comparable_class`, the flag columns, `renovation`, `flags`, `flagged`. `/bargains` hides flagged properties unless `flagged=true` ("Show flagged"); bargain badges skip flagged properties; the property card (`/`, `/new`, `/bargains`) shows red flag badges and a neutral renovation badge (`PropertyFlagQueries`, bean used by `new.html`). MCP `find_bargains`: `include_flagged` (default false) and `comparable_class`, `flags`, `renovation` in rows. Metabase: bargain cards hide flagged by default (dashboard filter *Red flags*), table columns *Compared as*, *Red flags*, *Renovation*; `verify.py` `bargain_checks` extended. Tests: `PropertyFlagsIT` (every pattern with negatives), `BargainViewIT`, `BargainPagesIT`, `McpBargainsToolIT`. | phase 3 |

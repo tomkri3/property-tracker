@@ -118,6 +118,34 @@ class McpBargainsToolIT {
   }
 
   @Test
+  void flaggedPropertiesAreLeftOutUnlessIncluded() throws Exception {
+    jdbc.sql(
+            """
+            insert into listing_detail (listing_id, fetched_at, payload, description_text)
+            values (:id, now(), '{}'::jsonb, 'Prodej podílu 1/2 bytu, dům k rekonstrukci.')
+            """)
+        .param("id", cheapFlat.listingId())
+        .update();
+
+    assertThat(ids(find(Map.of()))).doesNotContain(cheapFlat.propertyId());
+    assertThat(find(Map.of()).get("total").asLong()).isEqualTo(2);
+    JsonNode all = find(args("include_flagged", true));
+    assertThat(ids(all)).contains(cheapFlat.propertyId());
+    JsonNode flat =
+        StreamSupport.stream(all.get("bargains").spliterator(), false)
+            .filter(b -> b.get("property_id").asLong() == cheapFlat.propertyId())
+            .findFirst()
+            .orElseThrow();
+    assertThat(flat.get("flags").get(0).asString()).isEqualTo("SHARE");
+    assertThat(flat.get("renovation").asString()).isEqualTo("NEEDS");
+    assertThat(flat.get("comparable_class").asString()).isEqualTo("FLAT");
+    assertThat(flat.has("title")).isFalse();
+    // an unflagged row has an empty list and no renovation
+    JsonNode other = all.get("bargains").get(all.get("bargains").size() - 1);
+    assertThat(other.get("flags").size()).isZero();
+  }
+
+  @Test
   void pagingKeepsTheTotal() throws Exception {
     JsonNode first = find(args("limit", 2));
     assertThat(first.get("count").asInt()).isEqualTo(2);

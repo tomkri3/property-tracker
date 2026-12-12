@@ -1,16 +1,21 @@
 -- R__70: bargains (phase 3). Repeatable: Flyway reapplies it whenever it changes.
 -- Exception to the "tables only" rule of docs/CONTRACTS.md section 5 (documented there in the
--- changelog): this view reads v_property and v_interest_properties, because a property's merged
--- price, area, disposition and place must be exactly what the web UI shows, and R__60 promises that
--- its views are never dropped (create or replace), so a dependent view is safe. R__70 sorts after
--- R__60. No grants and no role names here.
+-- changelog): this view reads v_property, v_interest_properties and v_property_flags (R__65, which
+-- sorts before it), because a property's merged price, area, disposition and place must be exactly
+-- what the web UI shows, and R__60 promises that its views are never dropped (create or replace),
+-- so a dependent view is safe. R__70 sorts after R__60. No grants and no role names here.
 --
 -- One row per ACTIVE property with a known price (best_price_czk) and usable area that is a bargain
--- by at least one rule; thresholds from bargain_profile (BARGAIN_* settings; defaults 15 / 5 / 5):
+-- by at least one rule; thresholds from bargain_profile (BARGAIN_* settings; defaults 15 / 5 / 5).
+-- A house (cottage too) priced below house_min_price_czk (BARGAIN_HOUSE_MIN_PRICE_CZK, default
+-- 1,000,000) is no bargain and no comparable: such listings are plots, ruins or shares.
+-- Comparable class (comparable_class): FLAT; HOUSE_COTTAGE when any listing of the property has a
+-- property_subtype with chat / chalup or a title that starts a word with chat / chalup; else
+-- HOUSE. Properties are compared only within their class.
 --   below_median: price per m2 (best_price_czk / usable_area_m2, for houses too) is at least
 --     below_median_pct % below the median price per m2 of the comparables: ACTIVE properties of the
---     same type and the same city (flats: the same disposition), the property itself excluded; at
---     least min_comparables of them. With fewer, the same district (and disposition for flats);
+--     same comparable class and the same city (flats: the same disposition), the property itself
+--     excluded; at least min_comparables of them. With fewer, the same district (and disposition for flats);
 --     with fewer again the property is not evaluated. comparable_scope says 'town' or 'district'.
 --   price_drop: the current asking price of an active listing is at least price_drop_pct % below
 --     the highest price that listing ever asked (listing_price); the listing with the biggest drop
@@ -19,13 +24,16 @@
 -- comparison exists (also when the discount is below the threshold); peak_price_czk, drop_pct and
 -- drop_since whenever the price is below its peak. bargain_score = the larger of the two
 -- percentages (the sort key). in_interest: the property is in v_interest_properties.
+-- flag_* / renovation / flags / flagged come from v_property_flags (R__65): red flags found in the
+-- listing texts; the web UI and the MCP tool hide flagged bargains unless asked.
 drop view if exists v_bargain;
 create view v_bargain as
 with cfg as (
   select
     coalesce((select below_median_pct from bargain_profile), 15)  as median_pct,
     coalesce((select min_comparables from bargain_profile), 5)    as min_comp,
-    coalesce((select price_drop_pct from bargain_profile), 5)     as drop_pct
+    coalesce((select price_drop_pct from bargain_profile), 5)     as drop_pct,
+    coalesce((select house_min_price_czk from bargain_profile), 1000000) as house_min
 ),
 base as materialized (
   select
@@ -37,12 +45,21 @@ base as materialized (
     p.district,
     p.best_price_czk,
     p.best_price_czk / p.usable_area_m2                             as ppm,
-    case when p.property_type = 'FLAT' then p.disposition else 'HOUSE' end as dkey
+    case when p.property_type = 'FLAT' then 'FLAT'
+         when exists (select 1 from listing l
+                      where l.property_id = p.property_id
+                        and (l.property_subtype ~* 'chat|chalup' or l.title ~* '\m(chat|chalup)'))
+           then 'HOUSE_COTTAGE'
+         else 'HOUSE' end                                           as comparable_class,
+    case when p.property_type = 'FLAT' then p.disposition
+         else 'HOUSE' end                                           as dkey
   from v_property p
+  cross join cfg
   where p.status = 'ACTIVE'
     and p.property_type in ('FLAT', 'HOUSE')
     and p.best_price_czk > 0
     and p.usable_area_m2 > 0
+    and (p.property_type = 'FLAT' or p.best_price_czk >= cfg.house_min)
 ),
 -- Per property: the sorted price-per-m2 values of everything it is compared with, in its town and
 -- in its district, itself included (windows, no self-join: the planner cannot estimate a CTE and
@@ -57,10 +74,10 @@ w as materialized (
     array_agg(b.ppm) over wds                                       as d_arr
   from base b
   window
-    wt  as (partition by b.property_type, coalesce(b.city, b.property_id::text),
+    wt  as (partition by b.comparable_class, coalesce(b.city, b.property_id::text),
                          coalesce(b.dkey, b.property_id::text)),
     wts as (wt order by b.ppm rows between unbounded preceding and unbounded following),
-    wd  as (partition by b.property_type, coalesce(b.district, b.property_id::text),
+    wd  as (partition by b.comparable_class, coalesce(b.district, b.property_id::text),
                          coalesce(b.dkey, b.property_id::text)),
     wds as (wd order by b.ppm rows between unbounded preceding and unbounded following)
 ),
@@ -128,6 +145,7 @@ r as (
   select
     b.property_id,
     b.property_type,
+    b.comparable_class,
     b.disposition,
     b.usable_area_m2,
     b.city,
@@ -177,9 +195,20 @@ select
        else 'price_drop' end                                        as bargain_kind,
   greatest(case when r.below_median then r.discount_pct end,
            case when r.price_drop then r.drop_pct end)              as bargain_score,
-  (i.property_id is not null)                                       as in_interest
+  (i.property_id is not null)                                       as in_interest,
+  r.comparable_class,
+  coalesce(f.flag_share, false)                                     as flag_share,
+  coalesce(f.flag_demolition, false)                                as flag_demolition,
+  coalesce(f.flag_auction, false)                                   as flag_auction,
+  coalesce(f.flag_lifelong_tenancy, false)                          as flag_lifelong_tenancy,
+  coalesce(f.flag_easement, false)                                  as flag_easement,
+  coalesce(f.flag_rental, false)                                    as flag_rental,
+  f.renovation,
+  coalesce(f.flags, '{}'::text[])                                   as flags,
+  coalesce(f.flagged, false)                                        as flagged
 from r
 left join interest i on i.property_id = r.property_id
+left join v_property_flags f on f.property_id = r.property_id
 where r.below_median or r.price_drop;
 
 comment on view v_bargain is

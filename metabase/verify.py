@@ -10,7 +10,10 @@ Per card of metabase/dashboards (plus any other card in the collection):
   pending-view  the card needs a view that does not exist yet (v_interest_listings, v_watchlist)
 It also runs the "Explore listings" dashboard through its filters (max price 7,000,000 per
 property type; houses with the top-floor filter set, which must pass unchanged; the heating,
-insulation, reconstructed and energy-class filters) and checks every dashboard exists.
+insulation, reconstructed and energy-class filters; disposition, min price, price on request and
+place together), the map card included: every filter is wired to it, its lat/lon columns are
+typed as coordinates, every pin has lat/lon and there are as many pins as the count card's
+"Map pins" (or the row limit). It checks every dashboard exists.
 
 Phase 2 (P2-MB): every card of every dashboard runs once more through its dashboard (so the
 filter mappings are checked too), and the property dashboards run through their filters with
@@ -301,62 +304,111 @@ def param(name: str, value: list, *, kind: str = "variable", type_: str = "strin
             "target": [kind, ["template-tag", name]]}
 
 
+def explore_map_wiring(mb: Metabase, dash: dict, card_ids: dict[str, int]) -> str:
+    """The Explore map takes every filter of the dashboard, and Metabase knows its lat/lon columns
+    as coordinates (inferred from the names when the card is saved)."""
+    card_id = card_ids[explore.MAP.name]
+    dashcard = next(dc for dc in dash.get("dashcards", []) if dc.get("card_id") == card_id)
+    wired = {m.get("parameter_id") for m in dashcard.get("parameter_mappings") or []}
+    unwired = [f.id for f in explore.DASHBOARD.filters if f.id not in wired]
+    check(not unwired, f"map: dashboard filters not wired to the map: {unwired}")
+    types = {c.get("name"): c.get("semantic_type")
+             for c in mb.get(f"/api/card/{card_id}").get("result_metadata") or []}
+    check(types.get("lat") == "type/Latitude" and types.get("lon") == "type/Longitude",
+          f"map: lat/lon are {types.get('lat')}/{types.get('lon')}, not type/Latitude/Longitude")
+    settings = dashcard.get("card", {}).get("visualization_settings") or {}
+    check(settings.get("map.type") == "pin", f"map: map.type is {settings.get('map.type')}")
+    return (f"map: all {len(explore.DASHBOARD.filters)} filters wired, lat/lon are"
+            " type/Latitude and type/Longitude")
+
+
 def explore_counts(mb: Metabase, dash_id: int, card_ids: dict[str, int]) -> list[str]:
-    """Runs the Explore cards through the dashboard with its filters set, as the UI does."""
+    """Runs the Explore cards through the dashboard with its filters set, as the UI does. The map
+    runs through the same filters: every pin has lat/lon, and it has one pin per property with
+    GPS, as many as the count card's Map pins (or the row limit)."""
     dash = mb.get(f"/api/dashboard/{dash_id}")
     dashcards = {dc["card_id"]: dc["id"] for dc in dash.get("dashcards", []) if dc.get("card_id")}
 
-    def run(params: list[dict]) -> tuple[dict[str, list], int]:
-        """The count card's rows by type (key All for the total) and the table's row count."""
+    def run(params: list[dict]) -> tuple[dict[str, list], int, int]:
+        """The count card's rows by type (key All for the total), the table's row count and the
+        number of pins on the map."""
         results = {}
-        for card in (explore.COUNTS, explore.LISTINGS):
+        for card in (explore.COUNTS, explore.LISTINGS, explore.MAP):
             card_id = card_ids[card.name]
             path = f"/api/dashboard/{dash_id}/dashcard/{dashcards[card_id]}/card/{card_id}/query"
             result = mb.post(path, {"parameters": params})
             if result.get("status") != "completed":
                 raise RuntimeError(f"{card.name}: {result.get('error')}")
             results[card.name] = result
-        rows = results[explore.COUNTS.name]["data"]["rows"]
-        return {r[0]: r for r in rows}, results[explore.LISTINGS.name]["row_count"]
+        counts = results[explore.COUNTS.name]["data"]
+        rows = counts["rows"]
+        by_type = {r[0]: r for r in rows}
+        table_rows = results[explore.LISTINGS.name]["row_count"]
+        label = ", ".join(f"{p['id']}={p['value']}" for p in params)
+        pins = results[explore.MAP.name]["data"]
+        names = [c["name"] for c in pins["cols"]]
+        lat, lon = names.index("lat"), names.index("lon")
+        check(all(r[lat] is not None and r[lon] is not None for r in pins["rows"]),
+              f"map ({label}): a pin without lat/lon")
+        pins_col = [c["name"] for c in counts["cols"]].index("Map pins")
+        expected = by_type["All"][pins_col] if "All" in by_type else 0
+        check(len(pins["rows"]) == min(expected, ROW_LIMIT),
+              f"map ({label}): {len(pins['rows'])} pins, the count card says {expected} map pins")
+        check(len(pins["rows"]) <= listings(by_type, "All"),
+              f"map ({label}): {len(pins['rows'])} pins for {listings(by_type, 'All')} listings")
+        return by_type, table_rows, len(pins["rows"])
 
     def listings(by_type: dict[str, list], key: str) -> int:
         return by_type[key][1] if key in by_type else 0
 
-    lines = []
+    def shown(pins: int) -> str:
+        return f"{pins} pins (the row limit)" if pins >= ROW_LIMIT else f"{pins} pins"
+
+    lines = [explore_map_wiring(mb, dash, card_ids)]
     max_price = param("max_price", [7000000], type_="number/=")
     houses_total = 0
     for ptype in ("FLAT", "HOUSE"):
-        by_type, table_rows = run([param("property_type", [ptype], kind="dimension"), max_price])
+        by_type, table_rows, pins = run([param("property_type", [ptype], kind="dimension"),
+                                         max_price])
         total = by_type[ptype]
         houses_total = total[1] if ptype == "HOUSE" else houses_total
         lines.append(
             f"{ptype:5} <= 7,000,000 CZK: {total[1]} listings ({total[2]} priced,"
-            f" {total[3]} on request); table shows {table_rows} rows"
+            f" {total[3]} on request); table shows {table_rows} rows, map {shown(pins)}"
         )
+    _, table_rows, pins = run([max_price])
+    lines.append(f"all types <= 7,000,000 CZK (the default): table shows {table_rows} rows,"
+                 f" map {shown(pins)}")
 
     # Top floor filters flats only: houses must pass through unchanged.
     for floor in ("YES", "NO"):
-        by_type, _ = run([param("property_type", ["HOUSE"], kind="dimension"), max_price,
-                          param("top_floor", [floor])])
+        by_type, _, pins = run([param("property_type", ["HOUSE"], kind="dimension"), max_price,
+                                param("top_floor", [floor])])
         houses = listings(by_type, "HOUSE")
         if houses != houses_total:
             raise RuntimeError(f"HOUSE + top floor {floor}: {houses} listings, expected"
                                f" {houses_total} (houses must pass the top-floor filter)")
-        lines.append(f"HOUSE <= 7,000,000 CZK + top floor {floor}: {houses} listings (unchanged)")
+        lines.append(f"HOUSE <= 7,000,000 CZK + top floor {floor}: {houses} listings (unchanged),"
+                     f" map {shown(pins)}")
 
-    # The building-feature filters; heating and energy class with several values.
+    # The building-feature filters (heating and energy class with several values), then the
+    # remaining ones together: disposition, min price, price on request and place.
     checks = [
         ("heating GAS or SOLID_FUEL", [param("heating", ["GAS", "SOLID_FUEL"])]),
         ("heating CENTRAL", [param("heating", ["CENTRAL"])]),
         ("insulation YES", [param("insulation", ["YES"])]),
         ("reconstructed YES", [param("reconstructed", ["YES"])]),
         ("energy class A or B", [param("energy_class", ["A", "B"], kind="dimension")]),
+        ("disposition 2+kk or 3+1, >= 2,000,000 CZK, priced, place ostrava",
+         [param("disposition", ["2+kk", "3+1"], kind="dimension"),
+          param("min_price", [2000000], type_="number/="),
+          param("price_on_request", ["no"]), param("place", ["ostrava"])]),
     ]
     for label, params in checks:
-        by_type, table_rows = run([max_price, *params])
+        by_type, table_rows, pins = run([max_price, *params])
         lines.append(f"<= 7,000,000 CZK + {label}: {listings(by_type, 'All')} listings"
                      f" (flats {listings(by_type, 'FLAT')}, houses {listings(by_type, 'HOUSE')});"
-                     f" table shows {table_rows} rows")
+                     f" table shows {table_rows} rows, map {shown(pins)}")
     return lines
 
 
@@ -409,7 +461,7 @@ def main() -> int:
         try:
             for line in explore_counts(mb, dash_items[explore.NAME], in_collection):
                 log(f"Explore listings filter check: {line}")
-        except (ApiError, RuntimeError, KeyError, StopIteration) as e:
+        except (ApiError, RuntimeError, KeyError, ValueError, StopIteration) as e:
             log(f"Explore listings filter check: failed ({e})")
             explore_failed = True
 

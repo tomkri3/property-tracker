@@ -33,6 +33,15 @@ _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `pha
   are in the new table `listing_event` (V12), written by the lifecycle where the stored value changes
   and backfilled from `removed_at` (marked approximate). Keyed by listing, joined to `v_property`
   at read time. Contracts: `docs/CONTRACTS.md` §3 rule 13, §5.7.
+- **Map on Explore listings** (branch `feature/explore-map`, Metabase only, no migration): card
+  "Explore: map" next to the count card, driven by all 11 filters of the dashboard. One pin per
+  property among the matching listings with GPS (its cheapest listing per m² places and describes
+  it: title, price, CZK/m², area, locality, sites, listing URL); a click on a pin opens the
+  property in the web UI (`WEB_BASE_URL`). Metabase answers a dashboard card with at most 2,000
+  rows, so the map shows the 2,000 cheapest per m²; the count card's new *Map pins* column gives
+  the full number (2,635 with the default max price on the 2026-12-12 data: pick a type or a lower
+  price to see all; flats 1,596, houses 1,039). 73 cards; tested on a throwaway stack with that
+  data: provision twice (`changes: 0`), `verify.py` exit 0 (73 completed, 0 failed).
 - **To deploy:** build, restart the scraper (Flyway runs V9, V11, V12, R__65 and R__70), then
   `docker compose --profile tools run --rm metabase-provision` and `python -I metabase/verify.py`.
 
@@ -246,7 +255,7 @@ Phase 1 is **built, integrated, reviewed (R1, R2), fixed (FIX-A, FIX-B), re-revi
   - `0.0.0.0` means every network the PC joins. The Wi-Fi profile is **Public**, and Docker Desktop's own inbound rule ("Docker Desktop Backend", Public profile, any port, any remote address) admits the published ports. So other LAN devices can most likely connect, and so can devices on any other network the laptop joins (e.g. a café Wi-Fi). Narrowing this is the owner's decision (Windows Firewall, admin; see "Decisions waiting for the user").
 - **Metabase:** http://127.0.0.1:23000 (or the LAN address above). Log in with `MB_ADMIN_EMAIL` / `MB_ADMIN_PASSWORD` from `.env`.
   - 8 dashboards: Explore listings (home), Market overview, Price drops, Removed / probably sold, Map, Crawl health, My interest, Watchlist.
-  - Explore listings: the *open ↗* link follows Disposition; columns Heating, Insulation, Reconstructed (with year), Condition, Energy class; filters for heating (multi), insulation, reconstructed and energy class (multi). *Top floor* filters flats only (houses pass); *Disposition* hides idnes houses, which usually have none. My interest and Watchlist tables show the same feature columns.
+  - Explore listings: a pin map ("Explore: map", phase 3) follows every filter, one pin per property; the *open ↗* link follows Disposition; columns Heating, Insulation, Reconstructed (with year), Condition, Energy class; filters for heating (multi), insulation, reconstructed and energy class (multi). *Top floor* filters flats only (houses pass); *Disposition* hides idnes houses, which usually have none. My interest and Watchlist tables show the same feature columns.
   - Duplicate a card before editing it; re-provisioning overwrites the provisioned ones.
   - Re-provision: `docker compose --profile tools run --rm metabase-provision`. Verify: `python -I metabase/verify.py`.
 - **App API:** http://127.0.0.1:28080 (or the LAN address above), with `Authorization: Bearer $TRACKER_API_TOKEN`.

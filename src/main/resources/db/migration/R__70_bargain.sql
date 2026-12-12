@@ -44,52 +44,67 @@ base as materialized (
     and p.best_price_czk > 0
     and p.usable_area_m2 > 0
 ),
-town as (
+-- Per property: the sorted price-per-m2 values of everything it is compared with, in its town and
+-- in its district, itself included (windows, no self-join: the planner cannot estimate a CTE and
+-- a quadratic join was minutes slow). A property without a city, district or (flats) disposition
+-- is alone in its partition: no comparables.
+w as materialized (
   select
-    b.property_id,
-    count(*)                                                        as n,
-    (percentile_cont(0.5) within group (order by c.ppm))::numeric as med
+    b.*,
+    count(*) over wt                                                as t_n,
+    array_agg(b.ppm) over wts                                       as t_arr,
+    count(*) over wd                                                as d_n,
+    array_agg(b.ppm) over wds                                       as d_arr
   from base b
-  join base c
-    on c.property_type = b.property_type and c.city = b.city and c.dkey = b.dkey
-   and c.property_id <> b.property_id
-  group by b.property_id
+  window
+    wt  as (partition by b.property_type, coalesce(b.city, b.property_id::text),
+                         coalesce(b.dkey, b.property_id::text)),
+    wts as (wt order by b.ppm rows between unbounded preceding and unbounded following),
+    wd  as (partition by b.property_type, coalesce(b.district, b.property_id::text),
+                         coalesce(b.dkey, b.property_id::text)),
+    wds as (wd order by b.ppm rows between unbounded preceding and unbounded following)
 ),
-district as (
+-- Scope: the town when it has at least min_comp comparables (itself excluded), else the district.
+s as (
   select
-    b.property_id,
-    count(*)                                                        as n,
-    (percentile_cont(0.5) within group (order by c.ppm))::numeric as med
-  from base b
-  join base c
-    on c.property_type = b.property_type and c.district = b.district and c.dkey = b.dkey
-   and c.property_id <> b.property_id
-  where not exists (
-    select 1 from town t, cfg where t.property_id = b.property_id and t.n >= cfg.min_comp)
-  group by b.property_id
-),
-cmp as (
-  select
-    b.property_id,
-    case when t.n >= cfg.min_comp then 'town'
-         when d.n >= cfg.min_comp then 'district' end               as scope,
-    case when t.n >= cfg.min_comp then t.n
-         when d.n >= cfg.min_comp then d.n end                      as n,
-    case when t.n >= cfg.min_comp then t.med
-         when d.n >= cfg.min_comp then d.med end                    as med
-  from base b
+    w.*,
+    case when w.t_n - 1 >= cfg.min_comp then 'town'
+         when w.d_n - 1 >= cfg.min_comp then 'district' end         as scope
+  from w
   cross join cfg
-  left join town t on t.property_id = b.property_id
-  left join district d on d.property_id = b.property_id
 ),
-drops as (
+-- n = comparables plus the property itself; k = its position in the sorted array. The median of
+-- the others is the middle element(s) of the array without position k.
+c as (
+  select
+    s.property_id,
+    s.scope,
+    case s.scope when 'town' then s.t_n else s.d_n end              as n,
+    case s.scope when 'town' then array_position(s.t_arr, s.ppm)
+                 else array_position(s.d_arr, s.ppm) end            as k,
+    case s.scope when 'town' then s.t_arr else s.d_arr end          as arr
+  from s
+  where s.scope is not null
+),
+cmp as materialized (
+  select
+    c.property_id,
+    c.scope,
+    c.n - 1                                                         as n,
+    case when c.n % 2 = 0
+         then c.arr[c.n / 2 + case when c.n / 2 >= c.k then 1 else 0 end]
+         else (c.arr[(c.n - 1) / 2 + case when (c.n - 1) / 2 >= c.k then 1 else 0 end]
+             + c.arr[(c.n - 1) / 2 + 1 + case when (c.n - 1) / 2 + 1 >= c.k then 1 else 0 end])
+              / 2 end                                               as med
+  from c
+),
+drops as materialized (
   select distinct on (l.property_id)
     l.property_id,
     o.peak                                                          as peak_price_czk,
     l.price_czk                                                     as current_price_czk,
     o.since                                                         as drop_since
   from listing l
-  join base b on b.property_id = l.property_id
   join lateral (
     select
       m.peak,
@@ -100,10 +115,14 @@ drops as (
     from (select max(h.price_czk) as peak from listing_price h
           where h.listing_id = l.id and h.price_czk is not null) m
   ) o on true
-  where l.status in ('ACTIVE', 'MISSING')
+  where l.property_id is not null
+    and l.status in ('ACTIVE', 'MISSING')
     and l.price_czk > 0
     and o.peak > l.price_czk
   order by l.property_id, (o.peak - l.price_czk)::numeric / o.peak desc, l.id
+),
+interest as materialized (
+  select property_id from v_interest_properties
 ),
 r as (
   select
@@ -132,7 +151,7 @@ r as (
                                                                     as price_drop
   from base b
   cross join cfg
-  join cmp c on c.property_id = b.property_id
+  left join cmp c on c.property_id = b.property_id
   left join drops d on d.property_id = b.property_id
 )
 select
@@ -158,9 +177,9 @@ select
        else 'price_drop' end                                        as bargain_kind,
   greatest(case when r.below_median then r.discount_pct end,
            case when r.price_drop then r.drop_pct end)              as bargain_score,
-  exists (select 1 from v_interest_properties i where i.property_id = r.property_id)
-                                                                    as in_interest
+  (i.property_id is not null)                                       as in_interest
 from r
+left join interest i on i.property_id = r.property_id
 where r.below_median or r.price_drop;
 
 comment on view v_bargain is

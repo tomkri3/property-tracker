@@ -1141,6 +1141,8 @@ before replacing `v_property` and re-create it from the same file). One row per 
 | `bargain_score` | the larger of the `discount_pct` / `drop_pct` that count (sort key) |
 | `in_interest` | the property is in `v_interest_properties` |
 
+The medians come from window arrays, not a self-join (the planner cannot estimate a CTE, and the join took minutes); on the live-sized data (5,392 listings) the view takes about 0.7 s, so the pages query it once each.
+
 ---
 
 ## 6. Ownership

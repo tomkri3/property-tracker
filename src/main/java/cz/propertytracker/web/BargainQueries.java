@@ -71,24 +71,31 @@ public class BargainQueries {
     } else if ("price_drop".equals(kind)) {
       where.append("and price_drop\n");
     }
-    long total =
-        jdbc.sql("select count(*) from v_bargain " + where)
-            .paramSource(p)
-            .query(Long.class)
-            .single();
     p.addValue("limit", PAGE_SIZE);
     p.addValue("offset", (long) (Math.max(page, 1) - 1) * PAGE_SIZE);
+    long[] total = {0};
     List<BargainInfo> infos =
         jdbc.sql(
                 "select "
                     + COLUMNS
-                    + " from v_bargain "
+                    + ", count(*) over () as total_rows from v_bargain "
                     + where
                     + "order by bargain_score desc nulls last, property_id limit :limit"
                     + " offset :offset")
             .paramSource(p)
-            .query((rs, n) -> map(rs))
+            .query((rs, n) -> {
+              total[0] = rs.getLong("total_rows");
+              return map(rs);
+            })
             .list();
+    if (infos.isEmpty() && page > 1) {
+      // past the last row the window function has no row to read the total from
+      total[0] =
+          jdbc.sql("select count(*) from v_bargain " + where)
+              .paramSource(p)
+              .query(Long.class)
+              .single();
+    }
     Map<Long, PropertyRow> rows = new HashMap<>();
     properties
         .findAll(infos.stream().map(BargainInfo::propertyId).toList())
@@ -98,7 +105,7 @@ public class BargainQueries {
             .filter(i -> rows.containsKey(i.propertyId()))
             .map(i -> new Row(rows.get(i.propertyId()), i))
             .toList();
-    return new ResultPage<>(result, total, Math.max(page, 1), PAGE_SIZE);
+    return new ResultPage<>(result, total[0], Math.max(page, 1), PAGE_SIZE);
   }
 
   private static BargainInfo map(ResultSet rs) throws SQLException {

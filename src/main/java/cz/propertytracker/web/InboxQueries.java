@@ -1,0 +1,237 @@
+package cz.propertytracker.web;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.RowCallbackHandler;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/**
+ * SQL of the "New" inbox. The seen state is {@code listing_seen}, one row per listing (V9): a
+ * property is new while an ACTIVE or MISSING listing of it has no row, so a seen property that gets
+ * another listing resurfaces by itself, and the state survives a rebuild of the property ids. Every
+ * value is a bind parameter.
+ */
+@Repository("inboxQueries")
+public class InboxQueries {
+
+  private static final Logger log = LoggerFactory.getLogger(InboxQueries.class);
+
+  /** Most rows the page shows (and "mark all seen" marks). */
+  public static final int MAX_ROWS = 200;
+
+  /**
+   * One row per property with unseen listings: the newest first-seen time of them, their sources,
+   * whether one of them relisted a removed listing, and whether the property has a seen listing
+   * (then the new listing is "new on <source>" rather than a brand new property).
+   */
+  private static final String UNSEEN =
+      """
+      select l.property_id,
+             max(l.first_seen_at) as new_at,
+             array_agg(distinct l.source order by l.source) as new_sources,
+             bool_or(exists (select 1 from listing r where r.relisted_as_listing_id = l.id))
+               as relist,
+             exists (select 1 from listing x join listing_seen xs on xs.listing_id = x.id
+                     where x.property_id = l.property_id) as had_seen
+      from listing l
+      where l.property_id is not null
+        and l.status in ('ACTIVE', 'MISSING')
+        and l.last_detail_status is distinct from 'NOT_SALE'
+        and not exists (select 1 from listing_seen s where s.listing_id = l.id)
+      group by l.property_id
+      """;
+
+  /**
+   * A listing link of an inbox row.
+   *
+   * @param unseen the listing itself is not seen yet
+   */
+  public record Link(long listingId, String source, String status, boolean unseen) {}
+
+  /**
+   * One inbox row.
+   *
+   * @param newAt when the newest unseen listing was first seen
+   * @param newSources the sources of the unseen listings
+   * @param relisted an unseen listing re-posts a removed one
+   * @param hadSeen the property has seen listings too: the row is "new on a source" or "relisted"
+   */
+  public record Row(
+      PropertyRow property,
+      List<Link> links,
+      Instant newAt,
+      List<String> newSources,
+      boolean relisted,
+      boolean hadSeen) {}
+
+  /** What {@code /go/{listingId}} needs: the stored URL and the listing's property. */
+  public record Target(String url, Long propertyId) {}
+
+  private final JdbcClient jdbc;
+  private final PropertyQueries properties;
+
+  public InboxQueries(JdbcClient jdbc, PropertyQueries properties) {
+    this.jdbc = jdbc;
+    this.properties = properties;
+  }
+
+  /** The inbox, newest first: the interest set, or with {@code all} every active property. */
+  public List<Row> inbox(boolean all) {
+    String sql =
+        PropertyQueries.SELECT
+            + ", u.new_at, u.new_sources, u.relist, u.had_seen\nfrom "
+            + view(all)
+            + " v\n"
+            + PropertyQueries.PEAK
+            + "join ("
+            + UNSEEN
+            + ") u on u.property_id = v.property_id\n"
+            + "where v.status = 'ACTIVE'\n"
+            + "order by u.new_at desc nulls last, v.property_id desc\nlimit :limit";
+    record Raw(
+        PropertyRow row, Instant newAt, List<String> sources, boolean relist, boolean seen) {}
+    List<Raw> raw =
+        jdbc.sql(sql)
+            .param("limit", MAX_ROWS)
+            .query((rs, n) ->
+                new Raw(
+                    PropertyQueries.map(rs),
+                    Rows.instant(rs, "new_at"),
+                    Rows.strings(rs, "new_sources"),
+                    rs.getBoolean("relist"),
+                    rs.getBoolean("had_seen")))
+            .list();
+    Map<Long, List<Link>> links = links(raw.stream().map(r -> r.row().propertyId()).toList());
+    return raw.stream()
+        .map(r ->
+            new Row(
+                r.row(),
+                links.getOrDefault(r.row().propertyId(), List.of()),
+                r.newAt(),
+                r.sources(),
+                r.relist(),
+                r.seen()))
+        .toList();
+  }
+
+  /** The number of properties of the interest set in the inbox: the badge of the navigation. */
+  public long unseenCount() {
+    try {
+      return jdbc.sql(
+              "select count(*) from v_interest_properties v join ("
+                  + UNSEEN
+                  + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'")
+          .query(Long.class)
+          .single();
+    } catch (DataAccessException e) {
+      log.warn("cannot count the unseen properties", e);
+      return 0;
+    }
+  }
+
+  /** The number of properties in the inbox of a scope (for the page heading). */
+  public long count(boolean all) {
+    return jdbc.sql(
+            "select count(*) from "
+                + view(all)
+                + " v join ("
+                + UNSEEN
+                + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'")
+        .query(Long.class)
+        .single();
+  }
+
+  /**
+   * Marks every listing of the property seen that was first seen at or before {@code asOf} (null =
+   * all): a listing that arrived after the page was drawn stays new. Returns the listings marked.
+   */
+  public int markProperty(long propertyId, Instant asOf) {
+    return markProperties(List.of(propertyId), asOf);
+  }
+
+  /** {@link #markProperty} for several properties. */
+  public int markProperties(Collection<Long> propertyIds, Instant asOf) {
+    if (propertyIds.isEmpty()) {
+      return 0;
+    }
+    return jdbc.sql(
+            """
+            insert into listing_seen (listing_id, seen_at)
+            select l.id, now() from listing l
+            where l.property_id in (:ids)
+              and (cast(:asOf as timestamptz) is null or l.first_seen_at <= cast(:asOf as timestamptz))
+            on conflict (listing_id) do nothing
+            """)
+        .param("ids", List.copyOf(propertyIds))
+        .param(
+            "asOf",
+            asOf == null ? null : asOf.atOffset(java.time.ZoneOffset.UTC),
+            java.sql.Types.TIMESTAMP_WITH_TIMEZONE)
+        .update();
+  }
+
+  /** Marks one listing seen (a listing that has no property yet). */
+  public int markListing(long listingId) {
+    return jdbc.sql(
+            "insert into listing_seen (listing_id, seen_at) values (:id, now())"
+                + " on conflict (listing_id) do nothing")
+        .param("id", listingId)
+        .update();
+  }
+
+  /** The stored URL and property of a listing, or empty for an unknown id. */
+  public Optional<Target> target(long listingId) {
+    return jdbc.sql("select url, property_id from listing where id = :id")
+        .param("id", listingId)
+        .query((rs, n) -> new Target(rs.getString("url"), Rows.longOrNull(rs, "property_id")))
+        .optional();
+  }
+
+  private static String view(boolean all) {
+    return all ? "v_property" : "v_interest_properties";
+  }
+
+  /** One link per source and property: on the market first, then the cheapest. */
+  private Map<Long, List<Link>> links(List<Long> propertyIds) {
+    Map<Long, Map<String, Link>> bySource = new LinkedHashMap<>();
+    if (propertyIds.isEmpty()) {
+      return Map.of();
+    }
+    propertyIds.forEach(id -> bySource.put(id, new LinkedHashMap<>()));
+    jdbc.sql(
+            """
+            select l.property_id, l.id, l.source, l.status,
+                   not exists (select 1 from listing_seen s where s.listing_id = l.id) as unseen
+            from listing l
+            where l.property_id in (:ids)
+            order by l.property_id,
+              case l.status when 'ACTIVE' then 0 when 'MISSING' then 1 else 2 end,
+              not exists (select 1 from listing_seen s where s.listing_id = l.id) desc,
+              l.price_czk asc nulls last, l.id
+            """)
+        .param("ids", propertyIds)
+        .query(
+            (RowCallbackHandler)
+                rs ->
+                    bySource
+                        .get(rs.getLong("property_id"))
+                        .putIfAbsent(
+                            rs.getString("source"),
+                            new Link(
+                                rs.getLong("id"),
+                                rs.getString("source"),
+                                rs.getString("status"),
+                                rs.getBoolean("unseen"))));
+    Map<Long, List<Link>> out = new LinkedHashMap<>();
+    bySource.forEach((id, m) -> out.put(id, List.copyOf(m.values())));
+    return out;
+  }
+}

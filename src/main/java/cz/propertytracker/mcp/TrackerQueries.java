@@ -117,6 +117,26 @@ class TrackerQueries {
    */
   record Page(String view, long total, int offset, List<Map<String, Object>> listings) {}
 
+  /** Filters of {@link #bargains}; null = no filter. */
+  record BargainSearch(
+      String propertyType,
+      String kind,
+      String districtOrCity,
+      List<String> dispositions,
+      Long maxPrice,
+      boolean all,
+      int limit,
+      int offset) {}
+
+  /** Columns of {@code v_bargain} the tool shows. */
+  private static final String BARGAIN_COLUMNS =
+      """
+      property_id, property_type, disposition, usable_area_m2, city, district, price_czk,
+      price_per_m2, median_price_per_m2, discount_pct, comparable_count, comparable_scope,
+      below_median, peak_price_czk, drop_pct, drop_since, price_drop, bargain_kind, bargain_score,
+      in_interest
+      """;
+
   private final JdbcClient jdbc;
 
   TrackerQueries(JdbcClient jdbc) {
@@ -210,6 +230,64 @@ class TrackerQueries {
     }
     rows.forEach(r -> r.remove("total_rows"));
     return new Page(view, total, offset, rows);
+  }
+
+  /**
+   * Bargains of {@code v_bargain} (R__70), biggest discount first: the interest set, or with {@code
+   * all} every active property.
+   */
+  Page bargains(BargainSearch s) {
+    List<String> where = new ArrayList<>();
+    MapSqlParameterSource p = new MapSqlParameterSource();
+    if (!s.all()) {
+      where.add("in_interest");
+    }
+    if (s.propertyType() != null) {
+      where.add("property_type = :type");
+      p.addValue("type", s.propertyType());
+    }
+    if ("BELOW_MEDIAN".equals(s.kind())) {
+      where.add("below_median");
+    } else if ("PRICE_DROP".equals(s.kind())) {
+      where.add("price_drop");
+    }
+    if (s.maxPrice() != null) {
+      where.add("price_czk <= :maxPrice");
+      p.addValue("maxPrice", s.maxPrice());
+    }
+    if (s.districtOrCity() != null) {
+      where.add(
+          "lower(translate(concat_ws(' ', city, district), '"
+              + FOLD_FROM
+              + "', '"
+              + FOLD_TO
+              + "')) like :place escape '\\'");
+      p.addValue("place", "%" + likeEscape(fold(s.districtOrCity())) + "%");
+    }
+    if (s.dispositions() != null && !s.dispositions().isEmpty()) {
+      where.add("lower(disposition) in (:dispositions)");
+      p.addValue(
+          "dispositions", s.dispositions().stream().map(d -> d.toLowerCase(Locale.ROOT)).toList());
+    }
+    int offset = Math.clamp(s.offset(), 0, MAX_OFFSET);
+    p.addValue("limit", Math.clamp(s.limit(), 1, MAX_LIMIT));
+    p.addValue("offset", offset);
+    String sql =
+        "select "
+            + BARGAIN_COLUMNS
+            + ", count(*) over () as total_rows from v_bargain"
+            + (where.isEmpty() ? "" : " where " + String.join(" and ", where))
+            + " order by bargain_score desc nulls last, property_id limit :limit offset :offset";
+    List<Map<String, Object>> rows =
+        jdbc.sql(sql).paramSource(p).query(CompactRows.INSTANCE).list();
+    long total;
+    if (rows.isEmpty()) {
+      total = offset == 0 ? 0 : count("v_bargain", where, p);
+    } else {
+      total = ((Number) rows.getFirst().get("total_rows")).longValue();
+    }
+    rows.forEach(r -> r.remove("total_rows"));
+    return new Page("v_bargain", total, offset, rows);
   }
 
   private long count(String view, List<String> where, MapSqlParameterSource p) {

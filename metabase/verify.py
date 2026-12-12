@@ -161,6 +161,35 @@ def properties_checks(r: DashboardRunner) -> list[str]:
                  f" {rows(one)}")
     idnes = r.row_count(properties.INTEREST_TABLE, source=["idnes"])
     lines.append(f"Source = idnes: {rows(idnes)} interest properties")
+    lines.extend(bargain_checks(r))
+    return lines
+
+
+def bargain_checks(r: DashboardRunner) -> list[str]:
+    """Phase 3: the bargain cards agree with each other and with the thresholds' meaning."""
+    lines = []
+    total = r.scalar(properties.BARGAIN_COUNT)
+    interest = r.scalar(properties.BARGAIN_COUNT, scope=["my interest"])
+    check(interest <= total, f"bargains: {interest} in my interest, {total} in all")
+    table = r.records(properties.BARGAINS)
+    if total < ROW_LIMIT:
+        check(len(table) == total, f"bargains: table {len(table)} rows, count card {total}")
+    mine = r.records(properties.BARGAINS, scope=["my interest"])
+    check(all(row["In interest set"] for row in mine), "bargains: 'my interest' shows others")
+    check(len(mine) == interest, f"bargains: my interest table {len(mine)} rows, count {interest}")
+    kinds: dict[str, int] = {}
+    for row in table:
+        kinds[row["Kind"]] = kinds.get(row["Kind"], 0) + 1
+        below, cut = row["Below median %"], row["Price cut %"]
+        check(below is not None or cut is not None, "bargains: a row with neither reason")
+        check(below is None or (row["Comparables"] >= 1 and row["Compared within"]
+                                in ("town", "district")),
+              f"bargains: property {row['property_id']} has a median without comparables")
+    for ptype in ("FLAT", "HOUSE"):
+        count = r.scalar(properties.BARGAIN_COUNT, property_type=[ptype])
+        lines.append(f"{ptype:5} bargains: {count}")
+    lines.append(f"bargains: {total} ({interest} in the interest set); kinds: "
+                 + (", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) or "none"))
     return lines
 
 

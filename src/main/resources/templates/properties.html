@@ -123,43 +123,9 @@
     </p>
 
     <ol class="cards">
-      <li th:each="r : ${page.rows}" class="card">
-        <div class="headline">
-          <a class="price" th:href="@{/property/{id}(id=${r.propertyId})}"
-             th:text="${@fmt.price(r.bestPriceCzk, r.priceOnRequest)}">6 510 000 Kč</a>
-          <span class="muted" th:text="${@fmt.perM2(r.pricePerM2)}">90 000 Kč/m²</span>
-          <span th:if="${r.dropPct != null}" class="badge drop"
-                th:text="'−' + ${r.dropPct} + ' %'">−5 %</span>
-          <span th:if="${r.relisted}" class="badge warn">relisted</span>
-          <span th:if="${r.status != 'ACTIVE'}" class="badge" th:text="${@fmt.status(r.status)}">removed</span>
-        </div>
-        <a class="what" th:href="@{/property/{id}(id=${r.propertyId})}">
-          <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
-          <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
-          <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
-          <span th:if="${r.landAreaM2 != null}" th:text="'land ' + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
-        </a>
-        <div class="where" th:text="${@fmt.place(r.city, r.district)}">Ostrava</div>
-        <div class="sources">
-          <th:block th:each="s : ${r.links}">
-            <a th:if="${s.safeUrl != null}" class="badge src"
-               th:href="${s.safeUrl}" target="_blank" rel="noopener noreferrer"
-               th:text="${@fmt.source(s.source)} + ' ↗'">idnes ↗</a>
-            <span th:unless="${s.safeUrl != null}" class="badge src"
-                  th:text="${@fmt.source(s.source)}">idnes</span>
-          </th:block>
-          <th:block th:if="${r.links.isEmpty()}">
-            <span th:each="s : ${r.sources}" class="badge src" th:text="${@fmt.source(s)}">idnes</span>
-          </th:block>
-          <span th:if="${r.listingCount != null and r.listingCount > 1}" class="muted"
-                th:text="${r.listingCount} + ' listings'">2 listings</span>
-        </div>
-        <th:block th:with="features=${@fmt.features(r)}">
-          <ul class="features" th:unless="${features.isEmpty()}">
-            <li th:each="f : ${features}" th:text="${f}">gas</li>
-          </ul>
-        </th:block>
-      </li>
+      <th:block th:each="r : ${page.rows}" th:with="b=${bargains.get(r.propertyId)}">
+        <li th:replace="~{fragments :: propertyCard(${r}, ${b})}"></li>
+      </th:block>
     </ol>
     <p th:if="${page.rows.isEmpty()}" class="empty">No property matches these filters.</p>
 

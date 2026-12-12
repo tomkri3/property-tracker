@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
@@ -131,6 +132,11 @@ public class Format {
 
   public String source(String code) {
     return code == null ? "" : SOURCES.getOrDefault(code, code);
+  }
+
+  /** Display names of several sources, comma separated. */
+  public String sources(List<String> codes) {
+    return codes == null ? "" : codes.stream().map(this::source).collect(Collectors.joining(", "));
   }
 
   public String status(String status) {

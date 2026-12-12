@@ -128,6 +128,21 @@ public class PropertyQueries {
     return withLinks(rows).stream().findFirst();
   }
 
+  /** The properties of {@code v_property} with these ids, in the order of {@code ids}. */
+  public List<PropertyRow> findAll(List<Long> ids) {
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+    List<PropertyRow> rows =
+        jdbc.sql(SELECT + "from v_property v\n" + PEAK + "where v.property_id in (:ids)")
+            .param("ids", ids)
+            .query((rs, n) -> map(rs))
+            .list();
+    Map<Long, PropertyRow> byId = new HashMap<>();
+    withLinks(rows).forEach(r -> byId.put(r.propertyId(), r));
+    return ids.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
+  }
+
   /** The listings of a property: on the market first, then by price. */
   public List<PropertyListing> listings(long propertyId) {
     return jdbc.sql(
@@ -298,7 +313,7 @@ public class PropertyQueries {
   }
 
   /** Adds the best listing per source of each property: on the market first, then cheapest. */
-  private List<PropertyRow> withLinks(List<PropertyRow> rows) {
+  List<PropertyRow> withLinks(List<PropertyRow> rows) {
     if (rows.isEmpty()) {
       return rows;
     }
@@ -329,7 +344,7 @@ public class PropertyQueries {
         .toList();
   }
 
-  private static PropertyRow map(ResultSet rs) throws SQLException {
+  static PropertyRow map(ResultSet rs) throws SQLException {
     return new PropertyRow(
         rs.getLong("property_id"),
         rs.getString("property_type"),

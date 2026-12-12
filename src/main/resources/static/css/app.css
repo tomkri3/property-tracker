@@ -177,3 +177,12 @@ details summary { cursor: pointer; margin: 0.5rem 0; }
 .login { max-width: 360px; margin-top: 10vh; }
 .login form { display: grid; gap: 0.8rem; background: var(--surface); border: 1px solid var(--line);
   border-radius: 8px; padding: 1rem; }
+
+/* New inbox, bargains */
+.badge.bargain { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+.badge.count { background: var(--accent); color: #fff; margin-left: 0.2rem; }
+.badge.count.zero { background: #ecece8; color: var(--muted); }
+.badge.src.fresh { font-weight: 700; }
+.inbox .card form.seen { display: inline; margin: 0 0 0 auto; }
+.inbox .card form.seen button { padding: 0.1rem 0.6rem; font-size: 0.85rem; }
+form.mark-all { margin: 0.4rem 0 0.8rem; }

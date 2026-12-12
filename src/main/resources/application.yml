@@ -176,3 +176,9 @@ tracker:
       max-price-czk: ${INTEREST_HOUSE_MAX_PRICE_CZK:7000000}
       min-land-m2: ${INTEREST_HOUSE_MIN_LAND_M2:}
     districts: ${INTEREST_DISTRICTS:}
+
+  # Bargain thresholds (v_bargain, R__70); written to bargain_profile on every startup.
+  bargain:
+    below-median-pct: ${BARGAIN_BELOW_MEDIAN_PCT:15}
+    min-comparables: ${BARGAIN_MIN_COMPARABLES:5}
+    price-drop-pct: ${BARGAIN_PRICE_DROP_PCT:5}

@@ -10,9 +10,19 @@ _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `pha
   matching rebuild); V9 marks everything existing as seen, so the inbox starts empty.
 - **Bargains** (`/bargains`, badges on `/`, `/new`; MCP `find_bargains`; Metabase cards on
   "Properties (deduplicated)"): view `v_bargain` (R__70): price per m² at least 15 % below the median
-  of at least 5 comparables (same type and town, flats the same disposition; else the district), or an
-  asking price at least 5 % below the listing's peak price. Thresholds `BARGAIN_BELOW_MEDIAN_PCT`,
-  `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT` in `.env`. Contracts: `docs/CONTRACTS.md` §4.3, §5.7.
+  of at least 5 comparables (same class - flat, house or cottage - and town, flats the same
+  disposition; else the district), or an asking price at least 5 % below the listing's peak price.
+  Thresholds `BARGAIN_BELOW_MEDIAN_PCT`, `BARGAIN_MIN_COMPARABLES`, `BARGAIN_PRICE_DROP_PCT`,
+  `BARGAIN_HOUSE_MIN_PRICE_CZK` (houses below 1 M Kč are no bargains) in `.env`. Contracts:
+  `docs/CONTRACTS.md` §4.3, §5.7.
+- **Bargain quality** (branch `feature/bargain-quality`): cottages are compared only with cottages;
+  `v_property_flags` (R__65) detects red flags in the listing texts (share sale, demolition,
+  auction / insolvency, lifelong tenancy, easement, rental) and the renovation state (needs /
+  renovated). Flagged properties are hidden from `/bargains` ("Show flagged" shows them), from the
+  bargain badges and from MCP `find_bargains` (`include_flagged`); the property cards show red flag
+  badges and a neutral renovation badge; Metabase's bargain cards have a *Red flags* filter.
+  Migration `V11__bargain_quality.sql` (V10 is left to another branch). The detection is text
+  matching: it can miss and it can be wrong, which is why a flag hides rather than deletes.
 - **To deploy:** build, restart the scraper (Flyway runs V9 and R__70), then
   `docker compose --profile tools run --rm metabase-provision` and `python -I metabase/verify.py`.
 

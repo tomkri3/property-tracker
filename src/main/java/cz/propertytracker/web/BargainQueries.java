@@ -38,13 +38,17 @@ public class BargainQueries {
   /** One result row: the property and why it is a bargain. */
   public record Row(PropertyRow property, BargainInfo bargain) {}
 
-  /** The bargains among these properties, by property id. */
+  /**
+   * The bargains among these properties, by property id. Flagged properties (share sale,
+   * demolition, auction, lifelong tenancy, easement, rental) are no bargains here: their badge is
+   * the red flag.
+   */
   public Map<Long, BargainInfo> byProperty(Collection<Long> propertyIds) {
     Map<Long, BargainInfo> out = new HashMap<>();
     if (propertyIds.isEmpty()) {
       return out;
     }
-    jdbc.sql("select " + COLUMNS + " from v_bargain where property_id in (:ids)")
+    jdbc.sql("select " + COLUMNS + " from v_bargain where property_id in (:ids) and not flagged")
         .param("ids", List.copyOf(propertyIds))
         .query((rs, n) -> map(rs))
         .list()
@@ -54,13 +58,18 @@ public class BargainQueries {
 
   /**
    * One page of bargains, biggest discount first. {@code all} false = the interest set only; {@code
-   * type} FLAT / HOUSE or null; {@code kind} one of {@link #KINDS} (null = any).
+   * type} FLAT / HOUSE or null; {@code kind} one of {@link #KINDS} (null = any); {@code
+   * showFlagged} false hides the flagged properties.
    */
-  public ResultPage<Row> search(boolean all, String type, String kind, int page) {
+  public ResultPage<Row> search(
+      boolean all, String type, String kind, boolean showFlagged, int page) {
     MapSqlParameterSource p = new MapSqlParameterSource();
     StringBuilder where = new StringBuilder("where true\n");
     if (!all) {
       where.append("and in_interest\n");
+    }
+    if (!showFlagged) {
+      where.append("and not flagged\n");
     }
     if (type != null) {
       where.append("and property_type = :type\n");

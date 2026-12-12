@@ -59,6 +59,7 @@ class BargainViewIT {
     assertThat(num(p.get("below_median_pct"))).isEqualByComparingTo("15");
     assertThat(p.get("min_comparables")).isEqualTo(5);
     assertThat(num(p.get("price_drop_pct"))).isEqualByComparingTo("5");
+    assertThat(p.get("house_min_price_czk")).isEqualTo(1_000_000L);
   }
 
   @Test
@@ -272,15 +273,163 @@ class BargainViewIT {
   }
 
   @Test
+  void cottagesAreComparedOnlyWithCottagesAndHousesWithHouses() {
+    for (int i = 0; i < 5; i++) {
+      fx.house("Opava", "Opava", 8_000_000);
+    }
+    for (int i = 0; i < 5; i++) {
+      fx.seed(
+          "cottage-" + i,
+          "property_type",
+          "HOUSE",
+          "partition_key",
+          "SALE/HOUSE/MSK",
+          "title",
+          "Prodej chaty 100 m²",
+          "property_subtype",
+          "Chata nebo chalupa",
+          "disposition",
+          null,
+          "usable_area_m2",
+          100,
+          "price_czk",
+          3_000_000L,
+          "city",
+          "Opava",
+          "district",
+          "Opava");
+    }
+    // a house at 5 M is 37.5 % under the houses' median but dear next to the cottages
+    Seeded house = fx.house("Opava", "Opava", 5_000_000);
+    // a cottage (subtype only, neutral title) at 2.2 M is 26.7 % under the cottages' median
+    Seeded cottage =
+        fx.seed(
+            "cottage-cheap",
+            "property_type",
+            "HOUSE",
+            "partition_key",
+            "SALE/HOUSE/MSK",
+            "title",
+            "Prodej domu 100 m²",
+            "property_subtype",
+            "Chata nebo chalupa",
+            "disposition",
+            null,
+            "usable_area_m2",
+            100,
+            "price_czk",
+            2_200_000L,
+            "city",
+            "Opava",
+            "district",
+            "Opava");
+
+    Map<String, Object> h = bargain(house.propertyId());
+    Map<String, Object> c = bargain(cottage.propertyId());
+
+    assertThat(h.get("comparable_class")).isEqualTo("HOUSE");
+    assertThat(h.get("comparable_count")).isEqualTo(5);
+    assertThat(num(h.get("median_price_per_m2"))).isEqualByComparingTo("80000");
+    assertThat(c.get("comparable_class")).isEqualTo("HOUSE_COTTAGE");
+    assertThat(c.get("comparable_count")).isEqualTo(5);
+    assertThat(num(c.get("median_price_per_m2"))).isEqualByComparingTo("30000");
+    assertThat(c.get("below_median")).isEqualTo(true);
+    // 22,000 per m2 against 30,000
+    assertThat(num(c.get("discount_pct"))).isEqualByComparingTo("26.7");
+  }
+
+  @Test
+  void aCottageTitleAloneMakesAHouseACottage() {
+    Seeded s =
+        fx.seed(
+            "chalupa",
+            "property_type",
+            "HOUSE",
+            "partition_key",
+            "SALE/HOUSE/MSK",
+            "title",
+            "Prodej chalupy 60 m²",
+            "disposition",
+            null,
+            "usable_area_m2",
+            60,
+            "price_czk",
+            1_500_000L);
+    db().price(s.listingId(), "2026-10-01T10:00:00Z", 2_000_000L);
+    db().price(s.listingId(), "2026-11-15T10:00:00Z", 1_500_000L);
+
+    assertThat(bargain(s.propertyId()).get("comparable_class")).isEqualTo("HOUSE_COTTAGE");
+  }
+
+  @Test
+  void housesBelowThePriceFloorAreNoBargainsAndNoComparables() {
+    // a cheap plot-like house: price cut a lot, but below 1 M
+    Seeded cheap = fx.house("Opava", "Opava", 900_000);
+    db().price(cheap.listingId(), "2026-10-01T10:00:00Z", 1_500_000L);
+    db().price(cheap.listingId(), "2026-11-15T10:00:00Z", 900_000L);
+    Seeded exactlyAtTheFloor = fx.house("Opava", "Opava", 1_000_000);
+    db().price(exactlyAtTheFloor.listingId(), "2026-10-01T10:00:00Z", 1_500_000L);
+    db().price(exactlyAtTheFloor.listingId(), "2026-11-15T10:00:00Z", 1_000_000L);
+
+    assertThat(bargain(cheap.propertyId())).isNull();
+    assertThat(bargain(exactlyAtTheFloor.propertyId())).isNotNull();
+
+    // five houses at 8 M and one at 900,000: the cheap one is not among the five comparables
+    for (int i = 0; i < 5; i++) {
+      fx.house("Ostrava", "Ostrava-město", 8_000_000);
+    }
+    Seeded plot = fx.house("Ostrava", "Ostrava-město", 900_000);
+    assertThat(bargain(plot.propertyId())).isNull();
+  }
+
+  @Test
+  void theFloorFollowsTheProfile() {
+    Seeded s = fx.house("Opava", "Opava", 900_000);
+    db().price(s.listingId(), "2026-10-01T10:00:00Z", 1_500_000L);
+    db().price(s.listingId(), "2026-11-15T10:00:00Z", 900_000L);
+    assertThat(bargain(s.propertyId())).isNull();
+
+    jdbc.sql("update bargain_profile set house_min_price_czk = 500000").update();
+
+    assertThat(bargain(s.propertyId())).isNotNull();
+  }
+
+  @Test
+  void aFlaggedPropertyCarriesItsFlagsInTheView() {
+    Seeded s = fx.house("Opava", "Opava", 5_000_000);
+    db().price(s.listingId(), "2026-10-01T10:00:00Z", 6_000_000L);
+    db().price(s.listingId(), "2026-11-15T10:00:00Z", 5_000_000L);
+    jdbc.sql(
+            """
+            insert into listing_detail (listing_id, fetched_at, payload, description_text)
+            values (:id, now(), '{}'::jsonb, 'Prodej v rámci insolvenčního řízení, dům k rekonstrukci.')
+            """)
+        .param("id", s.listingId())
+        .update();
+
+    Map<String, Object> row = bargain(s.propertyId());
+
+    assertThat(row.get("flagged")).isEqualTo(true);
+    assertThat(row.get("flag_auction")).isEqualTo(true);
+    assertThat(row.get("flag_share")).isEqualTo(false);
+    assertThat(row.get("renovation")).isEqualTo("NEEDS");
+    assertThat(row.get("flags").toString()).contains("AUCTION");
+  }
+
+  TestListings db() {
+    return new TestListings(jdbc);
+  }
+
+  @Test
   void theBindingRefusesNonsense() {
     org.assertj.core.api.Assertions.assertThatThrownBy(
-            () -> new BargainProperties(BigDecimal.ZERO, 5, BigDecimal.TEN))
+            () -> new BargainProperties(BigDecimal.ZERO, 5, BigDecimal.TEN, 1_000_000L))
         .hasMessageContaining("BARGAIN_BELOW_MEDIAN_PCT");
     org.assertj.core.api.Assertions.assertThatThrownBy(
-            () -> new BargainProperties(BigDecimal.TEN, 0, BigDecimal.TEN))
+            () -> new BargainProperties(BigDecimal.TEN, 0, BigDecimal.TEN, 1_000_000L))
         .hasMessageContaining("BARGAIN_MIN_COMPARABLES");
     org.assertj.core.api.Assertions.assertThatThrownBy(
-            () -> new BargainProperties(BigDecimal.TEN, 5, BigDecimal.valueOf(100)))
+            () -> new BargainProperties(BigDecimal.TEN, 5, BigDecimal.valueOf(100), 1_000_000L))
         .hasMessageContaining("BARGAIN_PRICE_DROP_PCT");
   }
 }

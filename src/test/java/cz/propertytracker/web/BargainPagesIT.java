@@ -110,6 +110,51 @@ class BargainPagesIT {
     assertThat(body("/")).contains("href=\"/bargains\"");
   }
 
+  void describe(Seeded s, String text) {
+    jdbc.sql(
+            """
+            insert into listing_detail (listing_id, fetched_at, payload, description_text)
+            values (:id, now(), '{}'::jsonb, :text)
+            """)
+        .param("id", s.listingId())
+        .param("text", text)
+        .update();
+  }
+
+  @Test
+  void flaggedBargainsAreHiddenUnlessAskedFor() throws Exception {
+    describe(cheap, "Prodej v rámci insolvenčního řízení.");
+
+    assertThat(total("/bargains")).isEqualTo(1);
+    assertThat(body("/bargains"))
+        .doesNotContain("/property/" + cheap.propertyId() + "\"")
+        .contains("/property/" + cut.propertyId())
+        .contains("Show flagged");
+
+    assertThat(total("/bargains", "flagged", "true")).isEqualTo(2);
+    String html = body("/bargains", "flagged", "true");
+    assertThat(html)
+        .contains("/property/" + cheap.propertyId())
+        .contains("badge flag")
+        .contains("auction / insolvency");
+  }
+
+  @Test
+  void theRedFlagAndTheRenovationBadgesShowOnEveryList() throws Exception {
+    describe(cheap, "Dům je určen k demolici, případně k rekonstrukci.");
+    describe(ordinary, "Byt po celkové rekonstrukci.");
+
+    for (String page : new String[] {"/", "/new"}) {
+      String html = body(page);
+      assertThat(html).as(page).contains("badge flag").contains("demolition");
+      assertThat(html).as(page).contains("badge reno").contains("renovated");
+      // a flagged property carries no green bargain badge
+      assertThat(html).as(page).doesNotContain("bargain −30 % vs median");
+    }
+    String all = body("/bargains", "flagged", "true");
+    assertThat(all).contains("needs renovation").contains("demolition");
+  }
+
   @Test
   void thePageNeedsALogin() throws Exception {
     mvc.perform(get("/bargains")).andExpect(status().is3xxRedirection());

@@ -36,7 +36,7 @@
       <button type="submit" class="secondary">Mark all seen</button>
     </form>
 
-    <ol class="cards inbox">
+    <ol class="cards inbox" th:with="flags=${@propertyFlagQueries.byProperty(rows.![property.propertyId])}">
       <li th:each="row : ${rows}" class="card" th:with="r=${row.property}, b=${bargains.get(r.propertyId)}">
         <div class="headline">
           <a class="price" th:href="@{/property/{id}(id=${r.propertyId})}"
@@ -48,6 +48,7 @@
                 th:text="'−' + ${r.dropPct} + ' %'">−5 %</span>
           <span th:if="${b != null}" class="badge bargain" th:title="${b.detail}"
                 th:text="${b.label}">bargain −23 % vs median</span>
+          <th:block th:replace="~{fragments :: flagBadges(${flags.get(r.propertyId)})}"></th:block>
         </div>
         <a class="what" th:href="@{/property/{id}(id=${r.propertyId})}">
           <span th:text="${@fmt.type(r.propertyType)}">Flat</span>

@@ -182,3 +182,4 @@ tracker:
     below-median-pct: ${BARGAIN_BELOW_MEDIAN_PCT:15}
     min-comparables: ${BARGAIN_MIN_COMPARABLES:5}
     price-drop-pct: ${BARGAIN_PRICE_DROP_PCT:5}
+    house-min-price-czk: ${BARGAIN_HOUSE_MIN_PRICE_CZK:1000000}

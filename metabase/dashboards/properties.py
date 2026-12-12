@@ -23,6 +23,9 @@ NAME = "Properties (deduplicated)"
 
 TYPE_TAG = Tag("property_type", "Property type", "text")
 SCOPE_TAG = Tag("scope", "Show", "text")
+# Bargain cards only: red-flag properties (share sale, demolition, auction, lifelong tenancy,
+# easement, rental) are hidden unless the filter says "show".
+FLAGGED_TAG = Tag("flagged", "Red flags", "text", default="hide")
 SOURCE_TAG = Tag("source", "Source", "text")
 SITES_TAG = Tag("sites", "Listed on", "text")
 # For a property view aliased p. Source is a multi-select variable (Metabase expands it to
@@ -32,6 +35,7 @@ SOURCE_P = "[[and exists (select 1 from unnest(p.sources) s where s in ({{source
 SITES_P = "[[and (cardinality(p.sources) > 1) = (lower({{sites}}) = 'several sites')]]"
 # For v_bargain aliased p: "my interest" keeps the interest set, "all" every bargain.
 SCOPE_P = "[[and (p.in_interest or lower({{scope}}) = 'all')]]"
+FLAGGED_P = "and (not p.flagged or lower({{flagged}}) = 'show')"
 
 # One link per source and property: its active listing on that site if any, else the one seen
 # last. A CTE named links; join it as k.
@@ -286,10 +290,11 @@ BARGAIN_COUNT = Card(
     requires="v_bargain",
     display="scalar",
     description="Active properties priced well below comparables (median price per m²) or cut from"
-    " their peak price (v_bargain, thresholds BARGAIN_* in .env).",
+    " their peak price (v_bargain, thresholds BARGAIN_* in .env). Red-flag properties are hidden"
+    " unless the Red flags filter says show.",
     sql="select count(*) as \"Bargains\" from v_bargain p"
-    f" where true {TYPE_P} {SCOPE_P}",
-    tags=(TYPE_TAG, SCOPE_TAG),
+    f" where true {TYPE_P} {SCOPE_P} {FLAGGED_P}",
+    tags=(TYPE_TAG, SCOPE_TAG, FLAGGED_TAG),
 )
 
 BARGAINS = Card(
@@ -297,9 +302,12 @@ BARGAINS = Card(
     requires="v_bargain",
     description="Properties whose price per m² is at least 15 % (default; BARGAIN_BELOW_MEDIAN_PCT)"
     " below the median of comparable active properties (same type and town, flats the same"
-    " disposition; the district when the town has fewer than 5 comparables, BARGAIN_MIN_COMPARABLES),"
+    " disposition, cottages only with cottages; the district when the town has fewer than 5"
+    " comparables, BARGAIN_MIN_COMPARABLES; houses below BARGAIN_HOUSE_MIN_PRICE_CZK are left out),"
     " or whose asking price is at least 5 % (BARGAIN_PRICE_DROP_PCT) below the highest price it ever"
-    " asked. Biggest discount first."
+    " asked. Biggest discount first. Properties with a red flag (share sale, demolition, auction,"
+    " lifelong tenancy, easement, rental; found in the listing text) are hidden unless the Red"
+    " flags filter says show."
     " The table shows at most 2,000 rows; the web UI's Bargains page lists them all.",
     sql=f"""
 with {LINKS_CTE}
@@ -320,16 +328,19 @@ select
        then (p.drop_since at time zone 'Europe/Prague')::date end as "Cut since",
   p.bargain_kind                                                as "Kind",
   p.in_interest                                                 as "In interest set",
+  p.comparable_class                                            as "Compared as",
+  array_to_string(p.flags, ', ')                                as "Red flags",
+  p.renovation                                                  as "Renovation",
   p.city                                                        as "City",
   p.district                                                    as "District",
   {LINK_COLUMNS}
 from v_bargain p
 join links k on k.property_id = p.property_id
-where true {TYPE_P} {SCOPE_P}
+where true {TYPE_P} {SCOPE_P} {FLAGGED_P}
 order by p.bargain_score desc, p.property_id
 limit 2000
 """,
-    tags=(TYPE_TAG, SCOPE_TAG),
+    tags=(TYPE_TAG, SCOPE_TAG, FLAGGED_TAG),
     viz=property_table_viz(),
 )
 
@@ -345,7 +356,7 @@ exact location, detail page read, most recently seen.
 *Property* opens the property in the [web UI]({WEB_BASE_URL}/) with every listing, the merged \
 price history and a map; *idnes*, *bezrealitky*, *RE/MAX* and *bazos* open that site's listing. \
 **Filters:** *Property type* applies to every card; *Source* and *Listed on* (one site / several \
-sites) to the two property tables; *Show* (my interest / all) to the bargain cards. **Bargains** \
+sites) to the two property tables; *Show* (my interest / all) and *Red flags* (hide / show; share sale, demolition, auction, lifelong tenancy, easement, rental) to the bargain cards. **Bargains** \
 are active properties far below the median price per m² of their comparables, or cut from their \
 peak price (see the web UI's Bargains page). Back to [Explore listings](<<Explore listings>>).
 """)
@@ -359,6 +370,7 @@ DASHBOARD = Dashboard(
         Filter("source", "Source", "source", values=SOURCES, multi=True),
         Filter("sites", "Listed on", "sites", values=("one site", "several sites")),
         Filter("scope", "Show", "scope", values=("my interest", "all"), default=["my interest"]),
+        Filter("flagged", "Red flags", "flagged", values=("hide", "show"), default=["hide"]),
     ],
     layout=rows(
         [(ACTIVE, 6, 3), (MULTI_SITE, 6, 3), (INTEREST_PROPERTIES, 6, 3),

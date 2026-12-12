@@ -37,21 +37,25 @@ public class BargainProfileSeeder implements ApplicationRunner {
   public void seed() {
     jdbc.sql(
             """
-            insert into bargain_profile (id, below_median_pct, min_comparables, price_drop_pct)
-            values (true, :median, :min, :drop)
+            insert into bargain_profile (id, below_median_pct, min_comparables, price_drop_pct,
+              house_min_price_czk)
+            values (true, :median, :min, :drop, :houseMin)
             on conflict (id) do update set
               below_median_pct = excluded.below_median_pct,
               min_comparables = excluded.min_comparables,
-              price_drop_pct = excluded.price_drop_pct
+              price_drop_pct = excluded.price_drop_pct,
+              house_min_price_czk = excluded.house_min_price_czk
             """)
         .param("median", properties.belowMedianPct())
         .param("min", properties.minComparables())
         .param("drop", properties.priceDropPct())
+        .param("houseMin", properties.houseMinPriceCzk())
         .update();
     log.info(
-        "bargain profile belowMedianPct={} minComparables={} priceDropPct={}",
+        "bargain profile belowMedianPct={} minComparables={} priceDropPct={} houseMinPriceCzk={}",
         properties.belowMedianPct(),
         properties.minComparables(),
-        properties.priceDropPct());
+        properties.priceDropPct(),
+        properties.houseMinPriceCzk());
   }
 }

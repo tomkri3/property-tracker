@@ -24,6 +24,8 @@
        th:aria-current="${active == 'new'} ? 'page'">New <th:block th:with="unseen=${@inboxQueries.unseenCount()}"><span th:replace="~{fragments :: newBadge(${unseen})}"></span></th:block></a>
     <a th:href="@{/bargains}" th:classappend="${active == 'bargains'} ? 'on'"
        th:aria-current="${active == 'bargains'} ? 'page'">Bargains</a>
+    <a th:href="@{/changes}" th:classappend="${active == 'changes'} ? 'on'"
+       th:aria-current="${active == 'changes'} ? 'page'">Changes</a>
     <a th:href="@{/watchlist}" th:classappend="${active == 'watchlist'} ? 'on'"
        th:aria-current="${active == 'watchlist'} ? 'page'">Watchlist</a>
     <a th:href="@{/removed}" th:classappend="${active == 'removed'} ? 'on'"

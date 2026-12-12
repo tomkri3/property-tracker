@@ -23,7 +23,17 @@ _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `pha
   badges and a neutral renovation badge; Metabase's bargain cards have a *Red flags* filter.
   Migration `V11__bargain_quality.sql` (V10 is left to another branch). The detection is text
   matching: it can miss and it can be wrong, which is why a flag hides rather than deletes.
-- **To deploy:** build, restart the scraper (Flyway runs V9 and R__70), then
+- **New: map, sort, type** (branch `feature/new-map-changes`): a Leaflet map of the listed properties
+  (markers link to the property page; those without GPS are listed only), sort by newest / price /
+  price per m² / bargain discount (`v_bargain.discount_pct`, others last), type filter; all in query
+  parameters (`?scope=&sort=&type=`) and kept by Seen / Mark all seen. `/js/new-map.js`, no inline JS.
+- **Changes** (`/changes`, nav "Changes"; MCP `recent_changes`): events of the last 7/14/30 days grouped
+  by day: price drop / rise, reserved, reservation ended, gone ("probably sold" as on `/removed`,
+  "expired"), sold (confirmed), relisted. Price events are read from `listing_price`; status events
+  are in the new table `listing_event` (V12), written by the lifecycle where the stored value changes
+  and backfilled from `removed_at` (marked approximate). Keyed by listing, joined to `v_property`
+  at read time. Contracts: `docs/CONTRACTS.md` §3 rule 13, §5.7.
+- **To deploy:** build, restart the scraper (Flyway runs V9, V11, V12, R__65 and R__70), then
   `docker compose --profile tools run --rm metabase-provision` and `python -I metabase/verify.py`.
 
 ## Phase 2: integrated and deployed (2026-12-11, tag `p2-integrated`)

@@ -188,3 +188,10 @@ details summary { cursor: pointer; margin: 0.5rem 0; }
 .inbox .card form.seen { display: inline; margin: 0 0 0 auto; }
 .inbox .card form.seen button { padding: 0.1rem 0.6rem; font-size: 0.85rem; }
 form.mark-all { margin: 0.4rem 0 0.8rem; }
+
+/* Changes page */
+.changes { list-style: none; margin: 0; padding: 0; }
+.changes .change { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; align-items: baseline; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.changes-day h2 { font-size: 1.05rem; margin: 1.2rem 0 0.3rem; }
+.chg-price { font-variant-numeric: tabular-nums; }
+.filters label select { margin-left: 0.4rem; }

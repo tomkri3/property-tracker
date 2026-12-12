@@ -7,8 +7,8 @@ Configuration lives in `.env`, which is git-ignored; start from `.env.example`.
 Needs Docker Engine 25+ and Compose 2.24+. Older versions reject `start_interval` and the
 `name:` interpolation.
 
-> **TrueNAS SCALE:** an image-based setup (prebuilt image from GHCR, dataset bind mounts, update
-> script, data migration) is in `deploy/truenas/README.md`.
+> **Linux host (e.g. a VM on a NAS):** a setup with the prebuilt image from GHCR, data directories
+> beside the clone, an update script and the data migration is in `deploy/linux-host/README.md`.
 
 ## 1. Checkout and compose project name
 - The compose project is `property-tracker` unless `COMPOSE_PROJECT_NAME` is set in `.env`. Its

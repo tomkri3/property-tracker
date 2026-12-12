@@ -12,7 +12,7 @@ ENV_FILE="${ENV_FILE:-$REPO_DIR/../.env}"
 cd "$REPO_DIR"
 dc() {
   docker compose --env-file "$ENV_FILE" \
-    -f docker-compose.yml -f deploy/truenas/compose.override.yaml "$@"
+    -f docker-compose.yml -f deploy/linux-host/compose.override.yaml "$@"
 }
 
 echo "== git pull"

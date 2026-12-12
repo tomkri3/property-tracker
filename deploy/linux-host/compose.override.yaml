@@ -1,7 +1,7 @@
 # Override for docker-compose.yml on the NAS: pulled image instead of a local build, and bind
 # mounts under the dataset instead of named volumes. Used as
-#   docker compose --env-file ../.env -f docker-compose.yml -f deploy/truenas/compose.override.yaml ...
-# (update.sh does this). See deploy/truenas/README.md.
+#   docker compose --env-file ../.env -f docker-compose.yml -f deploy/linux-host/compose.override.yaml ...
+# (update.sh does this). See deploy/linux-host/README.md.
 #
 # TRACKER_DATA_DIR (in .env) is the dataset directory that holds pgdata/ and backups/. Default
 # ".." = the directory above the clone (a relative path is resolved against the clone).

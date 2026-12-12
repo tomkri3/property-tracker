@@ -373,6 +373,14 @@ Adapters never persist anything (ArchUnit enforces it, 0B). The lifecycle servic
     read when it is fetched and the same detail reprocessed from the stored text give the same
     features; the redactor in turn never takes a capitalised feature or listing word for a name.
 
+13. **Listing events** (phase 3, V12). Whenever the lifecycle changes a listing's stored `reserved`,
+    its status to REMOVED or SOLD_CONFIRMED, or `relist_count` (rule 8), it writes a
+    `listing_event` row at the service clock's `now` (kinds RESERVED, UNRESERVED, REMOVED,
+    SOLD_CONFIRMED, RELISTED; §5.7). `ListingRepository.update` compares the stored row with the new
+    one, and `reconcileReserved` writes its rows in the same statement, so every path is covered. A
+    listing's first sighting (new, or a SOLD / RESERVED card on a new listing) writes none. MISSING
+    is not an event. Price changes stay in `listing_price`.
+
 ### 3.1 Implementation notes (0B)
 
 `ListingLifecycleService` (+ `RunSink`, `ListingRepository`) implements the rules. Where the rules
@@ -719,7 +727,7 @@ chain. Only the health endpoint is exposed by Actuator.
 | `POST /api/admin/refetch-details`, `GET /api/admin/refetch-candidates?reason=redaction-damage` | token | P2-D | §3.1 "Selective re-fetch"; **sends live requests** |
 | `POST /mcp` | token | P2-D | below |
 | `/`, `/property/{id}` (+ `POST …/watch`, `…/unwatch`), `/watchlist` (+ `POST`, `/{listingId}/note`, `/{listingId}/remove`), `/removed`, `/login`, `POST /logout` | web login | P2-C | below |
-| `/new`, `POST /new/{propertyId}/seen`, `POST /new/seen-all`, `GET /go/{listingId}`, `/bargains` | web login (CSRF on the POSTs) | phase 3 | "Phase 3" below |
+| `/new`, `POST /new/{propertyId}/seen`, `POST /new/seen-all`, `GET /go/{listingId}`, `/bargains`, `/changes` (`scope`, `days` 7 / 14 / 30, `type`) | web login (CSRF on the POSTs) | phase 3 | "Phase 3" below, §5.7 |
 
 **MCP server** (P2-D, `mcp/**`; official MCP Java SDK 2.2.1, `HttpServletStatelessServerTransport`
 as its own servlet at `/mcp`): stateless streamable HTTP, protocol versions 2025-03-26, 2025-06-18,
@@ -764,7 +772,7 @@ Listing text is only output escaped (`th:text`), and only absolute http(s) URLs 
 linked.
 
 **Phase 3: "New" inbox and bargains** (`web/Inbox*`, `web/Bargain*`, `bargain/**`, `V9`, `R__70`).
-`/new` lists properties (`v_interest_properties`, or `v_property` with `scope=all`) that have an
+`/new` (query `scope`, `sort` = newest / price / ppm / bargain, `type` = all / FLAT / HOUSE; a map of the listed properties with a position) lists properties (`v_interest_properties`, or `v_property` with `scope=all`) that have an
 ACTIVE or MISSING listing without a row in `listing_seen`, newest unseen listing first (at most
 200 rows), with price, area, disposition, town, one link per source, the bargain badge and
 "new on <source>" / "relisted" when the property has seen listings too. The navigation shows the
@@ -1165,6 +1173,21 @@ The red flags hide a property from `/bargains`, from the bargain badges and from
 
 The medians come from window arrays, not a self-join (the planner cannot estimate a CTE, and the join took minutes); on the live-sized data (5,392 listings) the view takes about 0.7 s, so the pages query it once each.
 
+**`listing_event (id, listing_id → listing on delete cascade, occurred_at, kind, old_value, new_value, approximate)`**
+(V12; lifecycle rule 13): `kind` in RESERVED, UNRESERVED, REMOVED, SOLD_CONFIRMED, RELISTED;
+`old_value` / `new_value` = previous status / removal evidence (REMOVED, SOLD_CONFIRMED) or status
+before / after (RELISTED). Keyed by listing: the **Changes page** (`/changes`, MCP `recent_changes`)
+joins `v_property` at read time. It unions this table with the price changes of `listing_price`
+(consecutive numeric prices that differ; no copy is stored) and the matcher's property-level
+re-posts (`listing.relisted_at`, shown as RELISTED on the new listing). "Probably sold" = a REMOVED
+event with no other ACTIVE or MISSING listing of the property (as on `/removed`), unless the
+evidence is `expired`. Interest scope = `v_interest_properties`, or (that view is ACTIVE only) a
+property no longer active whose merged values fit the interest profile. **V12 backfill:** REMOVED and
+SOLD_CONFIRMED listings with a `removed_at` and not `sold_before_tracking` get an event at
+`removed_at`, `approximate = true` (the site's date or the detection time; the page marks it).
+Not backfilled (no honest time): reservations, same-listing relists, listings sold or gone before
+tracking.
+
 ---
 
 ## 6. Ownership
@@ -1371,3 +1394,4 @@ code without an adapter bean it only probes the client (robots.txt + home page).
 | 2026-12-11 | Metabase (P2-MB; §5.6, §4.1): new views `v_rpt_property_pairs` and `v_rpt_relists` (`R__50_reporting.sql`; columns in §5.6); four new dashboards (Properties (deduplicated), Cross-site duplicates, Relists, Sold calibration) and property counterparts on Interest, Market and Removed; text cards updated (daily watchlist refresh). `provision.py` deletes the Sample Database and its collection, writes only what differs (the summary ends `changes: N`; a second run gives `changes: 0`); `docker-compose.yml`: `MB_LOAD_SAMPLE_CONTENT: "false"` on `metabase` (CCR-MB-1: v0.65 re-creates the Sample Database, with an hourly sync, at every start otherwise) and `WEB_BASE_URL: ${WEB_BASE_URL:-}` on `metabase-provision` (CCR-MB-2). New optional key `WEB_BASE_URL`; `check_env_keys.py` also reads `metabase/mbapi.py`; `verify.py` compares cards with each other, never with fixed counts. Probably sold on the cards follows §5.4 (listing: no other listing of its property ACTIVE or MISSING; property: status REMOVED; a relist is information). Test: `ReportingViewsIT`. | P2-MB |
 | 2026-12-12 | Phase 3 (§4.3, §5.7, `V9__new_inbox_and_bargains.sql`, `R__70_bargain.sql`): **"New" inbox** (`/new`, `POST /new/{id}/seen`, `POST /new/seen-all`, `GET /go/{listingId}`; nav badge) over the new table `listing_seen`, keyed by listing so a rebuild of the property ids cannot lose it (a property resurfaces when it gets an unseen listing, not on a price change; V9 marks all existing listings seen); **bargains**: table `bargain_profile` (thresholds from `BARGAIN_*`, seeded on startup), view `v_bargain` (below the median price per m² of at least 5 comparables in the town, else the district, or a price cut from the listing's peak price; reads `v_property` and `v_interest_properties`, a documented exception to "views read only tables"), page `/bargains`, bargain badges, MCP tool `find_bargains`, Metabase cards "Bargains: properties" and "Bargains: properties below the median or cut" on Properties (deduplicated) with `verify.py` checks. Tests: `NewInboxIT`, `V9MigrationIT`, `BargainViewIT`, `BargainPagesIT`, `McpBargainsToolIT`. | phase 3 |
 | 2026-12-12 | Bargain quality (§4.1, §4.3, §5.7, `V11__bargain_quality.sql`, `R__65_property_flags.sql`, `R__70_bargain.sql`): **cottages are compared only with cottages** (`v_bargain.comparable_class` FLAT / HOUSE / HOUSE_COTTAGE, used in the median grouping); **houses below `BARGAIN_HOUSE_MIN_PRICE_CZK` (default 1,000,000; column `bargain_profile.house_min_price_czk`, V11; V10 left to another branch) are no bargains and no comparables**; new view `v_property_flags` (red flags share / demolition / auction / lifelong tenancy / easement / rental and the renovation state NEEDS / DONE, detected in the listing texts; rules in §5.7) named R__65 because `v_bargain` reads it (an exception to "views read only tables" like R__70 itself: it only reads tables). `v_bargain` gains `comparable_class`, the flag columns, `renovation`, `flags`, `flagged`. `/bargains` hides flagged properties unless `flagged=true` ("Show flagged"); bargain badges skip flagged properties; the property card (`/`, `/new`, `/bargains`) shows red flag badges and a neutral renovation badge (`PropertyFlagQueries`, bean used by `new.html`). MCP `find_bargains`: `include_flagged` (default false) and `comparable_class`, `flags`, `renovation` in rows. Metabase: bargain cards hide flagged by default (dashboard filter *Red flags*), table columns *Compared as*, *Red flags*, *Renovation*; `verify.py` `bargain_checks` extended. Tests: `PropertyFlagsIT` (every pattern with negatives), `BargainViewIT`, `BargainPagesIT`, `McpBargainsToolIT`. | phase 3 |
+| 2026-12-12 | Phase 3 (§3 rule 13, §4.3, §5.7, `V12__listing_event.sql`): **/new** gets a Leaflet map (`/js/new-map.js`, markers from the cards' `data-*` attributes, no inline script), sort (`sort=newest|price|ppm|bargain`) and type filter (`type=all|FLAT|HOUSE`), kept by Seen / Mark all seen; **Changes** page `/changes` (`scope`, `days` 7/14/30, `type`) and MCP tool `recent_changes(days, kind, interest_only, property_type)` over the new table `listing_event` (written by `ListingRepository.update` / `reconcileReserved`; backfilled approximate from `removed_at`) plus `listing_price`. `TrackerTools` takes `ChangesQueries`; `ListingRepository.update` takes `now`. Tests: `ListingEventIT`, `ChangesPageIT`, `V10MigrationIT`, `McpRecentChangesToolIT`, `NewInboxIT`. | phase 3 |

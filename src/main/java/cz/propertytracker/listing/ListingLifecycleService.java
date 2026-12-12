@@ -193,7 +193,7 @@ public class ListingLifecycleService {
     l.partitionKey = scope.partition().key();
     l.lastSeenAt = now;
     l.missingCompleteRuns = 0;
-    repository.update(l);
+    repository.update(l, now());
     return before.observedValues().equals(l.observedValues())
         ? UpsertOutcome.UNCHANGED
         : UpsertOutcome.CHANGED;
@@ -330,7 +330,8 @@ public class ListingLifecycleService {
    */
   public int[] reconcileReserved(String source, Partition partition, Instant runStartedAt) {
     int[] counts =
-        tx.execute(status -> repository.reconcileReserved(source, partition.key(), runStartedAt));
+        tx.execute(
+            status -> repository.reconcileReserved(source, partition.key(), runStartedAt, now()));
     log.info(
         "lifecycle source={} partition={} reserved={} unreserved={}",
         source,
@@ -439,7 +440,7 @@ public class ListingLifecycleService {
         return applyError(l, before, e.message());
       }
     }
-    repository.update(l);
+    repository.update(l, now());
     return new DetailOutcome(
         l.id, before.status, l.status, !before.observedValues().equals(l.observedValues()));
   }
@@ -466,7 +467,7 @@ public class ListingLifecycleService {
       l.removedAt = l.missingSince != null ? l.missingSince : now();
       l.removalEvidence = expiredOr(l, l.removedAt, RemovalEvidence.ABSENT_2_RUNS);
     }
-    repository.update(l);
+    repository.update(l, now());
     return new DetailOutcome(
         l.id, before.status, l.status, !before.observedValues().equals(l.observedValues()));
   }
@@ -641,7 +642,7 @@ public class ListingLifecycleService {
     if (before.observedValues().equals(l.observedValues())) {
       return 0;
     }
-    repository.update(l);
+    repository.update(l, now());
     int flags = 1;
     if (!before.featureValues().equals(l.featureValues())) {
       flags |= 2;

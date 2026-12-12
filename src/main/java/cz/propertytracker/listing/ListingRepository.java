@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -102,8 +103,14 @@ public class ListingRepository {
     return jdbc.sql(sql).paramSource(params(l)).query(Long.class).optional();
   }
 
-  /** Writes every column of the listing (by id). */
-  void update(StoredListing l) {
+  /**
+   * Writes every column of the listing (by id) and, for the transitions the "Changes" page shows, a
+   * {@code listing_event} row at {@code now} (V12): reserved on or off, REMOVED, SOLD_CONFIRMED,
+   * and a seen-again relist ({@code relist_count} up). The stored row is compared with the new one,
+   * so every caller that changes these columns records the change.
+   */
+  void update(StoredListing l, Instant now) {
+    recordEvents(l, now);
     String sql =
         """
         update listing set url = :url, partition_key = :partitionKey,
@@ -136,6 +143,46 @@ public class ListingRepository {
     MapSqlParameterSource p = params(l);
     p.addValue("id", l.id, Types.BIGINT);
     jdbc.sql(sql).paramSource(p).update();
+  }
+
+  private void recordEvents(StoredListing l, Instant now) {
+    jdbc.sql("select status, reserved, relist_count from listing where id = :id")
+        .param("id", l.id)
+        .query(
+            (RowCallbackHandler)
+                rs -> {
+                  String oldStatus = rs.getString("status");
+                  boolean oldReserved = rs.getBoolean("reserved");
+                  int oldRelists = rs.getInt("relist_count");
+                  if (l.reserved != oldReserved) {
+                    insertEvent(l.id, now, l.reserved ? "RESERVED" : "UNRESERVED", null, null);
+                  }
+                  if (!l.status.equals(oldStatus)) {
+                    if ("REMOVED".equals(l.status)) {
+                      insertEvent(l.id, now, "REMOVED", oldStatus, l.removalEvidence);
+                    } else if ("SOLD_CONFIRMED".equals(l.status)) {
+                      insertEvent(l.id, now, "SOLD_CONFIRMED", oldStatus, l.removalEvidence);
+                    }
+                  }
+                  if (l.relistCount > oldRelists) {
+                    insertEvent(l.id, now, "RELISTED", oldStatus, l.status);
+                  }
+                });
+  }
+
+  private void insertEvent(
+      long listingId, Instant at, String kind, String oldValue, String newValue) {
+    jdbc.sql(
+            """
+            insert into listing_event (listing_id, occurred_at, kind, old_value, new_value)
+            values (:id, :at, :kind, :old, :new)
+            """)
+        .param("id", listingId)
+        .param("at", ts(at), Types.TIMESTAMP_WITH_TIMEZONE)
+        .param("kind", kind)
+        .param("old", oldValue)
+        .param("new", newValue)
+        .update();
   }
 
   /** Adds a price observation (a second one at the same instant replaces the first). */
@@ -268,30 +315,39 @@ public class ListingRepository {
    *
    * @return {set reserved, cleared}
    */
-  int[] reconcileReserved(String source, String partitionKey, Instant runStartedAt) {
+  int[] reconcileReserved(String source, String partitionKey, Instant runStartedAt, Instant now) {
     MapSqlParameterSource p = new MapSqlParameterSource();
     p.addValue("source", source, Types.VARCHAR);
     p.addValue("partition", partitionKey, Types.VARCHAR);
     p.addValue("start", ts(runStartedAt), Types.TIMESTAMP_WITH_TIMEZONE);
+    p.addValue("now", ts(now), Types.TIMESTAMP_WITH_TIMEZONE);
     int reserved =
         jdbc.sql(
                 """
-                update listing set reserved = true
-                where source = :source and partition_key = :partition and status = 'ACTIVE'
-                  and last_seen_at < :start and not reserved
-                  and last_seen_at >= (
-                    select max(r.started_at) from crawl_run r
-                    where r.source = :source and r.partition = :partition and r.kind = 'FULL'
-                      and r.status = 'COMPLETE')
+                with changed as (
+                  update listing set reserved = true
+                  where source = :source and partition_key = :partition and status = 'ACTIVE'
+                    and last_seen_at < :start and not reserved
+                    and last_seen_at >= (
+                      select max(r.started_at) from crawl_run r
+                      where r.source = :source and r.partition = :partition and r.kind = 'FULL'
+                        and r.status = 'COMPLETE')
+                  returning id)
+                insert into listing_event (listing_id, occurred_at, kind)
+                select id, :now, 'RESERVED' from changed
                 """)
             .paramSource(p)
             .update();
     int cleared =
         jdbc.sql(
                 """
-                update listing set reserved = false
-                where source = :source and partition_key = :partition and status = 'ACTIVE'
-                  and last_seen_at >= :start and reserved
+                with changed as (
+                  update listing set reserved = false
+                  where source = :source and partition_key = :partition and status = 'ACTIVE'
+                    and last_seen_at >= :start and reserved
+                  returning id)
+                insert into listing_event (listing_id, occurred_at, kind)
+                select id, :now, 'UNRESERVED' from changed
                 """)
             .paramSource(p)
             .update();

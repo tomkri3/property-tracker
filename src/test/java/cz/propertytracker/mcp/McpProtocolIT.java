@@ -132,7 +132,8 @@ class McpProtocolIT {
             "search_listings",
             "get_property",
             "get_listing",
-            "find_bargains");
+            "find_bargains",
+            "recent_changes");
     byName
         .values()
         .forEach(t -> {
@@ -391,6 +392,7 @@ class McpProtocolIT {
               "get_listing",
               "get_property",
               "list_watchlist",
+              "recent_changes",
               "remove_from_watchlist",
               "search_listings");
 

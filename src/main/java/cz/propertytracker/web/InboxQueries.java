@@ -83,8 +83,29 @@ public class InboxQueries {
     this.properties = properties;
   }
 
+  /** Sort keys of the inbox (the order-by clauses are fixed; nothing of the request is spliced). */
+  public static final List<String> SORTS = List.of("newest", "price", "ppm", "bargain");
+
+  private static final Map<String, String> ORDER =
+      Map.of(
+          "newest", "u.new_at desc nulls last, v.property_id desc",
+          "price", "v.best_price_czk asc nulls last, v.property_id desc",
+          "ppm", "price_per_m2 asc nulls last, v.property_id desc",
+          "bargain",
+              "bg.discount_pct desc nulls last, u.new_at desc nulls last, v.property_id desc");
+
   /** The inbox, newest first: the interest set, or with {@code all} every active property. */
   public List<Row> inbox(boolean all) {
+    return inbox(all, "newest", null);
+  }
+
+  /**
+   * The inbox in a sort order ({@link #SORTS}; unknown = newest) and, with {@code type} FLAT or
+   * HOUSE, of one type. {@code bargain} orders by {@code v_bargain.discount_pct}, rows without a
+   * comparison last.
+   */
+  public List<Row> inbox(boolean all, String sort, String type) {
+    String key = ORDER.containsKey(sort) ? sort : "newest";
     String sql =
         PropertyQueries.SELECT
             + ", u.new_at, u.new_sources, u.relist, u.had_seen\nfrom "
@@ -94,13 +115,20 @@ public class InboxQueries {
             + "join ("
             + UNSEEN
             + ") u on u.property_id = v.property_id\n"
+            + ("bargain".equals(key)
+                ? "left join v_bargain bg on bg.property_id = v.property_id\n"
+                : "")
             + "where v.status = 'ACTIVE'\n"
-            + "order by u.new_at desc nulls last, v.property_id desc\nlimit :limit";
+            + "  and (cast(:type as text) is null or v.property_type = :type)\n"
+            + "order by "
+            + ORDER.get(key)
+            + "\nlimit :limit";
     record Raw(
         PropertyRow row, Instant newAt, List<String> sources, boolean relist, boolean seen) {}
     List<Raw> raw =
         jdbc.sql(sql)
             .param("limit", MAX_ROWS)
+            .param("type", typeOrNull(type))
             .query((rs, n) ->
                 new Raw(
                     PropertyQueries.map(rs),
@@ -139,12 +167,19 @@ public class InboxQueries {
 
   /** The number of properties in the inbox of a scope (for the page heading). */
   public long count(boolean all) {
+    return count(all, null);
+  }
+
+  /** {@link #count(boolean)} of one type (FLAT or HOUSE; null = any). */
+  public long count(boolean all, String type) {
     return jdbc.sql(
             "select count(*) from "
                 + view(all)
                 + " v join ("
                 + UNSEEN
-                + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'")
+                + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'"
+                + " and (cast(:type as text) is null or v.property_type = :type)")
+        .param("type", typeOrNull(type))
         .query(Long.class)
         .single();
   }
@@ -193,6 +228,11 @@ public class InboxQueries {
         .param("id", listingId)
         .query((rs, n) -> new Target(rs.getString("url"), Rows.longOrNull(rs, "property_id")))
         .optional();
+  }
+
+  /** FLAT or HOUSE, anything else (all, unknown) is no filter. */
+  static String typeOrNull(String type) {
+    return "FLAT".equals(type) || "HOUSE".equals(type) ? type : null;
   }
 
   private static String view(boolean all) {

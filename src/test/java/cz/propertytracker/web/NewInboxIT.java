@@ -409,4 +409,106 @@ class NewInboxIT {
     assertThat(html).contains("Nothing new.");
     assertThat(html).containsPattern("id=\"new-badge\"[^>]*>0<");
   }
+
+  // --- sorting, type filter and the map ------------------------------------------------------
+
+  @Test
+  void sortsByPriceAndPricePerSquareMetreLowestFirstWithUnknownLast() {
+    Seeded big =
+        fx.seed(
+            "big",
+            "price_czk",
+            4_500_000L,
+            "usable_area_m2",
+            100,
+            "first_seen_at",
+            "2026-12-04T10:00:00Z");
+    Seeded noPrice = fx.seed("np", "price_czk", null, "first_seen_at", "2026-12-05T10:00:00Z");
+
+    assertThat(sorted("price", null))
+        .containsExactly(a.propertyId(), big.propertyId(), b.propertyId(), noPrice.propertyId());
+    // per m2: big 45 000, a 80 000, b 100 000, no price last
+    assertThat(sorted("ppm", null))
+        .containsExactly(big.propertyId(), a.propertyId(), b.propertyId(), noPrice.propertyId());
+    assertThat(sorted("newest", null))
+        .containsExactly(noPrice.propertyId(), big.propertyId(), b.propertyId(), a.propertyId());
+    // an unknown sort is newest
+    assertThat(sorted("nonsense", null)).isEqualTo(sorted("newest", null));
+  }
+
+  @Test
+  void sortsByTheBargainDiscountBiggestFirstAndTheRestLast() {
+    fx.flats("Brno", "Brno-město", "3+1", 5_000_000, 5_000_000, 5_000_000, 5_000_000, 5_000_000);
+    Seeded cheap = fx.flat("Brno", "Brno-město", "3+1", 3_000_000);
+    Seeded fair = fx.flat("Brno", "Brno-město", "3+1", 4_000_000);
+
+    List<Long> order = sorted("bargain", null);
+
+    assertThat(order.subList(0, 2)).containsExactly(cheap.propertyId(), fair.propertyId());
+    // properties without a comparison come after, newest first
+    assertThat(order.indexOf(b.propertyId())).isLessThan(order.indexOf(a.propertyId()));
+    assertThat(order.indexOf(a.propertyId())).isGreaterThan(1);
+  }
+
+  @Test
+  void theTypeFilterKeepsFlatsOrHousesAndItsCount() {
+    Seeded house = fx.house("Ostrava", "Ostrava-město", 6_000_000);
+
+    assertThat(sorted("newest", "HOUSE")).containsExactly(house.propertyId());
+    assertThat(sorted("newest", "FLAT")).containsExactly(b.propertyId(), a.propertyId());
+    assertThat(sorted("newest", "all")).hasSize(3);
+    assertThat(inbox.count(false, "HOUSE")).isEqualTo(1);
+    assertThat(inbox.count(false, "FLAT")).isEqualTo(2);
+  }
+
+  List<Long> sorted(String sort, String type) {
+    return inbox.inbox(false, sort, type).stream().map(r -> r.property().propertyId()).toList();
+  }
+
+  @Test
+  void sortAndTypeComeFromTheQueryAndSurviveSeen() throws Exception {
+    fx.house("Ostrava", "Ostrava-město", 6_000_000);
+
+    String html = page("sort", "price", "type", "FLAT").getResponse().getContentAsString();
+
+    assertThat(html).containsPattern("<option value=\"price\"[^>]*selected");
+    assertThat(html).containsPattern("name=\"type\" value=\"FLAT\"[^>]*checked");
+    assertThat(html).contains("name=\"sort\" value=\"price\"");
+    assertThat(html).doesNotContain("Prodej domu");
+    mvc.perform(
+            post("/new/" + a.propertyId() + "/seen")
+                .with(user("test-user"))
+                .with(csrf())
+                .param("sort", "ppm")
+                .param("type", "HOUSE")
+                .param("scope", "all"))
+        .andExpect(status().isFound())
+        .andExpect(header().string("Location", "/new?scope=all&sort=ppm&type=HOUSE"));
+  }
+
+  @Test
+  void theMapListsPositionedPropertiesAndSkipsTheOthers() throws Exception {
+    Seeded nowhere = fx.seed("nowhere", "lat", null, "lon", null);
+
+    String html = page().getResponse().getContentAsString();
+
+    assertThat(html).contains("id=\"inbox-map\"");
+    assertThat(html).contains("/js/new-map.js").contains("/vendor/leaflet-1.9.4/leaflet.js");
+    assertThat(html).contains("data-lat=\"49.8209\"").contains("data-lon=\"18.2625\"");
+    assertThat(html).contains("data-href=\"/property/" + a.propertyId() + "\"");
+    assertThat(html).contains("2 of 3 on the map");
+    assertThat(html.split("data-lat=", -1)).hasSize(3);
+    // the property without a position is listed, but has no coordinates
+    assertThat(html).contains("/property/" + nowhere.propertyId());
+    // no inline script (CSP): every script tag has a src
+    assertThat(html.split("<script", -1).length).isEqualTo(html.split("<script src=", -1).length);
+  }
+
+  @Test
+  void theMapRespectsTheInterestToggle() throws Exception {
+    assertThat(page().getResponse().getContentAsString())
+        .doesNotContain("/property/" + expensive.propertyId());
+    assertThat(page("scope", "all").getResponse().getContentAsString())
+        .contains("data-href=\"/property/" + expensive.propertyId() + "\"");
+  }
 }

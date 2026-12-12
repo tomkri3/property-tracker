@@ -40,14 +40,26 @@ public class InboxController {
   @GetMapping("/new")
   public String inbox(
       @RequestParam(defaultValue = "interest") String scope,
+      @RequestParam(defaultValue = "newest") String sort,
+      @RequestParam(defaultValue = "all") String type,
       HttpServletResponse response,
       Model model) {
     boolean all = "all".equals(scope);
-    List<InboxQueries.Row> rows = queries.inbox(all);
+    String sortKey = InboxQueries.SORTS.contains(sort) ? sort : "newest";
+    String typeKey = InboxQueries.typeOrNull(type);
+    List<InboxQueries.Row> rows = queries.inbox(all, sortKey, typeKey);
     model.addAttribute("all", all);
+    model.addAttribute("sort", sortKey);
+    model.addAttribute("type", typeKey == null ? "all" : typeKey);
+    model.addAttribute("sorts", InboxQueries.SORTS);
     model.addAttribute("rows", rows);
-    model.addAttribute("total", queries.count(all));
+    model.addAttribute("total", queries.count(all, typeKey));
     model.addAttribute("shown", rows.size());
+    model.addAttribute(
+        "located",
+        rows.stream()
+            .filter(r -> r.property().lat() != null && r.property().lon() != null)
+            .count());
     model.addAttribute("asOf", Instant.now().toEpochMilli());
     model.addAttribute(
         "bargains",
@@ -63,6 +75,8 @@ public class InboxController {
       @PathVariable long propertyId,
       @RequestParam(required = false) Long asOf,
       @RequestParam(defaultValue = "interest") String scope,
+      @RequestParam(defaultValue = "newest") String sort,
+      @RequestParam(defaultValue = "all") String type,
       HttpServletRequest request,
       Model model) {
     queries.markProperty(propertyId, instant(asOf));
@@ -70,7 +84,7 @@ public class InboxController {
       model.addAttribute("count", queries.unseenCount());
       return "fragments :: newBadgeOob";
     }
-    return "redirect:/new" + ("all".equals(scope) ? "?scope=all" : "");
+    return redirect(scope, sort, type);
   }
 
   /** "Mark all seen": the properties the page showed ({@code id}), as of when it was drawn. */
@@ -79,6 +93,8 @@ public class InboxController {
       @RequestParam(name = "id", required = false) List<Long> ids,
       @RequestParam(required = false) Long asOf,
       @RequestParam(defaultValue = "interest") String scope,
+      @RequestParam(defaultValue = "newest") String sort,
+      @RequestParam(defaultValue = "all") String type,
       RedirectAttributes redirect) {
     List<Long> wanted = ids == null ? List.of() : ids.stream().limit(MAX_IDS).toList();
     int marked = queries.markProperties(wanted, instant(asOf));
@@ -88,7 +104,25 @@ public class InboxController {
             wanted.isEmpty()
                 ? "Nothing to mark."
                 : "Marked " + wanted.size() + " properties (" + marked + " listings) as seen."));
-    return "redirect:/new" + ("all".equals(scope) ? "?scope=all" : "");
+    return redirect(scope, sort, type);
+  }
+
+  /** The inbox again with its scope, sort and type (only known values; nothing is echoed). */
+  private static String redirect(String scope, String sort, String type) {
+    StringBuilder sb = new StringBuilder("redirect:/new");
+    String sep = "?";
+    if ("all".equals(scope)) {
+      sb.append(sep).append("scope=all");
+      sep = "&";
+    }
+    if (InboxQueries.SORTS.contains(sort) && !"newest".equals(sort)) {
+      sb.append(sep).append("sort=").append(sort);
+      sep = "&";
+    }
+    if (InboxQueries.typeOrNull(type) != null) {
+      sb.append(sep).append("type=").append(type);
+    }
+    return sb.toString();
   }
 
   /**

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Changes', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('changes')}"></header>
+<main>
+  <h1>Changes</h1>
+
+  <p class="muted small">Price changes, reservations, removals, sales and re-posts of listings,
+    newest first. Times are when the tracker noticed the change; a row marked <em>≈</em> was
+    reconstructed from the removal date the site gave, not from a crawl.</p>
+
+  <form class="filters" method="get" th:action="@{/changes}">
+    <fieldset class="scope">
+      <legend>Show</legend>
+      <label><input type="radio" name="scope" value="interest" th:checked="${!all}"> My interest</label>
+      <label><input type="radio" name="scope" value="all" th:checked="${all}"> All properties</label>
+    </fieldset>
+    <fieldset class="scope">
+      <legend>Type</legend>
+      <label><input type="radio" name="type" value="all" th:checked="${type == 'all'}"> All</label>
+      <label><input type="radio" name="type" value="FLAT" th:checked="${type == 'FLAT'}"> Flats</label>
+      <label><input type="radio" name="type" value="HOUSE" th:checked="${type == 'HOUSE'}"> Houses</label>
+    </fieldset>
+    <label>Period
+      <select name="days">
+        <option th:each="p : ${periods}" th:value="${p}" th:selected="${p == days}"
+                th:text="'Last ' + ${p} + ' days'">Last 7 days</option>
+      </select>
+    </label>
+    <button type="submit" class="secondary">Apply</button>
+  </form>
+
+  <p class="count"><strong th:text="${count}">0</strong>
+    <span th:text="${count == 1} ? 'change' : 'changes'">changes</span>
+    <span th:text="'in the last ' + ${days} + ' days'"></span>
+    <span th:if="${capped}">· showing the newest only</span></p>
+
+  <section th:each="day : ${byDay}" class="changes-day">
+    <h2 th:text="${day.key}">2026-12-12</h2>
+    <ul class="changes">
+      <li th:each="c : ${day.value}" class="change">
+        <th:block th:switch="${c.kind}">
+          <span th:case="'PRICE_DROP'" class="badge drop">price drop</span>
+          <span th:case="'PRICE_RISE'" class="badge warn">price rise</span>
+          <span th:case="'RESERVED'" class="badge warn">reserved</span>
+          <span th:case="'UNRESERVED'" class="badge drop">reservation ended</span>
+          <span th:case="'REMOVED'" class="badge">gone</span>
+          <span th:case="'SOLD_CONFIRMED'" class="badge ok">sold (confirmed)</span>
+          <span th:case="*" class="badge warn">relisted</span>
+        </th:block>
+        <span th:if="${c.kind == 'PRICE_DROP' or c.kind == 'PRICE_RISE'}" class="chg-price"
+              th:text="${@fmt.czk(c.oldPrice)} + ' → ' + ${@fmt.czk(c.newPrice)} + ' (' + (${c.pct > 0} ? '+' : '') + ${c.pct} + ' %)'">5 000 000 Kč → 4 500 000 Kč (−10 %)</span>
+        <span th:if="${c.probablySold}" class="badge ok">probably sold</span>
+        <span th:if="${c.expired}" class="badge">expired</span>
+        <span th:if="${c.listedElsewhere}" class="badge src">still listed elsewhere</span>
+        <a class="what" th:href="@{/property/{id}(id=${c.propertyId})}">
+          <span th:text="${@fmt.type(c.propertyType)}">Flat</span>
+          <span th:if="${c.disposition != null}" th:text="${c.disposition}">3+1</span>
+          <span th:if="${c.usableAreaM2 != null}" th:text="${@fmt.area(c.usableAreaM2)}">72 m²</span>
+        </a>
+        <span class="muted" th:text="${@fmt.place(c.city, c.district)} + ' · ' + ${@fmt.source(c.source)}">Ostrava · idnes</span>
+        <span class="muted small" th:text="${c.approximate} ? '≈' : ''"
+              th:title="${c.approximate} ? 'time reconstructed from the removal date'"></span>
+      </li>
+    </ul>
+  </section>
+  <p th:if="${count == 0}" class="empty">No changes in this period.</p>
+</main>
+</body>
+</html>

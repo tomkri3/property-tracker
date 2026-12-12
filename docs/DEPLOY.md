@@ -9,6 +9,7 @@ Needs Docker Engine 25+ and Compose 2.24+. Older versions reject `start_interval
 
 > **Linux host (e.g. a VM on a NAS):** a setup with the prebuilt image from GHCR, data directories
 > beside the clone, an update script and the data migration is in `deploy/linux-host/README.md`.
+> There, `COMPOSE_FILE` in the host's `.env` keeps a plain `docker compose` in `repo/` on the override.
 
 ## 1. Checkout and compose project name
 - The compose project is `property-tracker` unless `COMPOSE_PROJECT_NAME` is set in `.env`. Its

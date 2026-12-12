@@ -47,6 +47,16 @@ cp repo/.env.example .env && chmod 600 .env
   # TRACKER_IMAGE_TAG=latest                   # or sha-<short> to pin
   ```
   Leave `COMPOSE_PROJECT_NAME` unset. Plain HTTP on the LAN: see `docs/DEPLOY.md` section 3.
+- Make plain `docker compose` use the override too. Add this line to `.env`:
+  ```
+  COMPOSE_FILE=docker-compose.yml:deploy/linux-host/compose.override.yaml
+  ```
+  Without it, a `docker compose` run in `repo/` recreates `db` from the base file on an empty named
+  volume instead of the bind-mounted `pgdata`. Then link the file into the clone, so Compose and
+  `metabase/verify.py` (which read `repo/.env`) pick it up. `repo/.env` is git-ignored:
+  ```
+  ln -s ../.env ~/property-tracker/repo/.env
+  ```
 - Check the file (prints no values):
   ```
   cd repo
@@ -56,10 +66,13 @@ cp repo/.env.example .env && chmod 600 .env
 - The GHCR package must be public (GitHub > the package > Package settings), or run
   `docker login ghcr.io` with a read-only token on the host.
 
-Shortcut for the commands below (run from `repo/`):
+Shortcut for the commands below (run from `repo/`). With `COMPOSE_FILE` set as above, plain
+`docker compose ...` in `repo/` is equivalent, so this helper is optional:
 ```
 dc() { docker compose --env-file ../.env -f docker-compose.yml -f deploy/linux-host/compose.override.yaml "$@"; }
 ```
+When you pipe a heredoc script into `ssh host bash -s`, `docker compose exec -T` reads stdin and
+swallows the rest of the script. Add `</dev/null` to exec commands that do not need input.
 
 ## 3. First start (fresh install)
 ```
@@ -68,7 +81,8 @@ dc ps                 # wait until db, scraper, metabase are healthy (Metabase t
 dc --profile tools run --rm metabase-provision    # right away: until an admin exists anyone on the LAN can claim Metabase
 ```
 Then `docs/DEPLOY.md` section 4 steps 3-5 (`metabase/verify.py`, the one-off
-`match-properties?full=true`). Web UI `http://<HOST-IP>:28080/`, Metabase `http://<HOST-IP>:23000/`.
+`match-properties?full=true`). Run the verify script from `repo/`: `python3 -I metabase/verify.py`
+(Ubuntu has `python3`, not `python`). Web UI `http://<HOST-IP>:28080/`, Metabase `http://<HOST-IP>:23000/`.
 When moving the old data, do section 4 instead of a fresh start's data steps.
 
 ## 4. Moving the data from the old PC

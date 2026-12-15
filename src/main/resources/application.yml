@@ -177,6 +177,14 @@ tracker:
       min-land-m2: ${INTEREST_HOUSE_MIN_LAND_M2:}
     districts: ${INTEREST_DISTRICTS:}
 
+  # Extra rules of the New inbox (/new, interest scope only); unknown values are excluded.
+  inbox:
+    require-price: ${INBOX_REQUIRE_PRICE:true}
+    # Flats: the disposition must be known and its leading number >= N; empty = off
+    flat-min-rooms: ${INBOX_FLAT_MIN_ROOMS:}
+    # Towns as stored in listing.city, comma separated; empty = any town
+    cities: ${INBOX_CITIES:}
+
   # Bargain thresholds (v_bargain, R__70); written to bargain_profile on every startup.
   bargain:
     below-median-pct: ${BARGAIN_BELOW_MEDIAN_PCT:15}

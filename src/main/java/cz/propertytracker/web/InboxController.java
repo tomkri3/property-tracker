@@ -49,6 +49,7 @@ public class InboxController {
     String typeKey = InboxQueries.typeOrNull(type);
     List<InboxQueries.Row> rows = queries.inbox(all, sortKey, typeKey);
     model.addAttribute("all", all);
+    model.addAttribute("rulesLine", all ? null : queries.rules().describe());
     model.addAttribute("sort", sortKey);
     model.addAttribute("type", typeKey == null ? "all" : typeKey);
     model.addAttribute("sorts", InboxQueries.SORTS);

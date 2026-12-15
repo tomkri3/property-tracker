@@ -77,10 +77,50 @@ public class InboxQueries {
 
   private final JdbcClient jdbc;
   private final PropertyQueries properties;
+  private final InboxProperties rules;
 
-  public InboxQueries(JdbcClient jdbc, PropertyQueries properties) {
+  public InboxQueries(JdbcClient jdbc, PropertyQueries properties, InboxProperties rules) {
     this.jdbc = jdbc;
     this.properties = properties;
+    this.rules = rules;
+  }
+
+  /** The inbox rules of the configuration, for the page. */
+  public InboxProperties rules() {
+    return rules;
+  }
+
+  /**
+   * The inbox rules on the interest set ({@code v} is {@code v_interest_properties}); empty for the
+   * "all properties" scope. Unknown price, disposition (flats) or town excludes. Binds {@code
+   * requirePrice}, {@code minRooms}, {@code cities} (lower case) and {@code cityRx}.
+   */
+  private static String ruleClause(boolean all) {
+    return all
+        ? ""
+        : """
+        and (not :requirePrice or (v.best_price_czk is not null and not v.price_on_request))
+        and (v.property_type <> 'FLAT' or cast(:minRooms as int) is null
+             or (v.disposition ~ '^[0-9]+\\+'
+                 and cast(substring(v.disposition from '^[0-9]+') as int)
+                     >= cast(:minRooms as int)))
+        and (cardinality(cast(:cities as text[])) = 0
+             or lower(v.city) = any (cast(:cities as text[]))
+             or (v.city is null and exists (
+                   select 1 from listing tl
+                   where tl.property_id = v.property_id
+                     and tl.locality_text ~* any (cast(:cityRx as text[])))))
+        """;
+  }
+
+  private JdbcClient.StatementSpec bound(JdbcClient.StatementSpec spec) {
+    return spec.param("requirePrice", rules.requirePrice())
+        .param("minRooms", rules.flatMinRooms(), java.sql.Types.INTEGER)
+        .param(
+            "cities", new org.springframework.jdbc.support.SqlArrayValue("text", rules.cityNames()))
+        .param(
+            "cityRx",
+            new org.springframework.jdbc.support.SqlArrayValue("text", rules.cityPatterns()));
   }
 
   /** Sort keys of the inbox (the order-by clauses are fixed; nothing of the request is spliced). */
@@ -94,7 +134,10 @@ public class InboxQueries {
           "bargain",
               "bg.discount_pct desc nulls last, u.new_at desc nulls last, v.property_id desc");
 
-  /** The inbox, newest first: the interest set, or with {@code all} every active property. */
+  /**
+   * The inbox, newest first: the interest set (narrowed by the inbox rules), or with {@code all}
+   * every active property.
+   */
   public List<Row> inbox(boolean all) {
     return inbox(all, "newest", null);
   }
@@ -120,13 +163,14 @@ public class InboxQueries {
                 : "")
             + "where v.status = 'ACTIVE'\n"
             + "  and (cast(:type as text) is null or v.property_type = :type)\n"
+            + ruleClause(all)
             + "order by "
             + ORDER.get(key)
             + "\nlimit :limit";
     record Raw(
         PropertyRow row, Instant newAt, List<String> sources, boolean relist, boolean seen) {}
     List<Raw> raw =
-        jdbc.sql(sql)
+        bound(jdbc.sql(sql))
             .param("limit", MAX_ROWS)
             .param("type", typeOrNull(type))
             .query((rs, n) ->
@@ -153,10 +197,12 @@ public class InboxQueries {
   /** The number of properties of the interest set in the inbox: the badge of the navigation. */
   public long unseenCount() {
     try {
-      return jdbc.sql(
-              "select count(*) from v_interest_properties v join ("
-                  + UNSEEN
-                  + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'")
+      return bound(
+              jdbc.sql(
+                  "select count(*) from v_interest_properties v join ("
+                      + UNSEEN
+                      + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'\n"
+                      + ruleClause(false)))
           .query(Long.class)
           .single();
     } catch (DataAccessException e) {
@@ -172,13 +218,15 @@ public class InboxQueries {
 
   /** {@link #count(boolean)} of one type (FLAT or HOUSE; null = any). */
   public long count(boolean all, String type) {
-    return jdbc.sql(
-            "select count(*) from "
-                + view(all)
-                + " v join ("
-                + UNSEEN
-                + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'"
-                + " and (cast(:type as text) is null or v.property_type = :type)")
+    return bound(
+            jdbc.sql(
+                "select count(*) from "
+                    + view(all)
+                    + " v join ("
+                    + UNSEEN
+                    + ") u on u.property_id = v.property_id where v.status = 'ACTIVE'"
+                    + " and (cast(:type as text) is null or v.property_type = :type)\n"
+                    + ruleClause(all)))
         .param("type", typeOrNull(type))
         .query(Long.class)
         .single();

@@ -35,6 +35,7 @@ class NewInboxIT {
   @Autowired WebApplicationContext context;
   @Autowired JdbcClient jdbc;
   @Autowired InboxQueries inbox;
+  @Autowired PropertyQueries propertyQueries;
 
   MockMvc mvc;
   TestListings db;
@@ -462,7 +463,10 @@ class NewInboxIT {
   }
 
   List<Long> sorted(String sort, String type) {
-    return inbox.inbox(false, sort, type).stream().map(r -> r.property().propertyId()).toList();
+    // the inbox rules are off here: this test is about the order, including unknown prices
+    InboxQueries unruled =
+        new InboxQueries(jdbc, propertyQueries, new InboxProperties(false, null, List.of()));
+    return unruled.inbox(false, sort, type).stream().map(r -> r.property().propertyId()).toList();
   }
 
   @Test

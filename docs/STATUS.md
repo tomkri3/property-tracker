@@ -27,6 +27,12 @@ _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `pha
   (markers link to the property page; those without GPS are listed only), sort by newest / price /
   price per m² / bargain discount (`v_bargain.discount_pct`, others last), type filter; all in query
   parameters (`?scope=&sort=&type=`) and kept by Seen / Mark all seen. `/js/new-map.js`, no inline JS.
+- **New inbox rules** (branch `feature/interest-area`): on top of the interest set, `/new` (list,
+  count, nav badge) keeps only properties with a known price (`INBOX_REQUIRE_PRICE`, default true),
+  flats with at least `INBOX_FLAT_MIN_ROOMS` rooms and a known disposition, and properties in
+  `INBOX_CITIES` (city, or a whole word of a listing's locality when the city is unknown). Empty =
+  off; unknown = excluded. Only the inbox: interest views, Changes, Bargains, MCP and Metabase are
+  unchanged, and `scope=all` shows everything. The values go in the server `.env`.
 - **Changes** (`/changes`, nav "Changes"; MCP `recent_changes`): events of the last 7/14/30 days grouped
   by day: price drop / rise, reserved, reservation ended, gone ("probably sold" as on `/removed`,
   "expired"), sold (confirmed), relisted. Price events are read from `listing_price`; status events

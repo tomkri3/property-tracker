@@ -12,6 +12,9 @@
     seen</em>; it comes back when it gets another listing (a new site, a re-post). A price change
     alone does not bring it back (see <a th:href="@{/bargains}">Bargains</a>).</p>
 
+  <p class="muted small" id="inbox-rules" th:if="${rulesLine != null}"
+     th:text="'Showing: ' + ${rulesLine}">Showing: known price</p>
+
   <form class="filters" method="get" th:action="@{/new}">
     <fieldset class="scope">
       <legend>Show</legend>

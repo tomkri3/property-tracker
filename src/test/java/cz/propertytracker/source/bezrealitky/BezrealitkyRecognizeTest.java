@@ -57,7 +57,7 @@ class BezrealitkyRecognizeTest {
   @CsvSource({
     "9000033-nabidka-prodej-bytu-u-domu-ostrava, FLAT",
     "9000033-nabidka-prodej-domu-ostrava, HOUSE",
-    "9000033-nabidka-prodej-pozemku-u-domu, UNKNOWN",
+    "9000033-nabidka-prodej-pozemku-u-domu, LAND",
     "9000033-nabidka-prodej-rekreacniho-objektu-ostrava, UNKNOWN",
     "9000033-ostrava, UNKNOWN",
   })

@@ -100,7 +100,7 @@ final class SrealityCategories {
     return switch (type) {
       case FLAT -> MAIN_FLAT;
       case HOUSE -> MAIN_HOUSE;
-      case UNKNOWN -> throw new IllegalArgumentException("no sreality category for " + type);
+      case LAND, UNKNOWN -> throw new IllegalArgumentException("no sreality category for " + type);
     };
   }
 
@@ -109,7 +109,7 @@ final class SrealityCategories {
     return switch (type) {
       case FLAT -> "byt";
       case HOUSE -> "dum";
-      case UNKNOWN -> null;
+      case LAND, UNKNOWN -> null; // sreality stays disabled and is not crawled for plots
     };
   }
 

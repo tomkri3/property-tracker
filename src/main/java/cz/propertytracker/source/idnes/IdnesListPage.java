@@ -6,6 +6,7 @@ import cz.propertytracker.source.PropertyType;
 import cz.propertytracker.source.SellerKind;
 import cz.propertytracker.source.common.AgencyNames;
 import cz.propertytracker.source.common.Dispositions;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.net.URI;
 import java.util.ArrayList;
@@ -109,7 +110,7 @@ record IdnesListPage(Integer siteTotal, boolean hasNext, List<Card> cards, int p
     ListingSummary.Builder b =
         ListingSummary.builder(id, IdnesFields.publicUrl(uri), type)
             .title(IdnesFields.title(rawTitle))
-            .usableAreaM2(IdnesFields.usableArea(rawTitle))
+            .usableAreaM2(type == PropertyType.LAND ? null : IdnesFields.usableArea(rawTitle))
             .locality(IdnesFields.locality(text(item.selectFirst("p.c-products__info")), "MSK"))
             .price(IdnesFields.price(text(item.selectFirst("p.c-products__price strong"))))
             .state(reserved ? ListingState.RESERVED : ListingState.ACTIVE)
@@ -119,6 +120,13 @@ record IdnesListPage(Integer siteTotal, boolean hasNext, List<Card> cards, int p
             .sourceCreatedAt(IdnesFields.createdAt(id));
     if (type == PropertyType.FLAT) {
       b.disposition(Dispositions.find(rawTitle).orElse(null));
+    } else if (type == PropertyType.LAND) {
+      // the list is the site's building-plot category; a card that names another kind is marked
+      b.landAreaM2(IdnesFields.plotArea(rawTitle));
+      b.subtype(
+          LandKinds.classify(rawTitle) == LandKinds.Kind.OTHER
+              ? LandKinds.SUBTYPE_OTHER
+              : LandKinds.SUBTYPE_BUILDING);
     } else {
       b.landAreaM2(IdnesFields.landArea(rawTitle));
       if (IdnesFields.isChata(rawTitle)) {

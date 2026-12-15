@@ -48,7 +48,7 @@ class TrackerPropertiesBindingTest {
       assertThat(p.source("idnes").requestCap()).isEqualTo(600);
       assertThat(p.source("bezrealitky").requestCap()).isEqualTo(50);
       assertThat(p.source("remax").requestCap()).isEqualTo(100);
-      assertThat(p.source("bazos").requestCap()).isEqualTo(600);
+      assertThat(p.source("bazos").requestCap()).isEqualTo(1200);
       assertThat(p.source("sreality").requestCap()).isEqualTo(20);
       assertThat(p.source("idnes").baseUrl()).hasHost("reality.idnes.cz");
       assertThat(p.source("idnes").maxPages()).isNull();
@@ -95,7 +95,7 @@ class TrackerPropertiesBindingTest {
         .run(ctx -> {
           TrackerProperties p = ctx.getBean(TrackerProperties.class);
           assertThat(p.source("idnes").requestCap()).isEqualTo(3500);
-          assertThat(p.source("bazos").requestCap()).isEqualTo(600);
+          assertThat(p.source("bazos").requestCap()).isEqualTo(1200);
           assertThat(p.crawl().scheduleEnabled()).isFalse();
           assertThat(p.source("idnes").schedule().getFirst().cron()).isEqualTo("0 0 * * * *");
           assertThat(p.interest().flat().maxPriceCzk()).isNull();

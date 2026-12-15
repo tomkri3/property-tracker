@@ -87,3 +87,19 @@ free-text extraction of disposition, floor area and land area from "title | snip
 The rows keep the edge cases of the original set: dot and comma decimals, `㎡`, `m’`, `1000m2`, `2 + 1`, `2+KK`,
 `4+2`, `6+2`, a six-digit agency number at the end of a title (must not become an area), a truncated
 "s pozemkem 14" (must not become a land area), and an agency reference "ev.č." in the snippet.
+
+## Land fixtures (PR A, probe 2026-12-15)
+
+Built from three live responses (one request each; the category path `/prodam/pozemek/` takes no query) as
+**synthetic pages in the site's markup**: PSČ and okres of every card kept, everything else invented or mapped: ad IDs
+`9000010NN`, slug `ukazka.php`, titles and snippets invented (kind words and area kept), prices x 0.95 to 1.05 rounded to
+10 000, plot areas x 0.97 to 1.03, the map link's point rounded to 2 decimals + 0.003, seller label `Prodejce` with
+synthetic user and phone IDs, images `https://example.invalid/img/N.jpg`, no scripts.
+
+| Fixture | Status | Notes |
+|---|---|---|
+| `list_pozemek_o0.html + .headers` | 200 OK | `/prodam/pozemek/`: "Zobrazeno 1-40 inzerátů z 13 629" (national), 40 cards, 2 in MSK: `900001040` (735 42, Karviná) "Prodej stavebního pozemku 1 022 m², Těrlicko", 1 930 000 Kč, and `900001022` (739 61, Frýdek - Místek) "Investiční pozemek 31 806 m² – Třinec", 4 700 000 Kč. The card has no area field: the area is in the title or snippet |
+| `detail_land_stavebni.html + .headers` | 200 OK | `900001040`, breadcrumb Reality > Pozemky (`/prodam/pozemek/`), description "stavební pozemek o rozloze 1022 m²" |
+| `detail_land_investicni.html + .headers` | 200 OK | `900001022`, 31 806 m², the title does not name the plot kind (subtype stays null) |
+
+The detail breadcrumb category is `/prodam/pozemek/` (LAND).

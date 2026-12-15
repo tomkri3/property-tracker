@@ -64,11 +64,13 @@ public class RemaxAdapter implements SourceAdapter {
 
   public static final Partition FLATS = new Partition(OfferType.SALE, PropertyType.FLAT, "MSK");
   public static final Partition HOUSES = new Partition(OfferType.SALE, PropertyType.HOUSE, "MSK");
+  public static final Partition LANDS = new Partition(OfferType.SALE, PropertyType.LAND, "MSK");
 
   private static final Map<Partition, String> LIST_PATHS =
       Map.of(
           FLATS, "/reality/byty/prodej/moravskoslezky-kraj/",
-          HOUSES, "/reality/domy-a-vily/prodej/moravskoslezky-kraj/");
+          HOUSES, "/reality/domy-a-vily/prodej/moravskoslezky-kraj/",
+          LANDS, "/reality/pozemky/prodej/moravskoslezky-kraj/");
 
   /** Query parameter that hides reserved listings (RECONCILE). */
   static final String HIDE_RESERVED = "reserved";
@@ -107,10 +109,10 @@ public class RemaxAdapter implements SourceAdapter {
     return Set.of(HOST);
   }
 
-  /** Flats, then houses. The detail queue takes the partitions in turns, whatever this order. */
+  /** Flats, houses, then plots. The detail queue takes the partitions in turns. */
   @Override
   public List<Partition> partitions() {
-    return List.of(FLATS, HOUSES);
+    return List.of(FLATS, HOUSES, LANDS);
   }
 
   @Override
@@ -327,10 +329,10 @@ public class RemaxAdapter implements SourceAdapter {
 
   /**
    * {@code https://www.remax-czech.cz/reality/detail/<id>[/<slug>]} → the listing; the type hint
-   * comes from the slug ({@code prodej-bytu-…} → FLAT, {@code prodej-domu-…} → HOUSE). The
-   * canonical URL is https on {@code www.remax-czech.cz}, without query or fragment: {@code
-   * /reality/detail/<id>/<slug>} (as the site links it, no trailing slash), or {@code
-   * /reality/detail/<id>/} without a slug.
+   * comes from the slug ({@code prodej-bytu-…} → FLAT, {@code prodej-domu-…} → HOUSE, {@code
+   * prodej-pozemku-…} → LAND). The canonical URL is https on {@code www.remax-czech.cz}, without
+   * query or fragment: {@code /reality/detail/<id>/<slug>} (as the site links it, no trailing
+   * slash), or {@code /reality/detail/<id>/} without a slug.
    */
   @Override
   public BuildingFeatures buildingFeatures(String payloadJson, String title, String description) {

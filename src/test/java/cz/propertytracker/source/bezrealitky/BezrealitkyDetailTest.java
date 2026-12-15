@@ -306,13 +306,13 @@ class BezrealitkyDetailTest {
   }
 
   @Test
-  void anInactiveAdvertIsAnErrorNotARemoval() {
+  void anInactiveAdvertIsARemoval() {
     String inactive =
         FixtureLoader.text("bezrealitky", "detail_9000033.html")
             .replace("\"active\":true", "\"active\":false");
     http.on(OSTRAVA_URL, uri -> page(uri, 200, inactive));
     assertThat(fetch("9000033", OSTRAVA_URL, PropertyType.FLAT))
-        .isInstanceOf(DetailResult.Error.class);
+        .isEqualTo(new DetailResult.Inactive(null, RemovalEvidence.BEZREALITKY_INACTIVE));
   }
 
   @Test

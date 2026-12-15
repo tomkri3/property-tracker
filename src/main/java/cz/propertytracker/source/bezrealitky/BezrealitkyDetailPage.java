@@ -11,13 +11,17 @@ import cz.propertytracker.source.ListingRef;
 import cz.propertytracker.source.ListingSummary;
 import cz.propertytracker.source.Locality;
 import cz.propertytracker.source.PropertyType;
+import cz.propertytracker.source.RemovalEvidence;
 import cz.propertytracker.source.common.Districts;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.SaleOffer;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -102,6 +106,8 @@ final class BezrealitkyDetailPage {
   static final List<String> PAYLOAD_TIMES =
       List.of("datePosted", "availableFrom", "timeDeactivated");
 
+  private static final ZoneId PRAGUE = ZoneId.of("Europe/Prague");
+
   private BezrealitkyDetailPage() {}
 
   /** True if the page is the site's "Inzerát nenalezen" page ({@code page = "/_error"}). */
@@ -130,10 +136,9 @@ final class BezrealitkyDetailPage {
     Boolean active = bool(advert, "active");
     Boolean archived = bool(advert, "archived");
     if (Boolean.FALSE.equals(active) || Boolean.TRUE.equals(archived)) {
-      // no RemovalEvidence value fits a page that is still served (CCR in the package report);
-      // removed adverts answer 404, which is NotFound
-      return new DetailResult.Error(
-          "advert not active (active=" + active + ", archived=" + archived + ")", 200);
+      // a removed advert can still answer 200 with active=false (or archived=true); the page may
+      // carry the deactivation time
+      return new DetailResult.Inactive(deactivatedOn(advert), RemovalEvidence.BEZREALITKY_INACTIVE);
     }
     String offer = text(advert, "offerType");
     if (offer != null && !offer.equalsIgnoreCase(BezrealitkyAdapter.SALE_OFFER)) {
@@ -143,6 +148,19 @@ final class BezrealitkyDetailPage {
       return new DetailResult.Active(detail(data, advert, ref));
     } catch (RuntimeException e) {
       return new DetailResult.Error("detail parse failed: " + e.getMessage(), 200);
+    }
+  }
+
+  /** The day (Europe/Prague) of {@code Advert.timeDeactivated}, or null if the page has none. */
+  private static LocalDate deactivatedOn(JsonNode advert) {
+    BigDecimal seconds = BezrealitkyNextData.decimal(advert, "timeDeactivated");
+    if (seconds == null || seconds.signum() <= 0) {
+      return null;
+    }
+    try {
+      return Instant.ofEpochSecond(seconds.longValueExact()).atZone(PRAGUE).toLocalDate();
+    } catch (ArithmeticException | DateTimeException e) {
+      return null;
     }
   }
 
@@ -160,10 +178,14 @@ final class BezrealitkyDetailPage {
     PropertyType type = BezrealitkyFields.type(text(advert, "estateType"), ref.type());
     List<JsonNode> regions = data.resolveAll(byPrefix(advert, "regionTree("));
     String address = BezrealitkyFields.address(advert);
-    ListingSummary fields =
-        BezrealitkyFields.summary(advert, type, null)
-            .locality(locality(advert, address, regions))
-            .build();
+    ListingSummary.Builder fieldsBuilder =
+        BezrealitkyFields.summary(advert, type, null).locality(locality(advert, address, regions));
+    if (type == PropertyType.LAND) {
+      String landType = text(advert, "landType"); // ZAHRADA, LOUKA, ... (UNDEFINED on lists)
+      fieldsBuilder.subtype(
+          LandKinds.classify(landType == null ? null : landType.replace('_', ' ')).subtype());
+    }
+    ListingSummary fields = fieldsBuilder.build();
     String canonical = fields.url();
     String description = description(advert);
     String payload = payload(advert, address, regions);

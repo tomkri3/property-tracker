@@ -42,7 +42,9 @@ import org.springframework.stereotype.Component;
  *       GraphQL API is never used. Paging stops at ceil(totalCount / 15) of the latest page. A page
  *       past the end answers 307 to the last page: the landing page is parsed and paging stops.
  *   <li><b>Import types</b> {@code OHNEMAKLER} and {@code INVESTUJ_DO_POLE} are scanned (they are
- *       in the total) but never emitted.
+ *       in the total) but never emitted. Almost every plot of the land list is an {@code
+ *       INVESTUJ_DO_POLE} import (field investment offers), so few plots are stored. The list cards
+ *       carry no plot kind ({@code landType} is UNDEFINED there); a detail page has it.
  *   <li><b>Details</b> {@code /nemovitosti-byty-domy/<id>-<slug>}; a bare ID answers 308 to the
  *       slug URL. A removed (or unknown) advert answers 404 with the Next.js {@code /_error} page:
  *       {@link DetailResult.NotFound}.
@@ -59,6 +61,7 @@ public class BezrealitkyAdapter implements SourceAdapter {
 
   public static final Partition FLATS = new Partition(OfferType.SALE, PropertyType.FLAT, "MSK");
   public static final Partition HOUSES = new Partition(OfferType.SALE, PropertyType.HOUSE, "MSK");
+  public static final Partition LANDS = new Partition(OfferType.SALE, PropertyType.LAND, "MSK");
 
   /** Adverts per list page (the query's {@code limit}); used when a page does not say. */
   static final int PAGE_SIZE = 15;
@@ -66,10 +69,12 @@ public class BezrealitkyAdapter implements SourceAdapter {
   private static final Map<Partition, String> LIST_PATHS =
       Map.of(
           FLATS, "/vypis/nabidka-prodej/byt/moravskoslezsky-kraj",
-          HOUSES, "/vypis/nabidka-prodej/dum/moravskoslezsky-kraj");
+          HOUSES, "/vypis/nabidka-prodej/dum/moravskoslezsky-kraj",
+          LANDS, "/vypis/nabidka-prodej/pozemek/moravskoslezsky-kraj");
 
   /** The estate type each partition's list query must ask for. */
-  private static final Map<Partition, String> ESTATE_TYPES = Map.of(FLATS, "BYT", HOUSES, "DUM");
+  private static final Map<Partition, String> ESTATE_TYPES =
+      Map.of(FLATS, "BYT", HOUSES, "DUM", LANDS, "POZEMEK");
 
   /** The list query's {@code offerType} of a sale. */
   static final String SALE_OFFER = "PRODEJ";
@@ -112,10 +117,12 @@ public class BezrealitkyAdapter implements SourceAdapter {
     return Set.of(HOST);
   }
 
-  /** Flats, then houses. The detail queue takes the partitions in turns, whatever this order. */
+  /**
+   * Flats, houses, then plots. The detail queue takes the partitions in turns, whatever this order.
+   */
   @Override
   public List<Partition> partitions() {
-    return List.of(FLATS, HOUSES);
+    return List.of(FLATS, HOUSES, LANDS);
   }
 
   @Override
@@ -326,8 +333,8 @@ public class BezrealitkyAdapter implements SourceAdapter {
   /**
    * {@code https://www.bezrealitky.cz/nemovitosti-byty-domy/<id>-<slug>} or the bare {@code <id>} →
    * the advert. The type hint is the estate word after the offer in the slug ({@code
-   * nabidka-prodej-bytu-…} → FLAT, {@code …-domu-…} → HOUSE), else UNKNOWN. The canonical URL is
-   * https on www, without query, fragment or trailing slash.
+   * nabidka-prodej-bytu-…} → FLAT, {@code …-domu-…} → HOUSE, {@code …-pozemku-…} → LAND), else
+   * UNKNOWN. The canonical URL is https on www, without query, fragment or trailing slash.
    */
   @Override
   public BuildingFeatures buildingFeatures(String payloadJson, String title, String description) {
@@ -366,7 +373,10 @@ public class BezrealitkyAdapter implements SourceAdapter {
             typeHint(slug)));
   }
 
-  /** The estate word after the offer word of a slug: "bytu"/"byt" → FLAT, "domu"/"dum" → HOUSE. */
+  /**
+   * The estate word after the offer word of a slug: "bytu"/"byt" → FLAT, "domu"/"dum" → HOUSE,
+   * "pozemku"/"pozemek" → LAND.
+   */
   static PropertyType typeHint(String slug) {
     if (slug == null) {
       return PropertyType.UNKNOWN;
@@ -378,6 +388,7 @@ public class BezrealitkyAdapter implements SourceAdapter {
         return switch (words.get(i + 1)) {
           case "byt", "bytu" -> PropertyType.FLAT;
           case "dum", "domu" -> PropertyType.HOUSE;
+          case "pozemek", "pozemku" -> PropertyType.LAND;
           default -> PropertyType.UNKNOWN;
         };
       }

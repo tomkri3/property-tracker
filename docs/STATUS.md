@@ -2,6 +2,25 @@
 
 _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `phase-1` (local only, nothing pushed), tags `p1-integrated`, `p1-fixed`, `p1-fix-c`, `p1-fix-d`, `p2-integrated` and `p2-fixed`._
 
+## Phase 4, step A: building plots are collected (branch `feature/land-crawl`, not merged or deployed)
+- **What:** `PropertyType.LAND` and a `SALE/LAND/MSK` partition on idnes (the site's building-plot
+  category), bezrealitky, RE/MAX and bazos (the national list, filtered to MSK by PSČ, 40 a page, so
+  about 340 more requests a day; bazos' request cap goes from 600 to 1200). The plot kind is in
+  `listing.subtype`: `stavebni` (building plot), `ostatni` (the text says another kind) or empty
+  (not told / ambiguous); plot area in `land_area_m2`. Rules and fields: `docs/CONTRACTS.md` §5.8.
+- **Not used yet:** there is no LAND interest profile, and the property, interest and inbox views
+  leave out everything that is not a flat or a house, so plots are absent from the web pages, the
+  "New" inbox, the interest set and the bargains. They are stored (`listing`, `crawl_run` rows
+  `SALE/LAND/MSK`) and visible in the Metabase reporting views that do not filter by type
+  (`v_rpt_listings`, `v_rpt_price_*`, `v_rpt_listing_points`) until step B (interest profile, "New"
+  baseline, matching, bargains, web, MCP, Metabase) uses them. In the detail queue plots wait behind
+  all flats and houses.
+- **bezrealitky fix:** an advert that answers 200 with `active=false` is now a removal
+  (`removal_evidence = bezrealitky_inactive`, dated by the page when it says so), not an error.
+- **Migration:** `V13__land.sql` (partition, type and profile CHECKs). The 2026-12-15 probe: idnes
+  1,008 building plots (41 pages), bezrealitky 82 plots (6 pages, 14 of 15 on page 1 are
+  `INVESTUJ_DO_POLE` imports and stay excluded), RE/MAX 97 (5 pages), bazos 13,629 nationwide.
+
 ## Phase 3: "New" inbox and bargains (branch `feature/new-and-bargains`, not merged or deployed)
 - **New** (`/new`, nav badge): properties with a listing first seen after you last looked; "Seen",
   "Mark all seen" or opening a listing through `/go/{listingId}` (302 to the stored URL only) clears

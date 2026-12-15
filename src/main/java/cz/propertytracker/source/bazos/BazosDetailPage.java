@@ -11,6 +11,7 @@ import cz.propertytracker.source.PropertyType;
 import cz.propertytracker.source.RemovalEvidence;
 import cz.propertytracker.source.SellerKind;
 import cz.propertytracker.source.common.BuildingFeatureExtractor;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.SaleOffer;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.net.URI;
@@ -125,7 +126,11 @@ final class BazosDetailPage {
         seller == null
             ? BazosSeller.classify(null, classified, agencyRef)
             : seller.kind(classified, agencyRef);
-    BazosText.Extracted x = BazosText.extract(rawTitle, oneLine, type == PropertyType.HOUSE);
+    boolean plot = type == PropertyType.LAND;
+    BazosText.Extracted x =
+        plot
+            ? new BazosText.Extracted(null, null, BazosText.plotArea(rawTitle, oneLine))
+            : BazosText.extract(rawTitle, oneLine, type == PropertyType.HOUSE);
     String groupId = seller == null ? null : seller.groupId();
 
     Instant lastModified = httpDate(r.header("Last-Modified").orElse(null));
@@ -136,6 +141,7 @@ final class BazosDetailPage {
     ListingSummary fields =
         ListingSummary.builder(id, url, type)
             .title(redact.apply(rawTitle))
+            .subtype(plot ? LandKinds.classify(rawTitle).subtype() : null)
             .disposition(x.disposition())
             .usableAreaM2(x.usableAreaM2())
             .landAreaM2(x.landAreaM2())

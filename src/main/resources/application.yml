@@ -141,7 +141,9 @@ tracker:
     bazos:
       enabled: ${SOURCES_BAZOS_ENABLED:true}
       base-url: https://reality.bazos.cz
-      request-cap: ${SOURCES_BAZOS_REQUEST_CAP:600}
+      # the lists are national (robots forbids the region filter): flats ~230 + houses ~205 + plots
+      # ~340 pages a FULL run, plus the detail queue, so 1200 (it was 600 before the plots)
+      request-cap: ${SOURCES_BAZOS_REQUEST_CAP:1200}
       # one FULL sweep a day (no NEWEST runs since the daily schedule)
       schedule:
         - cron: ${tracker.crawl.cron}

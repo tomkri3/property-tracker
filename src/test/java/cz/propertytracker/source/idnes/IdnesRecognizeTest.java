@@ -42,11 +42,21 @@ class IdnesRecognizeTest {
   }
 
   @Test
-  void anotherCategoryHasNoTypeHint() {
+  void aPlotUrlIsLand() {
     assertThat(
             adapter.recognize(
                 URI.create(
                     "https://reality.idnes.cz/detail/prodej/pozemek/hlucin/6a4e387daaaa000000000038/")))
+        .map(UrlMatch::typeHint)
+        .contains(PropertyType.LAND);
+  }
+
+  @Test
+  void anotherCategoryHasNoTypeHint() {
+    assertThat(
+            adapter.recognize(
+                URI.create(
+                    "https://reality.idnes.cz/detail/prodej/komercni/hlucin/6a4e387daaaa000000000038/")))
         .map(UrlMatch::typeHint)
         .contains(PropertyType.UNKNOWN);
   }

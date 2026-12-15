@@ -20,6 +20,11 @@ public final class RemovalEvidence {
   /** RE/MAX "Prodáno" badge on the card or detail page. */
   public static final String REMAX_SOLD_BADGE = "remax_sold_badge";
 
+  /**
+   * bezrealitky detail still answers 200 but the advert has {@code active=false} or is archived.
+   */
+  public static final String BEZREALITKY_INACTIVE = "bezrealitky_inactive";
+
   /** Removed at or after the source's own expiry ({@code expires_at}); not a probable sale. */
   public static final String EXPIRED = "expired";
 

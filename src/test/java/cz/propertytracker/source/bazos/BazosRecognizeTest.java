@@ -62,7 +62,7 @@ class BazosRecognizeTest {
     "chalupa-v-beskydech.php, HOUSE",
     "byt-v-rodinnem-dome-ale-taky-prodej-domu-2-1-vzorova-52.php, UNKNOWN",
     "prodej-3kk-ostrava.php, UNKNOWN",
-    "pozemek-hlucin.php, UNKNOWN",
+    "pozemek-hlucin.php, LAND",
   })
   void theTypeHintOnlyWhenTheSlugIsObvious(String slug, PropertyType hint) {
     assertThat(adapter.recognize(URI.create("https://reality.bazos.cz/inzerat/1/" + slug)))

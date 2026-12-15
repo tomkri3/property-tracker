@@ -83,3 +83,24 @@ First advert of `list_byt_msk_p1.html`:
   "v 6. patře", so etage looks like the "patro" count (ground floor = 0), not NP. Unconfirmed: only two samples.
 - `datePosted` exists only on details and is a re-publish time.
 - The 404 page has `__NEXT_DATA__.page = "/_error"` and `pageProps.statusCode = 404`; identical for removed and never-existing IDs.
+
+## Land fixtures (PR A, probe 2026-12-15)
+
+Rebuilt from three live responses (one request each) in the reduced form of the other fixtures: one
+`__NEXT_DATA__`, only the fields the adapter reads, synthetic IDs `9000101` to `9000115`, slugs
+`<id>-nabidka-prodej-pozemku[-<city>]` (the city part is a municipality), prices x 0.95 to 1.05 rounded to
+10 000, plot areas x 0.97 to 1.03, GPS rounded to 2 decimals + 0.003, descriptions invented. `landType`,
+`type` (import type) and the address without a street keep their live values. `detail_land_inactive` is
+**derived**: `detail_land_meadow` with `active=false` and `timeDeactivated=1796000000` (2026-11-30
+Europe/Prague), the form the site serves a removed advert in.
+
+| Fixture | Status | Notes |
+|---|---|---|
+| `list_pozemek_msk_p1.html + .headers` | 200 OK | `/vypis/nabidka-prodej/pozemek/moravskoslezsky-kraj`: `estateType ["POZEMEK"]`, limit 15, `totalCount` 82 (6 pages), 15 cards; 14 are `type INVESTUJ_DO_POLE` (excluded, as for flats and houses), 1 is `UNDEFINED` (`9000104`); every card has `landType UNDEFINED` and `surfaceLand` |
+| `detail_land_garden.html + .headers` | 200 OK | `9000114`, Orlová, `landType ZAHRADA`, `surfaceLand` 431, 51 000 Kč, `type INVESTUJ_DO_POLE`; detail subtype `ostatni` |
+| `detail_land_meadow.html + .headers` | 200 OK | `9000104`, Město Albrechtice, `landType LOUKA`, 5 669 m², 310 000 Kč, `type UNDEFINED`; detail subtype `ostatni` |
+| `detail_land_inactive.html + .headers` | 200 OK | derived (see above): `DetailResult.Inactive(2026-11-30, bezrealitky_inactive)` |
+
+`landType` values seen: `UNDEFINED` (lists), `ZAHRADA`, `LOUKA`. The value for a building plot was not seen in the
+probe; the adapter reads any `landType` that says stavební / parcela / pozemek k bydlení as `stavebni` (tested with a
+synthetic `STAVEBNI_PARCELA`). Plot area is `surfaceLand` (`surface` is 0).

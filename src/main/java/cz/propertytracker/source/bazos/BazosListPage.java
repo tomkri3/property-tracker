@@ -4,6 +4,7 @@ import cz.propertytracker.geo.PostcodeRegistry;
 import cz.propertytracker.source.ListingSummary;
 import cz.propertytracker.source.PropertyType;
 import cz.propertytracker.source.SellerKind;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.net.URI;
 import java.time.LocalDate;
@@ -144,12 +145,17 @@ record BazosListPage(Integer siteTotal, Integer rangeStart, List<Card> cards, in
         seller == null
             ? BazosSeller.classify(null, classified, agencyRef)
             : seller.kind(classified, agencyRef);
-    BazosText.Extracted x = BazosText.extract(rawTitle, rawSnippet, type == PropertyType.HOUSE);
+    boolean plot = type == PropertyType.LAND;
+    BazosText.Extracted x =
+        plot
+            ? new BazosText.Extracted(null, null, BazosText.plotArea(rawTitle, rawSnippet))
+            : BazosText.extract(rawTitle, rawSnippet, type == PropertyType.HOUSE);
     String groupId = seller == null ? null : seller.groupId();
 
     ListingSummary summary =
         ListingSummary.builder(id, BazosFields.publicUrl(path), type)
             .title(redact.apply(rawTitle))
+            .subtype(plot ? LandKinds.classify(rawTitle).subtype() : null)
             .disposition(x.disposition())
             .usableAreaM2(x.usableAreaM2())
             .landAreaM2(x.landAreaM2())

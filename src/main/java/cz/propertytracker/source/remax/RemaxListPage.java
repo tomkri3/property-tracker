@@ -6,6 +6,7 @@ import cz.propertytracker.source.Locality;
 import cz.propertytracker.source.PropertyType;
 import cz.propertytracker.source.SellerKind;
 import cz.propertytracker.source.common.Dispositions;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.net.URI;
 import java.util.ArrayList;
@@ -132,7 +133,7 @@ record RemaxListPage(
     ListingSummary.Builder b =
         ListingSummary.builder(id, RemaxFields.publicUrl(uri), type)
             .title(title)
-            .usableAreaM2(RemaxFields.usableArea(title))
+            .usableAreaM2(type == PropertyType.LAND ? null : RemaxFields.usableArea(title))
             .locality(
                 new Locality(
                     info == null ? null : text(info.selectFirst("p")),
@@ -149,6 +150,10 @@ record RemaxListPage(
             .sellerKind(SellerKind.AGENCY);
     if (type == PropertyType.FLAT) {
       b.disposition(Dispositions.find(title).orElse(null));
+    } else if (type == PropertyType.LAND) {
+      // "Prodej pozemku 1500 m², Obec": the kind is only named when it is not the default
+      b.landAreaM2(RemaxFields.usableArea(title));
+      b.subtype(LandKinds.classify(title).subtype());
     }
     return new Card(id, sold, b.build());
   }

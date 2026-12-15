@@ -361,7 +361,8 @@ class BezrealitkyCrawlTest {
     FakeHttpSession http = new FakeHttpSession();
     assertThat(adapter.modes()).containsExactly(CrawlMode.FULL);
     assertThat(adapter.partitions())
-        .containsExactly(BezrealitkyAdapter.FLATS, BezrealitkyAdapter.HOUSES);
+        .containsExactly(
+            BezrealitkyAdapter.FLATS, BezrealitkyAdapter.HOUSES, BezrealitkyAdapter.LANDS);
     assertThat(adapter.code()).isEqualTo("bezrealitky");
     assertThat(adapter.hosts()).containsExactly("www.bezrealitky.cz");
     assertThatThrownBy(() ->

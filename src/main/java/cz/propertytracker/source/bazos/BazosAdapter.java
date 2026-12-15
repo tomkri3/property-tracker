@@ -34,16 +34,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * reality.bazos.cz (docs/PLAN.md §10.4): sale of flats and houses, filtered to Moravskoslezský kraj
- * by PSČ ({@link PostcodeRegistry}); FULL and NEWEST modes.
+ * reality.bazos.cz (docs/PLAN.md §10.4): sale of flats, houses and plots, filtered to
+ * Moravskoslezský kraj by PSČ ({@link PostcodeRegistry}); FULL and NEWEST modes.
  *
  * <ul>
- *   <li><b>Lists</b> {@code /prodam/byt|dum/} and {@code /prodam/byt|dum/<offset>/} (offsets 40,
- *       80, …; 40 cards per page). Only these plain category paths: robots.txt disallows the search
- *       and filter parameters, so the lists cover <b>the whole country</b> and {@code siteTotal} is
- *       the national total of the header. Order: the active TOP (paid) ads first, about 5–8 pages,
- *       then everything else newest first. Paging stops on a page with 0 cards, a 404 (past the
- *       end), or when the next offset reaches the header total.
+ *   <li><b>Lists</b> {@code /prodam/byt|dum|pozemek/} and {@code /prodam/byt|dum|pozemek/<offset>/}
+ *       (offsets 40, 80, …; 40 cards per page). Only these plain category paths: robots.txt
+ *       disallows the search and filter parameters, so the lists cover <b>the whole country</b> and
+ *       {@code siteTotal} is the national total of the header. Order: the active TOP (paid) ads
+ *       first, about 5–8 pages, then everything else newest first. Paging stops on a page with 0
+ *       cards, a 404 (past the end), or when the next offset reaches the header total.
  *   <li><b>FULL</b> pages through everything; {@code itemsScanned} counts every distinct card
  *       nationally, so the completeness check compares it with the national total. Only MSK cards
  *       go to the sink.
@@ -71,6 +71,7 @@ public class BazosAdapter implements SourceAdapter {
 
   public static final Partition FLATS = new Partition(OfferType.SALE, PropertyType.FLAT, "MSK");
   public static final Partition HOUSES = new Partition(OfferType.SALE, PropertyType.HOUSE, "MSK");
+  public static final Partition LANDS = new Partition(OfferType.SALE, PropertyType.LAND, "MSK");
 
   /** Cards per list page; offsets step by this. */
   static final int PAGE_SIZE = 40;
@@ -82,7 +83,7 @@ public class BazosAdapter implements SourceAdapter {
   static final int DEFAULT_NEWEST_MAX_PAGES = 25;
 
   private static final Map<Partition, String> LIST_PATHS =
-      Map.of(FLATS, "/prodam/byt/", HOUSES, "/prodam/dum/");
+      Map.of(FLATS, "/prodam/byt/", HOUSES, "/prodam/dum/", LANDS, "/prodam/pozemek/");
 
   private static final Logger log = LoggerFactory.getLogger(BazosAdapter.class);
 
@@ -123,10 +124,10 @@ public class BazosAdapter implements SourceAdapter {
     return Set.of(HOST);
   }
 
-  /** Flats, then houses. The detail queue takes the partitions in turns, whatever this order. */
+  /** Flats, houses, then plots. The detail queue takes the partitions in turns. */
   @Override
   public List<Partition> partitions() {
-    return List.of(FLATS, HOUSES);
+    return List.of(FLATS, HOUSES, LANDS);
   }
 
   @Override
@@ -341,8 +342,8 @@ public class BazosAdapter implements SourceAdapter {
 
   /**
    * {@code https://reality.bazos.cz/inzerat/<id>/<slug>.php} → the ad. The canonical URL is https,
-   * without query or fragment; the type hint is FLAT or HOUSE only when the slug makes it obvious
-   * ("prodej-bytu-…", "rodinny-dum-…"), else UNKNOWN.
+   * without query or fragment; the type hint is FLAT, HOUSE or LAND only when the slug makes it
+   * obvious ("prodej-bytu-…", "rodinny-dum-…", "stavebni-pozemek-…"), else UNKNOWN.
    */
   @Override
   public BuildingFeatures buildingFeatures(String payloadJson, String title, String description) {

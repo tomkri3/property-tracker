@@ -31,6 +31,16 @@ final class IdnesFields {
   static final Pattern DETAIL_PATH =
       Pattern.compile("/detail/((?:[^/?#]+/)*?)([0-9a-fA-F]{24})/?", Pattern.CASE_INSENSITIVE);
 
+  /** Plot area of a land title: "prodej stavebního pozemku 1 081 m²". */
+  static BigDecimal plotArea(String title) {
+    String s = TextNormalizer.normalizeToNull(title);
+    if (s == null) {
+      return null;
+    }
+    Matcher m = AREA.matcher(s);
+    return m.find() ? land(number(m.group(1), m.group(2))) : null;
+  }
+
   /** "Chata nebo chalupa", the idnes sub-type behind "chaty/chalupy" titles. */
   static final String SUBTYPE_CHATA = "Chata nebo chalupa";
 

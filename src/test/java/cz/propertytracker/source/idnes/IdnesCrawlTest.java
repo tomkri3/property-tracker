@@ -264,7 +264,8 @@ class IdnesCrawlTest {
   void onlyFullModeAndItsOwnPartitions() {
     FakeHttpSession http = new FakeHttpSession();
     assertThat(adapter.modes()).containsExactly(CrawlMode.FULL);
-    assertThat(adapter.partitions()).containsExactly(IdnesAdapter.FLATS, IdnesAdapter.HOUSES);
+    assertThat(adapter.partitions())
+        .containsExactly(IdnesAdapter.FLATS, IdnesAdapter.HOUSES, IdnesAdapter.LANDS);
     assertThat(adapter.code()).isEqualTo("idnes");
     assertThat(adapter.hosts()).containsExactly("reality.idnes.cz");
     assertThatThrownBy(() ->

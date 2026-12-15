@@ -432,7 +432,8 @@ class BazosCrawlTest {
     assertThat(adapter.code()).isEqualTo("bazos");
     assertThat(adapter.hosts()).containsExactly("reality.bazos.cz");
     assertThat(adapter.modes()).containsExactlyInAnyOrder(CrawlMode.FULL, CrawlMode.NEWEST);
-    assertThat(adapter.partitions()).containsExactly(BazosAdapter.FLATS, BazosAdapter.HOUSES);
+    assertThat(adapter.partitions())
+        .containsExactly(BazosAdapter.FLATS, BazosAdapter.HOUSES, BazosAdapter.LANDS);
     assertThat(BazosAdapter.FLATS.key()).isEqualTo("SALE/FLAT/MSK");
     assertThat(BazosAdapter.HOUSES.key()).isEqualTo("SALE/HOUSE/MSK");
     assertThatThrownBy(() -> crawl(CrawlMode.RECONCILE, http, sink))

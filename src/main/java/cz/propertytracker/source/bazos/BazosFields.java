@@ -33,7 +33,7 @@ final class BazosFields {
   static final Pattern DETAIL_PATH = Pattern.compile("/inzerat/([0-9]{1,12})(?:/([^/?#]*))?/?");
 
   /** Category path of a detail's breadcrumb or of a list: {@code /prodam/byt/}. */
-  static final Pattern CATEGORY_PATH = Pattern.compile("/prodam/(byt|dum)/");
+  static final Pattern CATEGORY_PATH = Pattern.compile("/prodam/(byt|dum|pozemek)/");
 
   /**
    * Asking prices below this are not real (rents, deposits, "1 Kč" placeholders, typos): they are
@@ -58,6 +58,10 @@ final class BazosFields {
   /** Slug words that make a flat obvious. */
   private static final Set<String> FLAT_WORDS =
       Set.of("byt", "bytu", "byty", "bytem", "garsonka", "garsonku", "garsoniera", "garsoniery");
+
+  /** Slug words that make a plot obvious. */
+  private static final Set<String> LAND_WORDS =
+      Set.of("pozemek", "pozemku", "pozemky", "pozemcich", "parcela", "parcely", "parcelu");
 
   /** Slug words that make a house obvious. */
   private static final Set<String> HOUSE_WORDS =
@@ -110,7 +114,9 @@ final class BazosFields {
     return PUBLIC_BASE + "/inzerat/" + m.group(1) + "/x.php";
   }
 
-  /** FLAT or HOUSE when the slug says so ("prodej-bytu-…", "domecek-u-potoka"), else UNKNOWN. */
+  /**
+   * FLAT, HOUSE or LAND when the slug says so ("prodej-bytu-…", "domecek-u-potoka"), else UNKNOWN.
+   */
   static PropertyType typeFromSlug(String slug) {
     if (slug == null) {
       return PropertyType.UNKNOWN;
@@ -118,19 +124,25 @@ final class BazosFields {
     List<String> words = List.of(SLUG_SPLIT.split(slug.toLowerCase(Locale.ROOT)));
     boolean flat = words.stream().anyMatch(FLAT_WORDS::contains);
     boolean house = words.stream().anyMatch(HOUSE_WORDS::contains);
-    if (flat == house) {
-      return PropertyType.UNKNOWN;
+    boolean land = words.stream().anyMatch(LAND_WORDS::contains);
+    if (flat == house && (flat || !land)) {
+      return PropertyType.UNKNOWN; // both or neither of the flat and house words, and no plot word
     }
-    return flat ? PropertyType.FLAT : PropertyType.HOUSE;
+    // a flat or house word wins over a plot word ("rodinny-dum-s-pozemkem"); a plot only alone
+    return flat ? PropertyType.FLAT : house ? PropertyType.HOUSE : PropertyType.LAND;
   }
 
-  /** FLAT for {@code /prodam/byt/}, HOUSE for {@code /prodam/dum/}, else null. */
+  /** FLAT for {@code /prodam/byt/}, HOUSE for {@code /prodam/dum/}, LAND for pozemek, else null. */
   static PropertyType typeFromCategory(String href) {
     Matcher m = href == null ? null : CATEGORY_PATH.matcher(href);
     if (m == null || !m.find()) {
       return null;
     }
-    return m.group(1).equals("byt") ? PropertyType.FLAT : PropertyType.HOUSE;
+    return switch (m.group(1)) {
+      case "byt" -> PropertyType.FLAT;
+      case "pozemek" -> PropertyType.LAND;
+      default -> PropertyType.HOUSE;
+    };
   }
 
   // --- prices -----------------------------------------------------------------------------------

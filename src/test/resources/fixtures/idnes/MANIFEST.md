@@ -96,3 +96,24 @@ First regular card of `list_byty_p0.html` (positions counted from 0, so this is 
   "Ode dne 19.11.2026 evidujeme nabídku jako neaktivní" -> `Inactive(since = 2026-11-19)`.
 - `detail_404.html` H1 "Chyba 404 Stránka bohužel neexistuje" (HTTP 404) -> `NotFound(404)`.
 - Price text contains U+200D and NBSP between digit groups (`6 240 000&zwj;&nbsp;Kč`).
+
+## Land fixtures (PR A, probe 2026-12-15)
+
+Built from three live responses (one request each) as **synthetic pages in the site's markup**: only the
+structure, the municipality and district, and the kind words are kept. Everything else is invented or mapped
+(see the anonymisation rules above): listing IDs `6b…bbbb0…NN` (the first 8 hex digits are a creation time, the
+rest a counter), slugs `ukazka-N`, agencies `Realitka Parcela N s.r.o.` or `Makléř Anonym`, `Číslo zakázky`
+`TST-02NN`, prices x 0.95 to 1.05 rounded to 10 000 (each on the same side of 2 M and 7 M Kč), plot areas x 0.97 to
+1.03, coordinates rounded to 2 decimals + 0.003, images `https://example.invalid/img/N.jpg`, titles and
+descriptions invented. No scripts except the two the adapter reads (the `viewDetail` dataLayer and the
+`detailEstate` account call) and the cards' `stat.count`.
+
+| Fixture | Status | Notes |
+|---|---|---|
+| `list_pozemky_stavebni_p0.html + .headers` | 200 OK | the building-plot category list (`/s/prodej/pozemky/stavebni-pozemek/moravskoslezsky-kraj/`, allowed by robots.txt): "1 008 inzerátů", 25 cards, next link, no "Tip regionu" |
+| `list_pozemky_p0.html + .headers` | 200 OK | the all-kinds land list (not crawled): "2 002 inzerátů", 25 cards: 14 "stavebního pozemku", 3 zahrady, 3 pole, 1 louky, 1 lesa, 3 komerčního pozemku |
+| `detail_land.html + .headers` | 200 OK | category `Pozemek/Stavební pozemek`, id `6b200581bbbb000000000002`, Vratimov (okres Ostrava-město), 1 112 m², 3 620 000 Kč, `listing_area` null, `listing_landArea` 1112, parameter "Plocha pozemku", `Číslo zakázky` `TST-0201` |
+
+Expected values: first card `6b1ff097bbbb000000000001` "prodej stavebního pozemku 669 m²", Horní Město (okres
+Bruntál), 750 000 Kč; `6b200581bbbb000000000002` "prodej stavebního pozemku 1 112 m²", Vratimov, 3 620 000 Kč.
+Detail URL `https://reality.idnes.cz/detail/prodej/pozemek/<slug>/<id>/` (recognize: LAND).

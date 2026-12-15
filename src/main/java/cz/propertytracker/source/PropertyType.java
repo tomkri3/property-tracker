@@ -7,5 +7,7 @@ package cz.propertytracker.source;
 public enum PropertyType {
   FLAT,
   HOUSE,
+  /** A building plot or other land (sale only, no building). */
+  LAND,
   UNKNOWN
 }

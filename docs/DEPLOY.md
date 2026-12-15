@@ -260,10 +260,12 @@ short statement with a 30 s lock timeout; if one times out, run the script again
   02:30 job would not run and then run twice. `ScheduleDstTest` checks that every default cron
   fires exactly once on every day of 2027 and that the app has no fixed-rate jobs; `backup_test.sh`
   checks 07:30 on both clock-change days.
-- **Expected traffic:** about 700–800 requests a day: idnes ~125 list pages + new and missing
-  details, bazos ~438 list pages + details (its request cap of 600 per run leaves ~160 details a day
-  until the ~1,800 never-fetched details are done), RE/MAX ~24 list pages + details + the
-  RECONCILE pages, bezrealitky ~6 + details; plus one robots.txt per host and day.
+- **Expected traffic:** about 1,100–1,200 requests a day (700–800 before the plots): idnes ~125 list
+  pages + 41 building-plot pages + new and missing details, bazos ~438 list pages + ~340 plot list
+  pages + details (its request cap of 1200 per run leaves ~400 details a day until the
+  never-fetched details are done; it was 600 before the plots), RE/MAX ~24 + 5 plot list pages +
+  details + the RECONCILE pages, bezrealitky ~6 + 6 plot pages + details; plus one robots.txt per
+  host and day.
 - **Turn it off:** set `CRAWL_SCHEDULE_ENABLED=false` in `.env`, then recreate the scraper:
   `docker compose up -d --no-deps scraper`. (The backup keeps its own `BACKUP_TIME`.) A dev
   machine keeps it `false` and triggers runs through `POST /api/admin/crawl`.

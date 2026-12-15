@@ -13,6 +13,7 @@ import cz.propertytracker.source.SellerKind;
 import cz.propertytracker.source.common.AgencyNames;
 import cz.propertytracker.source.common.Dispositions;
 import cz.propertytracker.source.common.Districts;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.SaleOffer;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.math.BigDecimal;
@@ -162,7 +163,7 @@ final class RemaxDetailPage {
     ListingSummary.Builder b =
         ListingSummary.builder(id, canonical != null ? canonical : refUrl, type)
             .title(title)
-            .usableAreaM2(area)
+            .usableAreaM2(type == PropertyType.LAND ? null : area)
             .locality(locality(doc, title))
             .price(sold ? null : price(priceText, doc))
             .state(
@@ -177,6 +178,15 @@ final class RemaxDetailPage {
               .orElse(null));
     } else if (type == PropertyType.HOUSE) {
       b.landAreaM2(RemaxFields.area(param(params, "Plocha pozemku")));
+    } else if (type == PropertyType.LAND) {
+      BigDecimal plot = RemaxFields.area(param(params, "Celková plocha"));
+      if (plot == null) {
+        plot = RemaxFields.area(param(params, "Plocha pozemku"));
+      }
+      b.landAreaM2(plot != null ? plot : area);
+      // "Druh pozemku: Pro bydlení"; a title naming the kind ("Prodej zahrady") counts too
+      LandKinds.Kind kind = LandKinds.classify(param(params, "Druh pozemku"));
+      b.subtype((kind != LandKinds.Kind.UNKNOWN ? kind : LandKinds.classify(title)).subtype());
     }
 
     Integer floorNp = RemaxFields.integer(param(params, "Číslo podlaží"));
@@ -262,7 +272,10 @@ final class RemaxDetailPage {
     return null;
   }
 
-  /** "byty" → FLAT, "domy-a-vily" → HOUSE from the breadcrumbs, else the title, else the ref. */
+  /**
+   * "byty" → FLAT, "domy-a-vily" → HOUSE, "pozemky" → LAND from the breadcrumbs, else the title,
+   * else the ref.
+   */
   private static PropertyType type(Document doc, String title, PropertyType fallback) {
     for (Element a : doc.select("[itemprop=itemListElement] a[itemprop=item][href]")) {
       String path = a.attr("href");
@@ -272,6 +285,9 @@ final class RemaxDetailPage {
       if (path.startsWith("/reality/domy-a-vily/")) {
         return PropertyType.HOUSE;
       }
+      if (path.startsWith("/reality/pozemky/")) {
+        return PropertyType.LAND;
+      }
     }
     String t = title == null ? "" : title.toLowerCase(Locale.ROOT);
     if (t.startsWith("prodej bytu")) {
@@ -279,6 +295,9 @@ final class RemaxDetailPage {
     }
     if (t.startsWith("prodej domu") || t.startsWith("prodej vily")) {
       return PropertyType.HOUSE;
+    }
+    if (t.startsWith("prodej pozemk")) {
+      return PropertyType.LAND;
     }
     return fallback == null ? PropertyType.UNKNOWN : fallback;
   }

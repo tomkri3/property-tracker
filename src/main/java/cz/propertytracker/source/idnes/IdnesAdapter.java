@@ -34,14 +34,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * reality.idnes.cz (docs/PLAN.md §10.1): sale of flats and houses in Moravskoslezský kraj, FULL
- * mode only.
+ * reality.idnes.cz (docs/PLAN.md §10.1): sale of flats, houses and building plots in
+ * Moravskoslezský kraj, FULL mode only.
  *
  * <ul>
- *   <li><b>Lists</b> {@code /s/prodej/byty|domy/moravskoslezsky-kraj/?page=N} (page 0 without the
- *       parameter), 24 cards per page plus a "Tip regionu" card at position 0 that repeats a
- *       regular listing. Paging stops when {@code a.paging__item.next} is missing. A page past the
- *       end answers 302 to the last page: the landing page is parsed and paging stops there.
+ *   <li><b>Lists</b> {@code /s/prodej/byty|domy/moravskoslezsky-kraj/?page=N} (building plots:
+ *       {@code /s/prodej/pozemky/stavebni-pozemek/moravskoslezsky-kraj/}, the site's own
+ *       building-plot category, so no other kind is listed) (page 0 without the parameter), 24
+ *       cards per page plus a "Tip regionu" card at position 0 that repeats a regular listing.
+ *       Paging stops when {@code a.paging__item.next} is missing. A page past the end answers 302
+ *       to the last page: the landing page is parsed and paging stops there.
  *   <li><b>Tip cards</b> are not emitted while paging; at the end of the crawl, those whose listing
  *       never showed up as a regular card are emitted, so none is lost and none is sent twice.
  *   <li><b>Details</b> {@code /detail/…/<id>/}: inline {@code dataLayer} "viewDetail" object plus
@@ -61,11 +63,13 @@ public class IdnesAdapter implements SourceAdapter {
 
   public static final Partition FLATS = new Partition(OfferType.SALE, PropertyType.FLAT, "MSK");
   public static final Partition HOUSES = new Partition(OfferType.SALE, PropertyType.HOUSE, "MSK");
+  public static final Partition LANDS = new Partition(OfferType.SALE, PropertyType.LAND, "MSK");
 
   private static final Map<Partition, String> LIST_PATHS =
       Map.of(
           FLATS, "/s/prodej/byty/moravskoslezsky-kraj/",
-          HOUSES, "/s/prodej/domy/moravskoslezsky-kraj/");
+          HOUSES, "/s/prodej/domy/moravskoslezsky-kraj/",
+          LANDS, "/s/prodej/pozemky/stavebni-pozemek/moravskoslezsky-kraj/");
 
   private static final Pattern PAGE_PARAM = Pattern.compile("(?:^|&)page=(\\d+)(?:&|$)");
 
@@ -99,10 +103,13 @@ public class IdnesAdapter implements SourceAdapter {
     return Set.of(HOST);
   }
 
-  /** Flats, then houses. The detail queue takes the partitions in turns, whatever this order. */
+  /**
+   * Flats, houses, then building plots. The detail queue takes the partitions in turns, whatever
+   * this order.
+   */
   @Override
   public List<Partition> partitions() {
-    return List.of(FLATS, HOUSES);
+    return List.of(FLATS, HOUSES, LANDS);
   }
 
   @Override
@@ -269,7 +276,12 @@ public class IdnesAdapter implements SourceAdapter {
     if (!IdnesFields.ID.matcher(id).matches()) {
       return null;
     }
-    String type = ref.type() == PropertyType.HOUSE ? "dum" : "byt";
+    String type =
+        switch (ref.type()) {
+          case HOUSE -> "dum";
+          case LAND -> "pozemek";
+          default -> "byt";
+        };
     return "/detail/prodej/" + type + "/x/" + id + "/";
   }
 
@@ -277,8 +289,8 @@ public class IdnesAdapter implements SourceAdapter {
 
   /**
    * {@code https://reality.idnes.cz/detail/…/<24 hex>/} → the listing; the type hint comes from the
-   * path ({@code byt} → FLAT, {@code dum} → HOUSE). The canonical URL is https, without query or
-   * fragment, with a trailing slash.
+   * path ({@code byt} → FLAT, {@code dum} → HOUSE, {@code pozemek} → LAND). The canonical URL is
+   * https, without query or fragment, with a trailing slash.
    */
   @Override
   public BuildingFeatures buildingFeatures(String payloadJson, String title, String description) {
@@ -312,7 +324,9 @@ public class IdnesAdapter implements SourceAdapter {
     PropertyType hint =
         segments.contains("byt")
             ? PropertyType.FLAT
-            : segments.contains("dum") ? PropertyType.HOUSE : PropertyType.UNKNOWN;
+            : segments.contains("dum")
+                ? PropertyType.HOUSE
+                : segments.contains("pozemek") ? PropertyType.LAND : PropertyType.UNKNOWN;
     String canonical = IdnesFields.PUBLIC_BASE + "/detail/" + m.group(1) + id + "/";
     return Optional.of(new UrlMatch(id, canonical, hint));
   }

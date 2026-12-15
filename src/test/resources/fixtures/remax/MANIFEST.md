@@ -73,3 +73,21 @@ Cards are `div.pl-items__item`; header total from "z celkem <span>N</span>"; 21 
   "Prodáno" instead of a price, so the last asking price must come from history. The energy class letter follows the price text.
 - Agency reference: "Číslo zakázky" `ID 923-NP00023` -> normalised `923-NP00023` (same as the card's "(ID ...)").
 - `detail-dropped-900063.html` (410) renders "Nemovitost nenalezena"; `detail-gap-900109.html` (404) "Stránka nebyla nalezena".
+
+## Land fixtures (PR A, probe 2026-12-15)
+
+Built from three live responses (one request each) as **synthetic pages in the site's markup**: structure,
+municipality and okres kept, everything else invented or mapped: listing IDs `9002NN`, slugs from the invented
+title, agency references `TST-02NN`, office `Realitka Parcela N s.r.o.` (`/reality/realitka-parcela-N/anonym/`), agent
+`Makléř Anonym`, prices x 0.95 to 1.05 rounded to 10 000, plot areas x 0.97 to 1.03, `data-gps` rounded to 2 decimals
++ 0.003, images `https://example.invalid/img/N.jpg`, no street or house number, descriptions invented, no scripts.
+
+| Fixture | Status | Notes |
+|---|---|---|
+| `msk-land-p1.html + .headers` | 200 OK | `/reality/pozemky/prodej/moravskoslezky-kraj/` (the site's spelling): "Zobrazujeme výsledky 1-21 z celkem 97", 21 cards, paginator `?stranka=N`; no building-plot sub-path is linked and no card names a plot kind ("Prodej pozemku <m²> m², <city>") |
+| `detail-land-a.html + .headers` | 200 OK | id `900205`, "Prodej pozemku 920 m², Ostrava", "Cena na vyžádání v kanceláři", "Druh pozemku: Pro bydlení", "Celková plocha: 920 m²", breadcrumb `/reality/pozemky/` |
+| `detail-land-b.html + .headers` | 200 OK | id `900211`, "Prodej pozemku 3971 m², Ostravice", 4 170 000 Kč, "Druh pozemku: Pro bydlení", "Celková plocha: 3 971 m²" |
+
+First card `900201`: "Prodej pozemku 2514 m², Dolní Lutyně", 2 360 000 Kč. Plot area is in the title and in "Celková
+plocha" (or "Plocha pozemku"); the kind is only on the detail ("Druh pozemku"). A plot detail's breadcrumb starts with
+`/reality/pozemky/`.

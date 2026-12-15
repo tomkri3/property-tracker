@@ -15,6 +15,7 @@ import cz.propertytracker.source.common.AgencyNames;
 import cz.propertytracker.source.common.AgencyRefNormalizer;
 import cz.propertytracker.source.common.Dispositions;
 import cz.propertytracker.source.common.Districts;
+import cz.propertytracker.source.common.LandKinds;
 import cz.propertytracker.source.common.SaleOffer;
 import cz.propertytracker.source.common.TextNormalizer;
 import java.math.BigDecimal;
@@ -143,7 +144,10 @@ final class IdnesDetailPage {
     ListingSummary.Builder b =
         ListingSummary.builder(id, canonical != null ? canonical : refUrl, type)
             .title(IdnesFields.title(rawTitle))
-            .usableAreaM2(IdnesFields.positive(decimal(layer, "listing_area")))
+            .usableAreaM2(
+                type == PropertyType.LAND
+                    ? null
+                    : IdnesFields.positive(decimal(layer, "listing_area")))
             .locality(locality(doc, layer))
             .location(location(layer))
             .price(price(doc, layer))
@@ -159,6 +163,10 @@ final class IdnesDetailPage {
     } else if (type == PropertyType.HOUSE) {
       b.landAreaM2(IdnesFields.land(decimal(layer, "listing_landArea")));
       b.subtype(subtype(category));
+    } else if (type == PropertyType.LAND) {
+      BigDecimal plot = IdnesFields.land(decimal(layer, "listing_landArea"));
+      b.landAreaM2(plot != null ? plot : IdnesFields.plotArea(paramText(params, "Plocha pozemku")));
+      b.subtype(LandKinds.classify(subtype(category)).subtype());
     }
 
     Integer floorNp = IdnesFields.floorNp(paramText(params, "Podlaží"));
@@ -269,7 +277,10 @@ final class IdnesDetailPage {
 
   // --- fields -----------------------------------------------------------------------------------
 
-  /** "Byt/3+1" → FLAT, "Dům/Rodinný dům" → HOUSE; else what the ref says. */
+  /**
+   * "Byt/3+1" → FLAT, "Dům/Rodinný dům" → HOUSE, "Pozemek/Stavební pozemek" → LAND; else what the
+   * ref says.
+   */
   private static PropertyType type(String category, PropertyType fallback) {
     if (category != null) {
       String head = category.split("/", 2)[0].strip().toLowerCase(Locale.ROOT);
@@ -278,6 +289,9 @@ final class IdnesDetailPage {
       }
       if (head.equals("dům") || head.equals("dum")) {
         return PropertyType.HOUSE;
+      }
+      if (head.equals("pozemek")) {
+        return PropertyType.LAND;
       }
     }
     return fallback == null ? PropertyType.UNKNOWN : fallback;

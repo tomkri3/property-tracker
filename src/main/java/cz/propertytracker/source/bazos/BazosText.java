@@ -117,6 +117,29 @@ final class BazosText {
     return new Extracted(disposition(text), area(text, land), house ? land : null);
   }
 
+  /**
+   * The plot area of a land ad: the first LAND value ("pozemek … 1 000 m2"), else the first area of
+   * at least 10 m² (no upper limit: plots are big), else null.
+   */
+  static BigDecimal plotArea(String title, String body) {
+    String text = join(title, body);
+    if (text == null) {
+      return null;
+    }
+    BigDecimal land = land(text);
+    if (land != null) {
+      return land;
+    }
+    Matcher m = AREA.matcher(text);
+    while (m.find()) {
+      BigDecimal v = number(m.group(1), m.group(2));
+      if (v.compareTo(MIN_AREA) >= 0) {
+        return v;
+      }
+    }
+    return null;
+  }
+
   /** "title | body", normalised; null if both are blank. */
   static String join(String title, String body) {
     String t = TextNormalizer.normalizeToNull(title);

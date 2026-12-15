@@ -362,7 +362,8 @@ class RemaxCrawlTest {
   void fullAndReconcileOnItsOwnPartitions() {
     FakeHttpSession http = new FakeHttpSession();
     assertThat(adapter.modes()).containsExactlyInAnyOrder(CrawlMode.FULL, CrawlMode.RECONCILE);
-    assertThat(adapter.partitions()).containsExactly(RemaxAdapter.FLATS, RemaxAdapter.HOUSES);
+    assertThat(adapter.partitions())
+        .containsExactly(RemaxAdapter.FLATS, RemaxAdapter.HOUSES, RemaxAdapter.LANDS);
     assertThat(adapter.code()).isEqualTo("remax");
     assertThat(adapter.hosts()).containsExactly("www.remax-czech.cz");
     assertThatThrownBy(() ->

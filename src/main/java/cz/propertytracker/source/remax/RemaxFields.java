@@ -66,6 +66,8 @@ final class RemaxFields {
   /** Slug words of a flat or a house ("prodej-bytu-4-1-…", "prodej-domu-105-m2-ostrava"). */
   private static final Set<String> FLAT_WORDS = Set.of("byt", "bytu", "byty");
 
+  private static final Set<String> LAND_WORDS = Set.of("pozemek", "pozemku", "pozemky", "parcela");
+
   private static final Set<String> HOUSE_WORDS =
       Set.of("dum", "domu", "domy", "vila", "vily", "rodinneho", "chata", "chaty", "chalupa");
 
@@ -88,17 +90,38 @@ final class RemaxFields {
     return PUBLIC_BASE + path;
   }
 
-  /** The type a detail slug names ({@code prodej-bytu-…} → FLAT, {@code prodej-domu-…} → HOUSE). */
+  /**
+   * The type a detail slug names ({@code prodej-bytu-…} → FLAT, {@code prodej-domu-…} → HOUSE,
+   * {@code prodej-pozemku-…} → LAND).
+   */
   static PropertyType typeFromSlug(String slug) {
     if (slug == null || slug.isBlank()) {
       return PropertyType.UNKNOWN;
     }
     List<String> words = List.of(slug.toLowerCase(Locale.ROOT).split("-"));
+    // "prodej-<estate>-…": the word after "prodej" decides ("prodej-pozemku-pro-rodinny-dum" is
+    // land)
+    int sale = words.indexOf("prodej");
+    if (sale >= 0 && sale + 1 < words.size()) {
+      String estate = words.get(sale + 1);
+      if (FLAT_WORDS.contains(estate)) {
+        return PropertyType.FLAT;
+      }
+      if (HOUSE_WORDS.contains(estate)) {
+        return PropertyType.HOUSE;
+      }
+      if (LAND_WORDS.contains(estate)) {
+        return PropertyType.LAND;
+      }
+    }
     if (words.stream().anyMatch(FLAT_WORDS::contains)) {
       return PropertyType.FLAT;
     }
     if (words.stream().anyMatch(HOUSE_WORDS::contains)) {
       return PropertyType.HOUSE;
+    }
+    if (words.stream().anyMatch(LAND_WORDS::contains)) {
+      return PropertyType.LAND;
     }
     return PropertyType.UNKNOWN;
   }

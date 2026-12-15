@@ -41,7 +41,7 @@ There are **no implementations** in wave 0. Package 0B implements `ListingSink`,
 
 ```java
 public enum OfferType { SALE }
-public enum PropertyType { FLAT, HOUSE, UNKNOWN }
+public enum PropertyType { FLAT, HOUSE, LAND, UNKNOWN }  // LAND: building plots (V13), see "Land" below
 public enum CrawlMode { FULL, NEWEST, RECONCILE }
 public enum ListingState { ACTIVE, RESERVED, SOLD }
 public enum SellerKind { AGENCY, PRIVATE, UNKNOWN }
@@ -155,6 +155,7 @@ public final class RemovalEvidence {
   public static final String REMAX_SOLD_BADGE = "remax_sold_badge";
   public static final String EXPIRED = "expired";
   public static final String ABSENT_2_RUNS = "absent_2_runs";
+  public static final String BEZREALITKY_INACTIVE = "bezrealitky_inactive"; // 200 with active=false / archived
 }
 ```
 
@@ -619,7 +620,7 @@ keys); otherwise the `application.yml` default applies. An **empty** value count
 | `SOURCES_IDNES_REQUEST_CAP` | `tracker.sources.idnes.request-cap` (FEAT; optional, commented in `.env.example`) | `600` |
 | `SOURCES_BEZREALITKY_REQUEST_CAP` | `tracker.sources.bezrealitky.request-cap` | `50` |
 | `SOURCES_REMAX_REQUEST_CAP` | `tracker.sources.remax.request-cap` | `100` |
-| `SOURCES_BAZOS_REQUEST_CAP` | `tracker.sources.bazos.request-cap` | `600` |
+| `SOURCES_BAZOS_REQUEST_CAP` | `tracker.sources.bazos.request-cap` | `1200` (was `600` before the plots) |
 | `SOURCES_SREALITY_REQUEST_CAP` | `tracker.sources.sreality.request-cap` | `20` |
 | `WATCHLIST_SREALITY_ENABLED` | `tracker.watchlist.sreality-enabled` | `false` |
 | `CRAWL_CRON`, `CRAWL_DAILY_CRON`, `WATCHLIST_REFRESH_CRON`, every `schedule[]` cron (P2-FIX-C, `ScheduleGuard`) | startup fails (`IllegalStateException` naming the setting) when a cron is invalid or fires twice within 23 h; empty crons are skipped | n/a |
@@ -652,7 +653,7 @@ keys); otherwise the `application.yml` default applies. An **empty** value count
 | `tracker.http.robots-cache-ttl` | `24h` | |
 | `tracker.http.allowed-hosts` | `[]` | non-empty = the only hosts allowed (test profile: `[localhost]`) |
 | `tracker.sources.<code>.base-url` | idnes `https://reality.idnes.cz`, bezrealitky `https://www.bezrealitky.cz`, remax `https://www.remax-czech.cz`, bazos `https://reality.bazos.cz`, sreality `https://www.sreality.cz` | adapters build every URL from it, so tests can point it at WireMock |
-| `tracker.sources.<code>.request-cap` | idnes 600, bezrealitky 50, remax 100, bazos 600, sreality 20 | per crawl session (list pages + details); from FEAT also `SOURCES_<CODE>_REQUEST_CAP` (§4.1) |
+| `tracker.sources.<code>.request-cap` | idnes 600, bezrealitky 50, remax 100, bazos 1200, sreality 20 | per crawl session (list pages + details); from FEAT also `SOURCES_<CODE>_REQUEST_CAP` (§4.1) |
 | `tracker.sources.<code>.tolerance-pct` | null (= global) | completeness tolerance override |
 | `tracker.sources.<code>.max-pages` | null (= unlimited) | becomes `CrawlContext.maxPages()` |
 | `tracker.sources.<code>.schedule` | list of `{cron, mode}` | idnes, bezrealitky, bazos, sreality: FULL at `cron`; remax: FULL at `cron` + RECONCILE at `daily-cron` (bazos had NEWEST at `cron` + FULL at `daily-cron` until 2026-12-11) |
@@ -830,7 +831,7 @@ upper-case text with CHECK constraints mirroring the Java enums:
 | `crawl_run.mode` | `FULL`, `NEWEST`, `RECONCILE`; equals `kind` for crawl runs; the triggering crawl's mode (or null) for DETAIL; null for WATCHLIST |
 | `crawl_run.partition` | partition key; required for crawl kinds, may be null for DETAIL / WATCHLIST |
 | `crawl_run.status` | `RUNNING`, `COMPLETE`, `PARTIAL`, `FAILED`; `finished_at` is null exactly while RUNNING |
-| `listing.property_type` | `FLAT`, `HOUSE`, `UNKNOWN` |
+| `listing.property_type` | `FLAT`, `HOUSE`, `LAND` (V13), `UNKNOWN` |
 | `listing.status` | `ACTIVE`, `MISSING` (needs `missing_since`), `REMOVED`, `SOLD_CONFIRMED` (both need `removed_at`) |
 | `listing.top_floor` / `top_floor_evidence` | `YES`/`NO`/`UNKNOWN` / `fields`/`text` with YES or NO, `inconsistent` with UNKNOWN (V2), else null |
 | `listing.seller_kind` | `AGENCY`, `PRIVATE`, `UNKNOWN` |
@@ -1191,6 +1192,56 @@ SOLD_CONFIRMED listings with a `removed_at` and not `sold_before_tracking` get a
 Not backfilled (no honest time): reservations, same-listing relists, listings sold or gone before
 tracking.
 
+### 5.8 Land (building plots, PR A `feature/land-crawl`, `V13__land.sql`)
+
+Plots are **collected only** in this step: `PropertyType.LAND`, partition `SALE/LAND/MSK` on idnes,
+bezrealitky, RE/MAX and bazos (sreality stays disabled and has no land partition). There is **no
+LAND `interest_profile` row**, and `v_property`, `v_interest_*` and the inbox leave out every listing
+whose `property_type` is not FLAT/HOUSE, so a plot is absent from the web pages, the "New" inbox, the
+interest set and the bargains until the follow-up step adds them. It is stored in `listing`,
+`listing_price`, `listing_detail` and `listing_event`, and visible in the Metabase reporting views that
+do not filter on the type (`v_rpt_listings`, `v_rpt_price_*`, `v_rpt_listing_points`).
+
+- **Schema (V13).** `crawl_run_partition_ck` and `listing_partition_key_ck` accept
+  `SALE/(FLAT|HOUSE|LAND)/<region>`, `listing_property_type_ck` and `interest_profile_type_ck` accept
+  LAND. `listing.removal_evidence` has no CHECK, so `bezrealitky_inactive` needs none.
+- **Fields.** `land_area_m2` is the plot area; `usable_area_m2`, `disposition` and the floors are
+  null. `property_subtype` holds the plot kind, one of three values: `stavebni` (a building plot:
+  the site's building-plot list, a plot named "stavební pozemek/parcela", "pozemek k bydlení/výstavbě"
+  or "Druh pozemku: Pro bydlení"), `ostatni` (a detail page that shows another kind: orná půda/pole,
+  louka, les, zahrada, sad, vinice, rybník/vodní plocha, zemědělský, trvalý travní porost) or null
+  (the kind is not told or ambiguous: "pozemek", "investiční pozemek", "komerční"). `LandKinds` holds
+  the keyword rules: a building signal anywhere (stavební, k výstavbě, vhodný ke stavbě, pro bydlení,
+  RD) wins; another kind counts only as the object itself ("prodej louky", or "Louka" / "Zahrada 400
+  m2" as the value or the first words), never as a place or street name (Louky, Loučka, Lesní,
+  Zahrádky, Sady) or a description (s výhledem na les, přiléhá k lesu, u lesa).
+- **Which plots are stored.** idnes: only the site's own building-plot category
+  `/s/prodej/pozemky/stavebni-pozemek/moravskoslezsky-kraj/` (allowed by robots.txt; every card is
+  `stavebni`). RE/MAX, bezrealitky and bazos have no building-plot path, so their land lists are read
+  whole and **every plot is stored**; a card whose title names another kind gets subtype `ostatni`
+  (it is not dropped, so a plot never goes MISSING/REMOVED because its text was classified
+  differently, and the step that uses plots filters on the subtype). bazos stores the MSK cards of
+  its national list (all cards counted in `itemsScanned`), as for flats and houses. bezrealitky's
+  list cards carry no kind (`landType` is UNDEFINED there), so the kind is read from the detail
+  (`landType`). The one exclusion is bezrealitky's existing rule for import adverts
+  (`OHNEMAKLER`, `INVESTUJ_DO_POLE`: scanned and counted, never stored; applies to flats and houses
+  too); almost every plot of its land list is an `INVESTUJ_DO_POLE` import.
+- **URLs.** idnes `/detail/prodej/pozemek/<slug>/<id>/`; bezrealitky
+  `/nemovitosti-byty-domy/<id>-nabidka-prodej-pozemku[-<city>]`; RE/MAX
+  `/reality/detail/<id>/prodej-pozemku-<m2>-m2-<city>`; bazos `/prodam/pozemek/` is the category (the
+  stored URL is still `/inzerat/<id>/x.php`). `recognize()` returns LAND for these.
+- **bezrealitky removal fix.** A removed advert can answer 200 with `active=false` (or
+  `archived=true`); that was an `Error` (REMOVED only through `absent_2_runs`). It is now
+  `DetailResult.Inactive` with `bezrealitky_inactive`, `since` = the day of `timeDeactivated`
+  (Europe/Prague) if the page has it, else null.
+- **Detail queue.** In every tier except MISSING (interest, new / backfill round-robin, renewals) plots
+  come **after all flats and houses**, so ~1,000 new plots on the first day do not delay the details
+  of new flats and houses. MISSING plots keep the MISSING priority. A plot has no interest profile
+  yet, so it is in the backfill tier.
+- **Requests.** bazos' lists are national: about 340 more list pages a FULL run for plots (13,629
+  plots nationwide on 2026-12-15, 40 a page), so its request cap is 1200 (was 600). idnes's
+  building-plot list is ~41 pages (1,008 plots), RE/MAX's land list ~5 (97), bezrealitky's ~6 (82).
+
 ---
 
 ## 6. Ownership
@@ -1400,3 +1451,4 @@ code without an adapter bean it only probes the client (robots.txt + home page).
 | 2026-12-12 | Phase 3 (§3 rule 13, §4.3, §5.7, `V12__listing_event.sql`): **/new** gets a Leaflet map (`/js/new-map.js`, markers from the cards' `data-*` attributes, no inline script), sort (`sort=newest|price|ppm|bargain`) and type filter (`type=all|FLAT|HOUSE`), kept by Seen / Mark all seen; **Changes** page `/changes` (`scope`, `days` 7/14/30, `type`) and MCP tool `recent_changes(days, kind, interest_only, property_type)` over the new table `listing_event` (written by `ListingRepository.update` / `reconcileReserved`; backfilled approximate from `removed_at`) plus `listing_price`. `TrackerTools` takes `ChangesQueries`; `ListingRepository.update` takes `now`. Tests: `ListingEventIT`, `ChangesPageIT`, `V10MigrationIT`, `McpRecentChangesToolIT`, `NewInboxIT`. | phase 3 |
 | 2026-12-12 | Metabase (MB; no view or migration change): **map on "Explore listings"**. New card "Explore: map" (pin map, native SQL on `v_rpt_listings` with the dashboard's own template tags and WHERE, so all 11 filters drive it): one pin per property (`coalesce(property_id, -listing_id)`) among the matching listings with `lat`/`lon`, placed and described by its cheapest listing per m²; columns `lat`, `lon` (Metabase infers type/Latitude and type/Longitude from the names) and tooltip text; the card's `click_behavior` opens `<WEB_BASE_URL>/property/{{Property}}`. A dashboard card returns at most 2,000 rows, so the pins are ordered cheapest per m² first; "Explore: matching listings by type" gets a last column *Map pins* (properties with GPS among the matching listings). `verify.py`: the Explore filter check runs the map through the same filters (all filters wired, lat/lon typed, no pin without lat/lon, pins = *Map pins* or 2,000) plus a new disposition / min price / price on request / place combination. | MB |
 | 2026-12-15 | New inbox (§4.3, `InboxProperties`, `InboxQueries`; no migration, views unchanged): **three extra rules on `/new` in the interest scope only**, unknown = excluded: known price (`INBOX_REQUIRE_PRICE`, default true), flats' minimum rooms (`INBOX_FLAT_MIN_ROOMS`) and towns (`INBOX_CITIES`), both empty = off. They also apply to the nav badge and the page count; the page names the active rules. The interest views, Changes, Bargains, MCP and Metabase are unaffected; `scope=all` is unfiltered. Tests: `NewInboxRulesIT`. | INT |
+| 2026-12-15 | Land, collect only (§1.1, §5.8, `V13__land.sql`, `LandKinds`): `PropertyType.LAND`; partition `SALE/LAND/MSK` on idnes (building-plot category path), bezrealitky, RE/MAX and bazos (national `/prodam/pozemek/` filtered to MSK); `listing.property_subtype` = `stavebni` / `ostatni` / null; plot area in `land_area_m2`; V13 widens `crawl_run_partition_ck`, `listing_partition_key_ck`, `listing_property_type_ck`, `interest_profile_type_ck` (no LAND profile, no view change: plots stay out of the property, interest and inbox views). **bezrealitky**: an advert that answers 200 with `active=false` / `archived=true` is now `DetailResult.Inactive` with the new `RemovalEvidence.BEZREALITKY_INACTIVE` (was an `Error`). `tracker.sources.bazos.request-cap` 600 → 1200. sreality: enum cases only. Detail queue: plots after all flats and houses in every tier except MISSING. Plots with another kind in the text are stored with subtype `ostatni`, not dropped. Tests: `*LandTest` per adapter, `LandKindsTest`, `LandLifecycleIT`, `V13MigrationIT`, `BezrealitkyLandTest` (inactive), `PropertyMatchingIT` (plots are not matched), the detail-queue order in `LandLifecycleIT`. | land |

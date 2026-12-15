@@ -288,6 +288,46 @@ class PropertyMatchingIT {
     assertThat(pid(flat)).isNotEqualTo(pid(house));
   }
 
+  /** PR A (plots are only collected): a plot is never matched and is not in the property views. */
+  @Test
+  void plotsAreNeverMatchedAndStayOutOfThePropertyViews() {
+    Object[] plot = {
+      "property_type",
+      "LAND",
+      "partition_key",
+      "SALE/LAND/MSK",
+      "disposition",
+      null,
+      "usable_area_m2",
+      null,
+      "land_area_m2",
+      1081,
+      "top_floor",
+      "UNKNOWN",
+      "top_floor_evidence",
+      null,
+      "floor_np",
+      null,
+      "floors_total",
+      null,
+      "agency_ref",
+      "PLOT-1",
+      "agency_name",
+      "Alfa s.r.o."
+    };
+    long a = db.listing("land-a", plot);
+    long b = db.listing("land-b", plot); // same agency and reference: still not matched
+    matching.rebuild();
+    assertThat(pid(a)).isNotEqualTo(pid(b));
+    assertThat(
+            jdbc.sql("select count(*) from v_property where property_id in (:a, :b)")
+                .param("a", pid(a))
+                .param("b", pid(b))
+                .query(Long.class)
+                .single())
+        .isZero();
+  }
+
   @Test
   void aListingThatConflictsWithAnyListingOfThePropertyStaysAlone() {
     long a = db.listing("i1", "source", "idnes", "floor_np", 3);

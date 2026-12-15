@@ -100,13 +100,14 @@ final class BezrealitkyFields {
       throw new IllegalArgumentException("advert without a numeric id: " + id);
     }
     String disposition = disposition(text(advert, "disposition"), type);
-    BigDecimal surface = positive(decimal(advert, "surface"));
-    BigDecimal land = type == PropertyType.HOUSE ? positive(decimal(advert, "surfaceLand")) : null;
+    BigDecimal surface = type == PropertyType.LAND ? null : positive(decimal(advert, "surface"));
+    boolean hasLand = type == PropertyType.HOUSE || type == PropertyType.LAND;
+    BigDecimal land = hasLand ? positive(decimal(advert, "surfaceLand")) : null;
     boolean reserved = Boolean.TRUE.equals(bool(advert, "reserved"));
     return ListingSummary.builder(id, publicUrl(id, text(advert, "uri")), type)
         .title(title(type, disposition, surface, land))
         .disposition(disposition)
-        .usableAreaM2(surface)
+        .usableAreaM2(type == PropertyType.LAND ? null : surface)
         .landAreaM2(land)
         .locality(locality(address(advert), null, region, null))
         .location(location(advert.get("gps")))
@@ -137,6 +138,9 @@ final class BezrealitkyFields {
     if (raw == null) {
       return null;
     }
+    if (type == PropertyType.LAND) {
+      return null;
+    }
     if (type == PropertyType.HOUSE && !raw.toUpperCase(Locale.ROOT).startsWith("DISP_")) {
       return null;
     }
@@ -155,6 +159,7 @@ final class BezrealitkyFields {
         switch (type) {
           case FLAT -> "bytu";
           case HOUSE -> "domu";
+          case LAND -> "pozemku";
           case UNKNOWN -> "nemovitosti";
         });
     if (type == PropertyType.FLAT && disposition != null) {
@@ -163,7 +168,9 @@ final class BezrealitkyFields {
     if (surface != null) {
       sb.append(' ').append(number(surface)).append(" m²");
     }
-    if (landArea != null) {
+    if (landArea != null && type == PropertyType.LAND) {
+      sb.append(' ').append(number(landArea)).append(" m²");
+    } else if (landArea != null) {
       sb.append(", pozemek ").append(number(landArea)).append(" m²");
     }
     return sb.toString();
@@ -298,13 +305,19 @@ final class BezrealitkyFields {
     return totalFloors != null && totalFloors >= 1 && totalFloors <= MAX_FLOOR ? totalFloors : null;
   }
 
-  /** {@code BYT} → FLAT, {@code DUM} → HOUSE, else {@code fallback} (UNKNOWN if null). */
+  /**
+   * {@code BYT} → FLAT, {@code DUM} → HOUSE, {@code POZEMEK} → LAND, else {@code fallback} (UNKNOWN
+   * if null).
+   */
   static PropertyType type(String estateType, PropertyType fallback) {
     if ("BYT".equalsIgnoreCase(estateType)) {
       return PropertyType.FLAT;
     }
     if ("DUM".equalsIgnoreCase(estateType)) {
       return PropertyType.HOUSE;
+    }
+    if ("POZEMEK".equalsIgnoreCase(estateType)) {
+      return PropertyType.LAND;
     }
     return fallback == null ? PropertyType.UNKNOWN : fallback;
   }

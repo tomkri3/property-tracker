@@ -33,11 +33,14 @@ public final class TestListings {
         .update();
   }
 
-  /** Uses up today's budget of watchlist fetches (also the days around it, whatever the zone). */
+  /**
+   * Uses up today's budget of watchlist fetches (also the days around it, whatever the zone and the
+   * fixed test clock).
+   */
   public void exhaustFetchBudget() {
     jdbc.sql(
             "insert into watchlist_fetch_budget (day, fetches)"
-                + " select d::date, 1000 from generate_series(current_date - 2, current_date + 2,"
+                + " select d::date, 1000 from generate_series(current_date - 366, current_date + 366,"
                 + " interval '1 day') d on conflict (day) do update set fetches = 1000")
         .update();
   }

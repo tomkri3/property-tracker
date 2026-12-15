@@ -166,7 +166,7 @@ public class ListingLifecycleService {
       l.propertyType = s.type().name();
       l.status = ACTIVE;
       l.firstSeenAt = now;
-      mergeSummary(l, s, now, true);
+      mergeSummary(l, s, now, true, false);
       applyListState(l, s.state(), now, scope.activeClearsReserved());
       // FIX-B: first seen already sold (a RE/MAX sold card): removed_at is not a sale date
       l.soldBeforeTracking = SOLD_CONFIRMED.equals(l.status);
@@ -188,7 +188,7 @@ public class ListingLifecycleService {
     StoredListing l = existing.get();
     StoredListing before = l.copy();
     l.url = PiiRedactor.redactUrl(s.url(), s.externalId());
-    mergeSummary(l, s, now, false);
+    mergeSummary(l, s, now, false, false);
     applyListState(l, s.state(), now, scope.activeClearsReserved());
     l.partitionKey = scope.partition().key();
     l.lastSeenAt = now;
@@ -237,13 +237,19 @@ public class ListingLifecycleService {
    * Rule 1: merges the observed (non-null) values; null never overwrites. A price row is added when
    * (price_czk, price_on_request) changes or on the first observed price; free text is redacted.
    * The seller kind follows the list-card rule of {@link #sellerKind}; a detail applies its own
-   * first ({@link #mergeDetail}).
+   * first ({@link #mergeDetail}). For a plot, a list card never overwrites a stored subtype.
    */
-  private void mergeSummary(StoredListing l, ListingSummary s, Instant now, boolean isNew) {
+  private void mergeSummary(
+      StoredListing l, ListingSummary s, Instant now, boolean isNew, boolean fromDetail) {
     if (s.type() != PropertyType.UNKNOWN) {
       l.propertyType = s.type().name();
     }
-    l.propertySubtype = keep(l.propertySubtype, s.subtype());
+    // a plot's list-card kind (a title guess) only fills an empty subtype; a detail may overwrite
+    boolean cardKindOfPlot =
+        !fromDetail && "LAND".equals(l.propertyType) && l.propertySubtype != null;
+    if (!cardKindOfPlot) {
+      l.propertySubtype = keep(l.propertySubtype, s.subtype());
+    }
     l.title = keep(l.title, PiiRedactor.redact(s.title()));
     l.disposition = keep(l.disposition, s.disposition());
     l.usableAreaM2 = keep(l.usableAreaM2, scale2(s.usableAreaM2()));
@@ -536,7 +542,7 @@ public class ListingLifecycleService {
   private void mergeDetail(StoredListing l, ListingDetail d, Instant now) {
     // FIX-B: the detail page's seller kind may replace what a list card guessed
     l.sellerKind = sellerKind(l.sellerKind, d.fields().sellerKind(), true);
-    mergeSummary(l, d.fields(), now, false);
+    mergeSummary(l, d.fields(), now, false, true);
     if (d.canonicalUrl() != null) {
       l.url = PiiRedactor.redactUrl(d.canonicalUrl(), l.externalId);
     }

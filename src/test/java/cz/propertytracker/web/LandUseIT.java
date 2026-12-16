@@ -104,6 +104,41 @@ class LandUseIT {
   }
 
   @Test
+  void aPlotOfUnknownKindIsInTheInterestPropertiesAndTheNewInbox() throws Exception {
+    Seeded unknown = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, null);
+    assertThat(flags(unknown.listingId())).containsExactly("KIND_UNKNOWN");
+    assertThat(
+            jdbc.sql("select count(*) from v_interest_properties where property_id = :p")
+                .param("p", unknown.propertyId())
+                .query(Long.class)
+                .single())
+        .isEqualTo(1L);
+    assertThat(html("/new", "type", "LAND")).contains("/property/" + unknown.propertyId());
+  }
+
+  @Test
+  void aPropertyWithAnOtherKindListingIsNotOfInterest() {
+    Seeded building = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, "stavebni");
+    Seeded other = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, "ostatni");
+    jdbc.sql("update listing set property_id = :p where id = :l")
+        .param("p", building.propertyId())
+        .param("l", other.listingId())
+        .update();
+    assertThat(
+            jdbc.sql("select count(*) from v_interest_properties where property_id = :p")
+                .param("p", building.propertyId())
+                .query(Long.class)
+                .single())
+        .isZero();
+    assertThat(
+            jdbc.sql("select count(*) from v_property where property_id = :p")
+                .param("p", building.propertyId())
+                .query(Long.class)
+                .single())
+        .isEqualTo(1L);
+  }
+
+  @Test
   void interestPropertiesLeaveOutOtherLand() {
     Seeded building = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, "stavebni");
     Seeded other = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, "ostatni");
@@ -266,7 +301,9 @@ class LandUseIT {
     Seeded rental =
         fx.seed("rental", "title", "Pronájem bytu 2+kk Ostrava", "last_detail_status", "NOT_SALE");
     String body = html("/property/" + rental.propertyId());
-    assertThat(body).contains("Not tracked as a sale property").contains("Pronájem bytu");
+    assertThat(body)
+        .contains("Not tracked: not a sale listing, or no longer watched")
+        .contains("Pronájem bytu");
   }
 
   @Test

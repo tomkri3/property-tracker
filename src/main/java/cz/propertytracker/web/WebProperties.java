@@ -31,7 +31,8 @@ public record WebProperties(
         java.net.URI u = new java.net.URI(metabaseUrl);
         String scheme = u.getScheme();
         if (!("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
-            || u.getHost() == null) {
+            || u.getRawAuthority() == null
+            || u.getRawAuthority().isBlank()) {
           throw new IllegalStateException("METABASE_URL must be an http(s) URL or empty");
         }
       } catch (java.net.URISyntaxException e) {

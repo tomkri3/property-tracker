@@ -5,9 +5,10 @@
 <header th:replace="~{fragments :: nav('properties')}"></header>
 <main class="property">
   <p class="back"><a th:href="@{/}">← Properties</a></p>
-  <h1>Not tracked as a sale property</h1>
-  <p class="muted">The listings below are not tracked as a sale property (for example, the detail
-    page turned out to be a rental or not a sale), so they have no price history or match here.</p>
+  <h1>Not tracked: not a sale listing, or no longer watched</h1>
+  <p class="muted">The listings below are not tracked as a sale property: the detail page turned out
+    not to be a sale (for example a rental), or it was only watched and the watch was removed. They
+    have no match or price comparison here.</p>
   <div class="table-wrap">
     <table class="listings">
       <thead><tr><th>Source</th><th>Listing</th><th>Status</th><th class="num">Price</th>

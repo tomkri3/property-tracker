@@ -167,6 +167,8 @@ class PropertyRepository {
         where a.location is not null
           and a.property_type = 'LAND'
           and a.source not in (:approx) and b.source not in (:approx)
+          and a.last_detail_status is distinct from 'NOT_SALE'
+          and b.last_detail_status is distinct from 'NOT_SALE'
           and a.land_area_m2 > 0 and b.land_area_m2 > 0
           and abs(a.land_area_m2 - b.land_area_m2)
               <= cast(:landTolPct as numeric) / 100 * greatest(a.land_area_m2, b.land_area_m2)

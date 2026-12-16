@@ -1194,21 +1194,25 @@ tracking.
 
 ### 5.8 Land (building plots, PR A `feature/land-crawl`, `V13__land.sql`; used since PR B `feature/land-use`)
 
-**Use (PR B, no migration).** The text of the next paragraph describes step A; step B changes it:
+**Use (PR B, no migration).** Step B uses the plots collected in step A:
 - **Interest.** `interest_profile` has a LAND row (`INTEREST_LAND_MAX_PRICE_CZK`, default 2,000,000;
   optional `INTEREST_LAND_MIN_LAND_M2`; the districts are shared). `v_interest_listings` /
   `v_interest_properties` take only plots whose `property_subtype` is `stavebni` or null; `ostatni`
-  is left out. Flags (`v_interest_listings`, `v_watchlist`): `LAND_UNKNOWN` for HOUSE and LAND without
+  is left out, and so is a property that has an `ostatni` listing. Flags (`v_interest_listings`, `v_watchlist`): `LAND_UNKNOWN` for HOUSE and LAND without
   land area, new flag `KIND_UNKNOWN` (LAND, subtype null); `AREA_UNKNOWN` and `DISPOSITION_UNKNOWN`
   do not apply to LAND. `price_per_m2` of a LAND row is price / `land_area_m2`.
 - **Properties.** `v_property` and `v_interest_properties` include LAND (`property_type = 'LAND'`,
   `land_area_m2` set, `usable_area_m2` null). Matching of plots (`MatchRules`, `property_match`
   evidence): the same significant agency reference (rule `AGENCY_REF`, as for flats), or two exact
   locations within 30 m, land areas within 1 % and prices within 5 % (rule `GPS_AREA`, confidence of
-  GPS). Never by the city alone and never by an approximate location. Flat and house matching is
+  GPS). Titles are not compared: two plots of different sources within 30 m with the same area and
+  price are one property by design (a title naming "ul. X" against the other's different locality
+  street still keeps two listings apart, as for flats). Never by
+  the city alone and never by an approximate location. Flat and house matching is
   unchanged; the matcher fingerprint is `v3` (all listings are matched again once).
 - **Bargains.** `v_bargain.comparable_class = 'LAND'` for properties with a `stavebni` listing and
-  no `ostatni` one (null or other kind: not evaluated, not a comparable). Price per m2 =
+  no `ostatni` one (all-null kind or other kind: not evaluated, not a comparable; plots of unknown kind
+  are in the interest set but not in bargains). Price per m2 =
   `best_price_czk / land_area_m2` (land area > 0), compared within a size band (`dkey`) of land area:
   `<1000`, `1000-2000`, `2000-3500`, `>3500` m2 (chosen on the 2026-12-16 data: the median Kč/m2
   falls from ~2,250 under 1,000 m2 to ~1,300 at 2,000-3,000 and ~900 above 3,000), town only (no district fallback for plots: a
@@ -1218,20 +1222,18 @@ tracking.
 - **Web / MCP.** Type `LAND` ("Building plot") on New, Properties, Bargains, Changes and
   `/property/{id}` (plot area and kind; no floors); `find_properties`, `find_bargains` etc. accept
   `property_type` LAND. `/property/{id}` never gives a bare 404: a property whose listings are all
-  no sale (not in `v_property`) shows a "Not tracked as a sale property" page; an id that does not
+  no sale (not in `v_property`) shows a "Not tracked: not a sale listing, or no longer watched" page (also for a listing that was only watched); an id that does not
   exist shows a page saying it may have been merged or re-grouped (status 404).
 - **Navigation link.** `METABASE_URL` (`tracker.web.metabase-url`, http(s) or empty; invalid fails
   at startup) renders a "Metabase" item in the navigation, opening in a new tab.
 - **Detail queue.** Plots still come after every flat and house in tiers 1 to 3, whatever their tier.
 - The New inbox is not baselined for plots: they appear in "New" at once (same rules as houses).
 
-Plots are **collected only** in step A: `PropertyType.LAND`, partition `SALE/LAND/MSK` on idnes,
-bezrealitky, RE/MAX and bazos (sreality stays disabled and has no land partition). There is **no
-LAND `interest_profile` row**, and `v_property`, `v_interest_*` and the inbox leave out every listing
-whose `property_type` is not FLAT/HOUSE, so a plot is absent from the web pages, the "New" inbox, the
-interest set and the bargains until the follow-up step adds them. It is stored in `listing`,
-`listing_price`, `listing_detail` and `listing_event`, and visible in the Metabase reporting views that
-do not filter on the type (`v_rpt_listings`, `v_rpt_price_*`, `v_rpt_listing_points`).
+Step A (collection) stored plots in `listing`, `listing_price`, `listing_detail` and `listing_event`; its
+"no LAND profile, views leave out plots" restriction is **superseded by the list above**. Plots are
+also in the Metabase reporting views that do not filter on the type (`v_rpt_listings`, `v_rpt_price_*`,
+`v_rpt_listing_points`). Partitions: `SALE/LAND/MSK` on idnes, bezrealitky, RE/MAX and bazos (sreality
+stays disabled and has no land partition).
 
 - **Schema (V13).** `crawl_run_partition_ck` and `listing_partition_key_ck` accept
   `SALE/(FLAT|HOUSE|LAND)/<region>`, `listing_property_type_ck` and `interest_profile_type_ck` accept

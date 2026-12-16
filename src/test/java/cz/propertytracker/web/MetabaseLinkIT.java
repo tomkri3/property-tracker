@@ -48,6 +48,16 @@ class MetabaseLinkIT {
         .hasMessageContaining("METABASE_URL");
     assertThatThrownBy(() -> new WebProperties("u", "p", 10, Duration.ofMinutes(15), "tracker"))
         .isInstanceOf(IllegalStateException.class);
+    // a host name with an underscore has no URI host, but is a valid address for the link
+    assertThat(
+            new WebProperties("u", "p", 10, Duration.ofMinutes(15), "http://tracker_home:3000")
+                .metabaseUrl())
+        .isEqualTo("http://tracker_home:3000");
+    assertThatThrownBy(() -> new WebProperties("u", "p", 10, Duration.ofMinutes(15), "http://"))
+        .isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(
+            () -> new WebProperties("u", "p", 10, Duration.ofMinutes(15), "//tracker.test/x"))
+        .isInstanceOf(IllegalStateException.class);
     assertThat(new WebProperties("u", "p", 10, Duration.ofMinutes(15), "").metabaseUrl()).isEmpty();
   }
 }

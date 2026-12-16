@@ -382,6 +382,42 @@ class PropertyMatchingIT {
     assertThat(pid(a)).isNotEqualTo(pid(b));
   }
 
+  /**
+   * By design differing titles do not matter: position, area and price decide (CONTRACTS 5.8). A
+   * title naming "ul. X" against the other listing's different locality street still keeps them
+   * apart, as for flats.
+   */
+  @Test
+  void plotsAtTheSameSpotMergeWithDifferentTitlesButNotWithDifferentStreets() {
+    long a = plot("l1", "source", "idnes", "title", "Prodej pozemku Poruba");
+    long b = plot("l2", "source", "remax", "lat", north(4), "title", "Stavební parcela na prodej");
+    long c =
+        plot(
+            "l3",
+            "source",
+            "bezrealitky",
+            "lat",
+            north(5000),
+            "title",
+            "Pozemek ul. Lipová",
+            "locality_text",
+            "Lipová, Ostrava");
+    long d =
+        plot(
+            "l4",
+            "source",
+            "remax",
+            "lat",
+            north(5003),
+            "title",
+            "Pozemek",
+            "locality_text",
+            "ul. Jasanová, Ostrava");
+    matching.rebuild();
+    assertThat(pid(a)).isEqualTo(pid(b));
+    assertThat(pid(c)).isNotEqualTo(pid(d));
+  }
+
   @Test
   void plotsDifferingInAreaOrPriceAreNotMerged() {
     long a = plot("l1", "source", "idnes");

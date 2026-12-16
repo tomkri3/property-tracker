@@ -6,11 +6,13 @@ sold-confirmed). Being relisted is information only.
 """
 
 from spec import (
+    PROPERTY_TYPES,
     Card,
     Dashboard,
     Filter,
     Tag,
     Text,
+    m2_price,
     removal_outcome,
     rows,
     still_listed_elsewhere,
@@ -75,7 +77,8 @@ select
   r.first_price_czk                                      as "First price (CZK)",
   r.discount_czk                                         as "Discount (CZK)",
   r.discount_pct                                         as "Discount %",
-  r.price_per_m2                                         as "CZK/m² (last)",
+  {m2_price("r", "last_price_czk")}
+                                                         as "CZK/m² (last)",
   r.days_on_market                                       as "Days on market",
   (r.removed_at at time zone 'Europe/Prague')::date      as "Removed on",
   r.status                                               as "Status",
@@ -111,7 +114,8 @@ select
                      and {still_listed_elsewhere("r", "listing_id")})       as "Still listed elsewhere",
   round(percentile_cont(0.5) within group (order by r.last_price_czk))::bigint
                                                                              as "Median last price (CZK)",
-  round(percentile_cont(0.5) within group (order by r.price_per_m2))::bigint as "Median CZK/m²",
+  round(percentile_cont(0.5) within group (order by {m2_price("r", "last_price_czk")}))::bigint
+                                                                             as "Median CZK/m²",
   round(percentile_cont(0.5) within group (order by r.days_on_market))::int  as "Median days on market",
   round((percentile_cont(0.5) within group (order by r.discount_pct))::numeric, 1)
                                                                              as "Median discount %"
@@ -134,16 +138,17 @@ listed elsewhere. **SOLD_CONFIRMED** means the portal itself said "sold". The pr
 the **last asking price**, never a transaction price. *Evidence* says how the removal was \
 established; *discount* is first minus last asking price. A listing that was already sold \
 (or gone) when the tracker first saw it (*sold before tracking*) has no removal date or days on market, \
-is listed last and is left out of the district table. *Properties by outcome* counts flats and \
-houses once, however many listings they had; see also [Sold calibration](<<Sold calibration>>) \
-and [Relists](<<Relists>>). Back to [Explore listings](<<Explore listings>>).
+is listed last and is left out of the district table. *Properties by outcome* counts flats, \
+houses and plots once, however many listings they had; see also \
+[Sold calibration](<<Sold calibration>>) and [Relists](<<Relists>>). CZK/m² is per m² of usable \
+area, for plots per m² of plot area. Back to [Explore listings](<<Explore listings>>).
 """)
 
 DASHBOARD = Dashboard(
     name=NAME,
     description="Listings that left the market, at their last asking price. Removed is not sold.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES),
     ],
     layout=rows(
         [(NOTE, 12, 7), (COUNT, 4, 7), (PROPERTIES, 8, 7)],

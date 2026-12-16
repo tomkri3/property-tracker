@@ -9,6 +9,7 @@ never in a rate or a number of days. Every rate stands next to its counts (k of 
 """
 
 from spec import (
+    PROPERTY_TYPES,
     SOURCES,
     Card,
     Dashboard,
@@ -20,6 +21,7 @@ from spec import (
     property_link,
     removal_outcome,
     rows,
+    sql_list,
     still_listed_elsewhere,
     table_viz,
 )
@@ -47,7 +49,7 @@ r as (
     r.source, r.status, r.sold_before_tracking as sbt, r.relisted_at is not null as relisted,
     {still_listed_elsewhere("r")} as elsewhere
   from listing r
-  where r.property_type in ('FLAT', 'HOUSE') {TYPE_R}
+  where r.property_type in {sql_list(PROPERTY_TYPES)} {TYPE_R}
 ),
 t as (
   select
@@ -332,7 +334,7 @@ DASHBOARD = Dashboard(
     description="Removed vs RE/MAX's confirmed sales: per site, cross-checked by property, after a"
     " sale, days on market and price change, with N next to every rate.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES),
     ],
     layout=rows(
         [(NOTE, 12, 11), Stack(12, ((BY_SOURCE, 6), (CROSS_CHECK, 5)))],

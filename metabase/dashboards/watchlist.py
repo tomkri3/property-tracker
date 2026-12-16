@@ -4,7 +4,7 @@ The cards use the frozen columns of docs/CONTRACTS.md section 5.3. Until the vie
 skipped as pending-view; re-run provision.py once it does.
 """
 
-from spec import FEATURE_COLUMNS, Card, Dashboard, Text, rows, table_viz
+from spec import FEATURE_COLUMNS, Card, Dashboard, Text, m2_price, rows, table_viz
 
 NAME = "Watchlist"
 VIEW = "v_watchlist"
@@ -23,7 +23,8 @@ select
   first_price_czk                                             as "First price (CZK)",
   price_change_pct                                            as "Price change %",
   price_points                                                as "Price points",
-  price_per_m2                                                as "CZK/m²",
+  {m2_price()}
+                                                              as "CZK/m²",
   city                                                        as "City",
 {FEATURE_COLUMNS},
   days_on_market                                              as "Days on market",

@@ -1,4 +1,4 @@
-"""Properties (deduplicated): one row per flat or house, however many listings show it (P2-A).
+"""Properties (deduplicated): one row per flat, house or plot, however many listings show it.
 
 Reads v_property and v_interest_properties (R__60, owner P2-A; columns frozen in docs/PHASE2.md)
 and listing.property_id for the listing links. A property links to its page in the web UI
@@ -6,6 +6,7 @@ and listing.property_id for the listing links. A property links to its page in t
 """
 
 from spec import (
+    PROPERTY_TYPES,
     SOURCES,
     WEB_BASE_URL,
     Card,
@@ -14,12 +15,19 @@ from spec import (
     Tag,
     Text,
     bar_viz,
+    plot_price_per_m2,
     property_link,
     rows,
     table_viz,
 )
 
 NAME = "Properties (deduplicated)"
+
+# Best price per m² of a property (aliased p): of usable area for flats and houses, of plot area
+# for plots; the order terms list flats and houses before plots (never interleaved).
+BEST_USABLE_M2 = ("case when p.best_price_czk is not null and p.usable_area_m2 > 0"
+                  " then round(p.best_price_czk / p.usable_area_m2) end")
+BEST_PLOT_M2 = plot_price_per_m2("p", "best_price_czk")
 
 TYPE_TAG = Tag("property_type", "Property type", "text")
 SCOPE_TAG = Tag("scope", "Show", "text")
@@ -179,6 +187,7 @@ select
   coalesce(p.district, '(unknown)')                                         as "District",
   count(*) filter (where p.status = 'ACTIVE' and p.property_type = 'FLAT')  as "Active flats",
   count(*) filter (where p.status = 'ACTIVE' and p.property_type = 'HOUSE') as "Active houses",
+  count(*) filter (where p.status = 'ACTIVE' and p.property_type = 'LAND')  as "Active plots",
   (select count(*) from v_interest_properties i
     where i.district is not distinct from p.district
     [[and i.property_type = upper({{{{property_type}}}})]])                 as "In the interest set",
@@ -219,10 +228,11 @@ order by 1, 2
 INTEREST_TABLE = Card(
     name="Properties: interest properties",
     requires="v_interest_properties",
-    description="Properties in the interest set, cheapest per m² first: merged values over all"
-    " their listings, the best (lowest) and highest active asking price, and a link to each site's"
-    " listing. Property opens the web UI's page with every listing and the price history. The"
-    " table shows at most 2,000 rows; filter by type to see all.",
+    description="Properties in the interest set, cheapest per m² first (flats and houses per m²"
+    " of usable area, then plots per m² of plot area): merged values over all their listings, the"
+    " best (lowest) and highest active asking price, and a link to each site's listing. Property"
+    " opens the web UI's page with every listing and the price history. The table shows at most"
+    " 2,000 rows; filter by type to see all.",
     sql=f"""
 with {LINKS_CTE}
 select
@@ -234,8 +244,8 @@ select
   p.best_price_czk                                              as "Best price (CZK)",
   p.max_price_czk                                               as "Max price (CZK)",
   p.price_on_request                                            as "On request",
-  case when p.best_price_czk is not null and p.usable_area_m2 > 0
-       then round(p.best_price_czk / p.usable_area_m2) end      as "CZK/m² (best)",
+  coalesce({BEST_USABLE_M2}, {BEST_PLOT_M2})
+                                                                as "CZK/m² (best)",
   p.city                                                        as "City",
   p.district                                                    as "District",
   array_to_string(p.sources, ', ')                              as "Sites",
@@ -248,7 +258,8 @@ select
 from v_interest_properties p
 join links k on k.property_id = p.property_id
 where true {TYPE_P} {SOURCE_P} {SITES_P}
-order by 9 asc nulls last, p.best_price_czk asc nulls last, p.property_id
+order by {BEST_USABLE_M2} asc nulls last, {BEST_PLOT_M2} asc nulls last,
+         p.best_price_czk asc nulls last, p.property_id
 """,
     tags=(TYPE_TAG, SOURCE_TAG, SITES_TAG),
     viz=property_table_viz(),
@@ -258,7 +269,7 @@ PRICE_SPREAD = Card(
     name="Properties: same property, different prices",
     requires="v_interest_properties",
     description="Interest properties with two or more active listings whose asking prices differ,"
-    " largest difference first: the same flat or house is cheaper on one site.",
+    " largest difference first: the same flat, house or plot is cheaper on one site.",
     sql=f"""
 with {LINKS_CTE}
 select
@@ -303,9 +314,10 @@ BARGAINS = Card(
     description="Properties whose price per m² is at least 15 % (default; BARGAIN_BELOW_MEDIAN_PCT)"
     " below the median of comparable active properties (same type and town, flats the same"
     " disposition, cottages only with cottages; the district when the town has fewer than 5"
-    " comparables, BARGAIN_MIN_COMPARABLES; houses below BARGAIN_HOUSE_MIN_PRICE_CZK are left out),"
-    " or whose asking price is at least 5 % (BARGAIN_PRICE_DROP_PCT) below the highest price it ever"
-    " asked. Biggest discount first. Properties with a red flag (share sale, demolition, auction,"
+    " comparables, BARGAIN_MIN_COMPARABLES; houses below BARGAIN_HOUSE_MIN_PRICE_CZK are left out;"
+    " plots that say they are building plots, Compared as LAND, per m² of plot area with plots of"
+    " a similar size), or whose asking price is at least 5 % (BARGAIN_PRICE_DROP_PCT) below the"
+    " highest price it ever asked. Biggest discount first. Properties with a red flag (share sale, demolition, auction,"
     " lifelong tenancy, easement, rental; found in the listing text) are hidden unless the Red"
     " flags filter says show."
     " The table shows at most 2,000 rows; the web UI's Bargains page lists them all.",
@@ -316,6 +328,7 @@ select
   p.property_type                                               as "Type",
   p.disposition                                                 as "Disposition",
   p.usable_area_m2                                              as "Usable m²",
+  v.land_area_m2                                                as "Land m²",
   p.price_czk                                                   as "Price (CZK)",
   p.price_per_m2                                                as "CZK/m²",
   case when p.below_median then p.median_price_per_m2 end       as "Median CZK/m²",
@@ -336,6 +349,7 @@ select
   {LINK_COLUMNS}
 from v_bargain p
 join links k on k.property_id = p.property_id
+left join v_property v on v.property_id = p.property_id
 where true {TYPE_P} {SCOPE_P} {FLAGGED_P}
 order by p.bargain_score desc, p.property_id
 limit 2000
@@ -346,7 +360,7 @@ limit 2000
 
 NOTE = Text(f"""\
 ## Properties, not listings
-A **property** is one flat or house. The tracker groups the listings that show it (on several \
+A **property** is one flat, house or plot. The tracker groups the listings that show it (on several \
 sites, or re-posted) by agency reference, location, area, disposition and price; see \
 [Cross-site duplicates](<<Cross-site duplicates>>) for how, and how sure. Counts here count \
 properties once. **Best price** is the lowest active asking price of a property, **max** the \
@@ -363,10 +377,10 @@ peak price (see the web UI's Bargains page). Back to [Explore listings](<<Explor
 
 DASHBOARD = Dashboard(
     name=NAME,
-    description="One row per flat or house across sites and re-posts: counts by type, district and"
-    " status, and the interest properties with links to every listing.",
+    description="One row per flat, house or plot across sites and re-posts: counts by type,"
+    " district and status, and the interest properties with links to every listing.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES),
         Filter("source", "Source", "source", values=SOURCES, multi=True),
         Filter("sites", "Listed on", "sites", values=("one site", "several sites")),
         Filter("scope", "Show", "scope", values=("my interest", "all"), default=["my interest"]),

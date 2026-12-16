@@ -1,6 +1,6 @@
 """Price drops: listings whose latest price is below the first price the tracker saw."""
 
-from spec import Card, Dashboard, Filter, Tag, Text, rows, table_viz
+from spec import PROPERTY_TYPES, Card, Dashboard, Filter, Tag, Text, m2_price, rows, table_viz
 
 NAME = "Price drops"
 
@@ -23,7 +23,8 @@ COUNT = Card(
 
 DROPS = Card(
     name="Price drops: biggest drops",
-    description="Listings whose latest asking price is below the first one, biggest % first.",
+    description="Listings whose latest asking price is below the first one, biggest % first."
+    " CZK/m²: of usable area, for plots of plot area.",
     sql=f"""
 select
   title                                                                 as "Title",
@@ -35,7 +36,8 @@ select
   first_price_czk - latest_price_czk                                    as "Drop (CZK)",
   round(100.0 * (first_price_czk - latest_price_czk) / first_price_czk, 1)
                                                                         as "Drop %",
-  price_per_m2                                                          as "CZK/m²",
+  {m2_price()}
+                                                                        as "CZK/m²",
   price_points                                                          as "Price points",
   (latest_price_observed_at at time zone 'Europe/Prague')::date         as "Last change",
   (first_seen_at at time zone 'Europe/Prague')::date                    as "First seen",
@@ -94,7 +96,7 @@ DASHBOARD = Dashboard(
     name=NAME,
     description="Listings whose asking price fell since the tracker first saw them.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES),
     ],
     layout=rows(
         [(NOTE, 16, 4), (COUNT, 8, 4)],

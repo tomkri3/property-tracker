@@ -9,6 +9,7 @@ show zeros (fixed rows) or an explicit "No relists yet" row rather than an empty
 """
 
 from spec import (
+    PROPERTY_TYPES,
     SOURCES,
     Card,
     Dashboard,
@@ -216,7 +217,7 @@ DASHBOARD = Dashboard(
     description="Removals followed by a new listing of the same property (re-posts): how many, after"
     " how long, at what price, on which sites.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES),
     ],
     layout=rows(
         [(NOTE, 16, 7), (COUNT, 8, 7)],

@@ -8,6 +8,7 @@ listings gives n(n-1)/2 pairs; a link is one property_match row that joined a li
 from itertools import combinations
 
 from spec import (
+    PROPERTY_TYPES,
     SOURCES,
     Card,
     Dashboard,
@@ -167,6 +168,7 @@ select
   round(100.0 * count(*) / nullif((select count(*) from x), 0), 1)                 as "% of links",
   count(*) filter (where x.property_type = 'FLAT')                                 as "Flats",
   count(*) filter (where x.property_type = 'HOUSE')                                as "Houses",
+  count(*) filter (where x.property_type = 'LAND')                                 as "Plots",
   round((percentile_cont(0.5) within group (order by x.distance_m))::numeric)     as "Median distance (m)",
   round((percentile_cont(0.5) within group (order by x.price_diff_pct))::numeric, 1)
                                                                                    as "Median price difference %",
@@ -283,7 +285,7 @@ order by x.confidence asc nulls first, md5(x.listing_id_a || '-' || x.listing_id
 
 NOTE = Text("""\
 ## Same property, several listings
-The matcher groups listings of one flat or house into a **property** (strongest rule first):
+The matcher groups listings of one flat, house or plot into a **property** (strongest rule first):
 - **AGENCY_REF**: the same agency reference number, same agency or close by;
 - **GPS_AREA**: exact locations a few metres apart, about the same usable area, same \
 disposition;
@@ -307,7 +309,7 @@ DASHBOARD = Dashboard(
     description="Listings of the same property on several sites: pairs per site pair, matching rule,"
     " confidence, ambiguous listings, and the matched pairs side by side.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE")),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES),
         Filter("rule", "Rule", "rule", values=RULES, multi=True),
         Filter("site_pair", "Site pair", "site_pair", values=SITE_PAIRS, multi=True),
     ],

@@ -21,6 +21,22 @@ _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `pha
   1,008 building plots (41 pages), bezrealitky 82 plots (6 pages, 14 of 15 on page 1 are
   `INVESTUJ_DO_POLE` imports and stay excluded), RE/MAX 97 (5 pages), bazos 13,629 nationwide.
 
+## Phase 4, step B: plots in Metabase (branch `feature/land-metabase`, Metabase only, not merged)
+- **What:** every *Property type* filter offers LAND (`metabase/spec.py` `PROPERTY_TYPES`). Market
+  overview: active building plots, median CZK/m² of plot area by district (chart and table),
+  *Plots* columns by city; plots of another kind (`ostatni`) are left out there. My interest:
+  "My interest: building plots ≤ 2M". Explore listings: column *Kind*, CZK/m² of plot area for
+  plots. CZK/m² is per m² of plot area for plots on every dashboard; medians never mix it with
+  usable-area prices. Bargains, properties and duplicates take type LAND. 77 cards.
+- **Depends on `feature/land-use`** for the interest card, the LAND properties and the LAND
+  bargains (the cards run before; they fill once its views include plots). Tested on the
+  2026-12-16 07:30 dump: 1,980 active building plots (1,619 say so, 361 kind unknown), median
+  1,700 CZK/m² on idnes, 1,496 on bazos; with that branch's work-in-progress views applied and a
+  LAND profile of 2,000,000: 977 plots in the interest card, 457 LAND bargains. `verify.py` exit 0
+  in both states.
+- **To deploy:** after `feature/land-use`, `docker compose --profile tools run --rm
+  metabase-provision` and `python -I metabase/verify.py`.
+
 ## Phase 3: "New" inbox and bargains (branch `feature/new-and-bargains`, not merged or deployed)
 - **New** (`/new`, nav badge): properties with a listing first seen after you last looked; "Seen",
   "Mark all seen" or opening a listing through `/go/{listingId}` (302 to the stored URL only) clears

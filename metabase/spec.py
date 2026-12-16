@@ -25,6 +25,74 @@ WEB_BASE_URL = "%WEB_BASE_URL%"
 # The crawled sources, in the order the property cards show their listing links.
 SOURCES = ("idnes", "bezrealitky", "remax", "bazos")
 
+# The crawled property types (listing.property_type), as every dashboard's type filter offers
+# them. LAND = plots (phase 4, docs/CONTRACTS.md §5.8): the plot area is land_area_m2 (usable
+# area, disposition and floors are null, so is v_rpt_listings.price_per_m2) and the plot kind is
+# property_subtype: 'stavebni' a building plot, 'ostatni' clearly another kind, null not told.
+PROPERTY_TYPES = ("FLAT", "HOUSE", "LAND")
+
+
+def sql_list(values) -> str:
+    """An SQL in-list: ('FLAT', 'HOUSE', 'LAND')."""
+    return "(" + ", ".join(f"'{v}'" for v in values) + ")"
+
+
+def _col(alias: str, column: str) -> str:
+    return f"{alias}.{column}" if alias else column
+
+
+def building_plot(alias: str = "") -> str:
+    """SQL condition: a building plot, i.e. a LAND listing that is not clearly another kind
+    (subtype 'stavebni' or not told), as the LAND interest profile counts them."""
+    return (f"({_col(alias, 'property_type')} = 'LAND'"
+            f" and {_col(alias, 'property_subtype')} is distinct from 'ostatni')")
+
+
+def no_other_plots(alias: str = "") -> str:
+    """SQL condition: every flat and house, and of the plots the building plots only."""
+    return (f"({_col(alias, 'property_type')} <> 'LAND'"
+            f" or {_col(alias, 'property_subtype')} is distinct from 'ostatni')")
+
+
+def plot_price_per_m2(alias: str = "", price: str = "price_czk") -> str:
+    """SQL expression: the asking price per m² of plot area of a LAND row, else null."""
+    price, land = _col(alias, price), _col(alias, "land_area_m2")
+    return (f"case when {_col(alias, 'property_type')} = 'LAND' and {price} is not null"
+            f" and {land} > 0 then round({price} / {land}) end")
+
+
+def usable_price_per_m2(alias: str = "", per_m2: str = "price_per_m2") -> str:
+    """SQL expression: the view's `per_m2` column (CZK per m² of usable area) for flats and
+    houses, null for plots. Use it where plots must stay out (a median over every type): the
+    reporting views leave the column null for plots, but an interest or watchlist view may fill
+    it with the price per m² of plot area."""
+    return f"case when {_col(alias, 'property_type')} <> 'LAND' then {_col(alias, per_m2)} end"
+
+
+def m2_price(alias: str = "", price: str = "price_czk", per_m2: str = "price_per_m2") -> str:
+    """SQL expression: CZK per m², of usable area for flats and houses (the view's `per_m2`
+    column) and of plot area for plots. The two are not comparable: a median over both needs a
+    type group or filter."""
+    return (f"case when {_col(alias, 'property_type')} = 'LAND'"
+            f" then {plot_price_per_m2(alias, price)} else {_col(alias, per_m2)} end")
+
+
+def m2_order(alias: str = "", price: str = "price_czk", per_m2: str = "price_per_m2") -> str:
+    """SQL order terms: cheapest per m² first, flats and houses before plots (usable-area and
+    plot-area prices never interleave)."""
+    return (f"{usable_price_per_m2(alias, per_m2)} asc nulls last,"
+            f" {plot_price_per_m2(alias, price)} asc nulls last")
+
+
+def kind(alias: str = "") -> str:
+    """SQL expression: the readable kind; plots: building plot / other / unknown, houses the
+    site's own subtype (e.g. Chata nebo chalupa), flats null."""
+    subtype = _col(alias, "property_subtype")
+    return (f"case when {_col(alias, 'property_type')} = 'LAND'"
+            f" then case {subtype} when 'stavebni' then 'building plot'"
+            f" when 'ostatni' then 'other' else 'unknown' end"
+            f" else {subtype} end")
+
 
 def still_listed_elsewhere(alias: str, id_column: str = "id") -> str:
     """SQL condition: another listing of the same property is still on the market (ACTIVE or

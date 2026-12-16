@@ -1,6 +1,17 @@
 """Map: listings that have GPS coordinates (v_rpt_listing_points, R__50)."""
 
-from spec import Card, Dashboard, Filter, Tag, Text, rows, table_viz
+from spec import (
+    PROPERTY_TYPES,
+    Card,
+    Dashboard,
+    Filter,
+    Tag,
+    Text,
+    m2_order,
+    m2_price,
+    rows,
+    table_viz,
+)
 
 NAME = "Map"
 
@@ -28,7 +39,8 @@ select
   title                as "Title",
   property_type        as "Type",
   price_czk            as "Price (CZK)",
-  price_per_m2         as "CZK/m²",
+  {m2_price()}
+                       as "CZK/m²",
   disposition          as "Disposition",
   locality_text        as "Locality",
   status               as "Status",
@@ -47,14 +59,16 @@ from v_rpt_listing_points
 
 POINTS = Card(
     name="Map: listings on the map",
-    description="The listings shown on the map, cheapest per m² first.",
+    description="The listings shown on the map, cheapest per m² first (of usable area; plots"
+    " per m² of plot area, after flats and houses).",
     sql=f"""
 select
   title                                               as "Title",
   property_type                                       as "Type",
   status                                              as "Status",
   price_czk                                           as "Price (CZK)",
-  price_per_m2                                        as "CZK/m²",
+  {m2_price()}
+                                                      as "CZK/m²",
   usable_area_m2                                      as "Usable m²",
   land_area_m2                                        as "Land m²",
   disposition                                         as "Disposition",
@@ -64,7 +78,7 @@ select
   url
 from v_rpt_listing_points
 {WHERE}
-order by price_per_m2 asc nulls last, listing_id
+order by {m2_order()}, listing_id
 """,
     tags=TAGS,
     viz=table_viz(),
@@ -99,7 +113,7 @@ DASHBOARD = Dashboard(
     name=NAME,
     description="Pin map of listings with GPS coordinates.",
     filters=[
-        Filter("property_type", "Property type", "property_type", values=("FLAT", "HOUSE"),
+        Filter("property_type", "Property type", "property_type", values=PROPERTY_TYPES,
                multi=True),
         Filter("status", "Status", "status",
                values=("ACTIVE", "MISSING", "REMOVED", "SOLD_CONFIRMED"), multi=True),

@@ -22,6 +22,14 @@ Rule = CITY_AREA and site-pair filters give the same counts in every card, the i
 table has as many rows as the count card says, the relist cards show their empty state while there
 are no relists. The key numbers (properties, pairs per site pair, triples, ambiguous, relists,
 sales) are printed. Exit code 1 only if something failed.
+
+Phase 4 (plots, LAND): every dashboard's type filter offers every type of spec.PROPERTY_TYPES, and
+the land cards agree: active building plots = the plots per district = the LAND rows of the
+by-type table, the reporting views have plots, Explore with type LAND lists only plots with their
+kind. "My interest: building plots ≤ 2M" may be empty until the interest views include plots
+(feature/land-use); while it is, the check says so and passes. When it has rows, they are building
+plots (or unknown kind), within the LAND profile's max price, no more than the LAND interest
+listings.
 """
 
 from __future__ import annotations
@@ -35,7 +43,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dashboards  # noqa: E402
 import mbapi  # noqa: E402
 from mbapi import ApiError, Metabase, log  # noqa: E402
-from dashboards import duplicates, explore, properties, relists, removed, sold  # noqa: E402
+from dashboards import (  # noqa: E402
+    duplicates,
+    explore,
+    interest,
+    listing_map,
+    market,
+    properties,
+    relists,
+    removed,
+    sold,
+)
+from spec import PROPERTY_TYPES  # noqa: E402
 
 # A native query answers at most this many rows through the API (as in the UI).
 ROW_LIMIT = 2000
@@ -52,23 +71,24 @@ class DashboardRunner:
         self.dashcards = {dc["card_id"]: dc["id"] for dc in dash.get("dashcards", [])
                           if dc.get("card_id")}
 
-    def run(self, card, **filters) -> dict:
-        """filters: tag name -> list of values (each a text variable on these dashboards)."""
+    def run(self, card, params: list[dict] | None = None, **filters) -> dict:
+        """filters: tag name -> list of values (each a text variable on these dashboards);
+        params: ready parameter dicts (a field filter needs param(..., kind="dimension"))."""
         card_id = self.card_ids[card.name]
         path = (f"/api/dashboard/{self.dash_id}/dashcard/{self.dashcards[card_id]}"
                 f"/card/{card_id}/query")
-        params = [param(name, values) for name, values in filters.items()]
+        params = (params or []) + [param(name, values) for name, values in filters.items()]
         result = self.mb.post(path, {"parameters": params})
         if result.get("status") != "completed":
-            raise RuntimeError(f"{card.name} {filters or ''}: {result.get('error')}")
+            raise RuntimeError(f"{card.name} {params or ''}: {result.get('error')}")
         return result
 
     def rows(self, card, **filters) -> list[list]:
         return self.run(card, **filters)["data"]["rows"]
 
-    def records(self, card, **filters) -> list[dict]:
+    def records(self, card, params: list[dict] | None = None, **filters) -> list[dict]:
         """The rows as dicts keyed by column name (the SQL alias), so checks survive new columns."""
-        data = self.run(card, **filters)["data"]
+        data = self.run(card, params, **filters)["data"]
         names = [c["name"] for c in data["cols"]]
         return [dict(zip(names, row)) for row in data["rows"]]
 
@@ -138,15 +158,15 @@ def duplicates_checks(r: DashboardRunner) -> list[str]:
         got = r.row_count(duplicates.PAIR_TABLE, site_pair=[top])
         check(got == n, f"Site pair = {top}: table {got}, pairs by site pair {n}")
         lines.append(f"Site pair = {top}: {got} pairs in the table (= pairs by site pair)")
-    flats = r.scalar(duplicates.PROPERTIES, property_type=["FLAT"])
-    houses = r.scalar(duplicates.PROPERTIES, property_type=["HOUSE"])
-    lines.append(f"Property type: {flats} flats + {houses} houses of {props} properties")
+    per_type = {t: r.scalar(duplicates.PROPERTIES, property_type=[t]) for t in PROPERTY_TYPES}
+    lines.append("Property type: " + " + ".join(f"{n} {t}" for t, n in per_type.items())
+                 + f" of {props} properties")
     return lines
 
 
 def properties_checks(r: DashboardRunner) -> list[str]:
     lines = []
-    for ptype in ("FLAT", "HOUSE"):
+    for ptype in PROPERTY_TYPES:
         count = r.scalar(properties.INTEREST_PROPERTIES, property_type=[ptype])
         listings = r.scalar(properties.INTEREST_LISTINGS, property_type=[ptype])
         table_rows = r.row_count(properties.INTEREST_TABLE, property_type=[ptype])
@@ -191,9 +211,13 @@ def bargain_checks(r: DashboardRunner) -> list[str]:
         check(below is None or (row["Comparables"] >= 1 and row["Compared within"]
                                 in ("town", "district")),
               f"bargains: property {row['property_id']} has a median without comparables")
-    for ptype in ("FLAT", "HOUSE"):
+    for ptype in PROPERTY_TYPES:
         count = r.scalar(properties.BARGAIN_COUNT, property_type=[ptype])
-        lines.append(f"{ptype:5} bargains: {count}")
+        rows = r.records(properties.BARGAINS, property_type=[ptype])
+        check(all(row["Type"] == ptype for row in rows), f"bargains: type {ptype} shows others")
+        classes = sorted({row["Compared as"] for row in rows if row["Compared as"]})
+        lines.append(f"{ptype:5} bargains: {count}"
+                     + (f" (compared as {', '.join(classes)})" if classes else ""))
     lines.append(f"bargains: {total} ({interest} in the interest set; {shown - total} more with"
                  " red flags); kinds: "
                  + (", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) or "none"))
@@ -367,10 +391,11 @@ def explore_counts(mb: Metabase, dash_id: int, card_ids: dict[str, int]) -> list
     lines = [explore_map_wiring(mb, dash, card_ids)]
     max_price = param("max_price", [7000000], type_="number/=")
     houses_total = 0
-    for ptype in ("FLAT", "HOUSE"):
+    for ptype in PROPERTY_TYPES:
         by_type, table_rows, pins = run([param("property_type", [ptype], kind="dimension"),
                                          max_price])
-        total = by_type[ptype]
+        check(set(by_type) <= {ptype, "All"}, f"type {ptype}: the count card shows {set(by_type)}")
+        total = by_type.get(ptype, [ptype, 0, 0, 0])
         houses_total = total[1] if ptype == "HOUSE" else houses_total
         lines.append(
             f"{ptype:5} <= 7,000,000 CZK: {total[1]} listings ({total[2]} priced,"
@@ -406,9 +431,97 @@ def explore_counts(mb: Metabase, dash_id: int, card_ids: dict[str, int]) -> list
     ]
     for label, params in checks:
         by_type, table_rows, pins = run([max_price, *params])
+        per_type = ", ".join(f"{t} {listings(by_type, t)}" for t in PROPERTY_TYPES)
         lines.append(f"<= 7,000,000 CZK + {label}: {listings(by_type, 'All')} listings"
-                     f" (flats {listings(by_type, 'FLAT')}, houses {listings(by_type, 'HOUSE')});"
-                     f" table shows {table_rows} rows, map {shown(pins)}")
+                     f" ({per_type}); table shows {table_rows} rows, map {shown(pins)}")
+    return lines
+
+
+def type_filter_checks(mb: Metabase, dash_items: dict[str, int]) -> list[str]:
+    """Every dashboard's Property type filter offers every type of spec.PROPERTY_TYPES."""
+    checked = []
+    for dashboard in dashboards.ALL:
+        if dashboard.name not in dash_items or not any(
+                f.tag == "property_type" for f in dashboard.filters):
+            continue
+        params = mb.get(f"/api/dashboard/{dash_items[dashboard.name]}").get("parameters") or []
+        param_ = next((p for p in params if p.get("slug") == "property_type"
+                       or p.get("id") == "property_type"), None)
+        check(param_ is not None, f"{dashboard.name}: no Property type filter")
+        values = (param_.get("values_source_config") or {}).get("values") or []
+        missing = [t for t in PROPERTY_TYPES if t not in values]
+        check(not missing, f"{dashboard.name}: the type filter lacks {missing}")
+        checked.append(dashboard.name)
+    return [f"type filter offers {', '.join(PROPERTY_TYPES)} on {len(checked)} dashboards"]
+
+
+def land_checks(mb: Metabase, dash_items: dict[str, int], card_ids: dict[str, int]) -> list[str]:
+    """Plots (LAND): the market cards agree with each other, the reporting views have plots,
+    Explore with type LAND lists plots only, and the interest plot card holds building plots of
+    the interest set (it may be empty until the interest views include plots)."""
+    lines = []
+    m = DashboardRunner(mb, dash_items[market.NAME], card_ids)
+    active = m.scalar(market.ACTIVE_PLOTS)
+    check(active > 0, "Market: no active building plots in v_rpt_listings")
+    by_district = m.records(market.PLOTS_BY_DISTRICT)
+    in_districts = sum(row["Listings"] for row in by_district)
+    check(in_districts == active,
+          f"building plots: {active} active, {in_districts} in the district table")
+    by_source = [row for row in m.records(market.BY_TYPE) if row["Type"] == "LAND"]
+    in_sources = sum(row["Active"] for row in by_source)
+    check(in_sources == active,
+          f"building plots: {active} active, {in_sources} in the by-type-and-source table")
+    explicit = sum(row["Building plot"] for row in by_district)
+    lines.append(f"{active} active building plots ({explicit} say so, {active - explicit} kind"
+                 " unknown) = the district table = the LAND rows by source: "
+                 + ", ".join(f"{row['Source']} {row['Active']} (median {row['Median CZK/m²']}"
+                             " CZK/m²)" for row in by_source))
+    chart = {row["District"]: row["Median CZK/m²"]
+             for row in m.records(market.PLOTS_BY_DISTRICT_CHART)}
+    lines.append("median CZK/m² of plot area by district: "
+                 + ", ".join(f"{k} {v}" for k, v in chart.items()))
+    land = [param("property_type", ["LAND"], kind="dimension")]
+    pins = DashboardRunner(mb, dash_items[listing_map.NAME], card_ids).records(
+        listing_map.PINS, land)
+    check(pins and all(row["Type"] == "LAND" for row in pins),
+          f"Map with type LAND: {len(pins)} pins, or other types among them")
+    lines.append(f"v_rpt_listing_points: {len(pins)} plots with GPS on the Map dashboard")
+
+    rows = DashboardRunner(mb, dash_items[explore.NAME], card_ids).records(
+        explore.LISTINGS, land)
+    check(rows, "Explore with type LAND: no rows")
+    check(all(row["Type"] == "LAND" for row in rows), "Explore with type LAND shows other types")
+    kinds: dict[str, int] = {}
+    for row in rows:
+        kinds[row["Kind"]] = kinds.get(row["Kind"], 0) + 1
+    check(set(kinds) <= {"building plot", "unknown", "other"}, f"Explore LAND kinds: {kinds}")
+    priced = [row for row in rows if row["Price (CZK)"] and row["Land m²"]]
+    check(all(row["CZK/m²"] is not None for row in priced),
+          "Explore LAND: a priced plot with an area has no CZK/m²")
+    lines.append(f"Explore table with type LAND (default max price): {len(rows)} rows"
+                 + (" (the row limit)" if len(rows) >= ROW_LIMIT else "") + "; kinds "
+                 + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
+
+    i = DashboardRunner(mb, dash_items[interest.NAME], card_ids)
+    plots = i.records(interest.PLOTS)
+    land_listings = sum(row["Listings"] for row in i.records(interest.BY_TYPE)
+                        if row["Type"] == "LAND")
+    if not plots:
+        lines.append(f"'{interest.PLOTS.name}': 0 rows ({land_listings} LAND interest listings;"
+                     " empty until the interest views include plots, feature/land-use)")
+        return lines
+    profile = [row for row in i.records(interest.PROFILE) if row["Type"] == "LAND"]
+    max_price = profile[0]["Max price (CZK)"] if profile else None
+    check(all(row["Kind"] in ("building plot", "unknown") for row in plots),
+          "interest plots: a plot of another kind")
+    check(max_price is None or all(row["Price (CZK)"] is None or row["Price (CZK)"] <= max_price
+                                   for row in plots),
+          f"interest plots: a price above the LAND profile's {max_price}")
+    if land_listings < ROW_LIMIT:
+        check(len(plots) <= land_listings,
+              f"interest plots: {len(plots)} rows, {land_listings} LAND interest listings")
+    lines.append(f"'{interest.PLOTS.name}': {len(plots)} building plots of {land_listings} LAND"
+                 f" interest listings (max price {max_price})")
     return lines
 
 
@@ -465,6 +578,19 @@ def main() -> int:
             log(f"Explore listings filter check: failed ({e})")
             explore_failed = True
 
+    # Phase 4: the type filters and the plot (LAND) cards.
+    land_failed = False
+    try:
+        for line in type_filter_checks(mb, dash_items):
+            log(f"LAND check: {line}")
+        if all(name in dash_items
+               for name in (market.NAME, explore.NAME, interest.NAME, listing_map.NAME)):
+            for line in land_checks(mb, dash_items, in_collection):
+                log(f"LAND check: {line}")
+    except (ApiError, RuntimeError, KeyError, IndexError, StopIteration) as e:
+        log(f"LAND check: failed ({mbapi.redact(str(e))})")
+        land_failed = True
+
     # Phase 2: every card through its dashboard, then the property dashboards' filters.
     ran, dash_failed = run_all_dashcards(mb, dash_items)
     for line in dash_failed:
@@ -492,8 +618,10 @@ def main() -> int:
              for k in ("completed", "failed", "pending-view")}
     log(f"\n{len(results)} cards: {tally['completed']} completed, {tally['failed']} failed,"
         f" {tally['pending-view']} pending-view; {len(dash_items)} dashboards;"
-        f" {ran} dashboard cards, {len(dash_failed)} failed; {checks_failed} checks failed")
-    failed = tally["failed"] or missing_dash or explore_failed or dash_failed or checks_failed
+        f" {ran} dashboard cards, {len(dash_failed)} failed;"
+        f" {checks_failed + land_failed} checks failed")
+    failed = (tally["failed"] or missing_dash or explore_failed or dash_failed or checks_failed
+              or land_failed)
     return 1 if failed else 0
 
 

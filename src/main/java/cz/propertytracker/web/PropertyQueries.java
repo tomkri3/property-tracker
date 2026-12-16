@@ -31,7 +31,9 @@ public class PropertyQueries {
         v.best_price_czk, v.max_price_czk, v.price_on_request, v.first_seen_at, v.last_seen_at,
         v.status, v.top_floor, v.heating, v.insulation, v.reconstructed, v.reconstruction_year,
         v.energy_class, v.match_confidence, v.relisted,
-        case when v.best_price_czk is not null and v.usable_area_m2 > 0
+        case when v.best_price_czk is not null and v.property_type = 'LAND' and v.land_area_m2 > 0
+             then round(v.best_price_czk / v.land_area_m2)
+             when v.best_price_czk is not null and v.property_type <> 'LAND' and v.usable_area_m2 > 0
              then round(v.best_price_czk / v.usable_area_m2) end as price_per_m2,
         pk.peak_price_czk,
         pk.drop_pct
@@ -143,6 +145,23 @@ public class PropertyQueries {
     return ids.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
   }
 
+  /**
+   * The plot kind of a property: {@code ostatni} if any listing says another kind, else {@code
+   * stavebni} if any says building plot, else null (unknown). Meaningful for LAND.
+   */
+  public String plotKind(long propertyId) {
+    return jdbc.sql(
+            """
+            select case when bool_or(property_subtype = 'ostatni') then 'ostatni'
+                        when bool_or(property_subtype = 'stavebni') then 'stavebni' end
+            from listing where property_id = :id
+            """)
+        .param("id", propertyId)
+        .query(String.class)
+        .optional()
+        .orElse(null);
+  }
+
   /** The listings of a property: on the market first, then by price. */
   public List<PropertyListing> listings(long propertyId) {
     return jdbc.sql(
@@ -221,8 +240,8 @@ public class PropertyQueries {
   }
 
   /**
-   * The interest profile's maximum price for {@code type} (FLAT, HOUSE); for any type the larger of
-   * the two, or null when either has no limit.
+   * The interest profile's maximum price for {@code type} (FLAT, HOUSE, LAND); for any type the
+   * largest of the profiles, or null when one has no limit.
    */
   public Long interestMaxPrice(String type) {
     Map<String, Long> max = new HashMap<>();
@@ -233,12 +252,15 @@ public class PropertyQueries {
     if (type != null) {
       return max.get(type);
     }
-    Long flat = max.get("FLAT");
-    Long house = max.get("HOUSE");
-    if (flat == null || house == null) {
-      return null;
+    Long largest = null;
+    for (String t : List.of("FLAT", "HOUSE", "LAND")) {
+      Long m = max.get(t);
+      if (m == null) {
+        return null;
+      }
+      largest = largest == null ? m : Math.max(largest, m);
     }
-    return Math.max(flat, house);
+    return largest;
   }
 
   // ---------------------------------------------------------------------------------------------

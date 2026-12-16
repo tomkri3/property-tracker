@@ -192,7 +192,7 @@ class McpProtocolIT {
     assertThat(offset.get("maximum").asInt()).isEqualTo(5000);
     assertThat(offset.get("default").asInt()).isZero();
     assertThat(names(search.get("properties").get("property_type").get("enum")))
-        .containsExactly("FLAT", "HOUSE");
+        .containsExactly("FLAT", "HOUSE", "LAND");
     assertThat(names(search.get("properties").get("heating").get("enum")))
         .contains("GAS", "HEAT_PUMP", "SOLID_FUEL", "DISTRICT", "CENTRAL");
     assertThat(names(search.get("properties").get("insulation").get("enum")))

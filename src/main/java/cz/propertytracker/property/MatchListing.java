@@ -124,9 +124,10 @@ final class MatchListing {
     return (REMOVED.equals(status) || SOLD_CONFIRMED.equals(status)) && removedAt != null;
   }
 
-  /** A flat or house that is a sale: only such listings are ever matched. */
+  /** A flat, house or plot that is a sale: only such listings are ever matched. */
   boolean matchable() {
-    return ("FLAT".equals(type) || "HOUSE".equals(type)) && !NOT_SALE.equals(lastDetailStatus);
+    return ("FLAT".equals(type) || "HOUSE".equals(type) || "LAND".equals(type))
+        && !NOT_SALE.equals(lastDetailStatus);
   }
 
   boolean hasLocation() {

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class BargainController {
 
-  private static final Set<String> TYPES = Set.of("FLAT", "HOUSE");
+  private static final Set<String> TYPES = Set.of("FLAT", "HOUSE", "LAND");
 
   private final BargainQueries queries;
   private final PropertyFlagQueries flags;

@@ -23,6 +23,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -288,20 +289,24 @@ class PropertyMatchingIT {
     assertThat(pid(flat)).isNotEqualTo(pid(house));
   }
 
-  /** PR A (plots are only collected): a plot is never matched and is not in the property views. */
-  @Test
-  void plotsAreNeverMatchedAndStayOutOfThePropertyViews() {
-    Object[] plot = {
+  long plot(String id, Object... overrides) {
+    Object[] base = {
       "property_type",
       "LAND",
       "partition_key",
       "SALE/LAND/MSK",
+      "title",
+      "Prodej stavebního pozemku 1 081 m²",
+      "property_subtype",
+      "stavebni",
       "disposition",
       null,
       "usable_area_m2",
       null,
       "land_area_m2",
       1081,
+      "price_czk",
+      1_500_000L,
       "top_floor",
       "UNKNOWN",
       "top_floor_evidence",
@@ -309,23 +314,136 @@ class PropertyMatchingIT {
       "floor_np",
       null,
       "floors_total",
-      null,
-      "agency_ref",
-      "PLOT-1",
-      "agency_name",
-      "Alfa s.r.o."
+      null
     };
-    long a = db.listing("land-a", plot);
-    long b = db.listing("land-b", plot); // same agency and reference: still not matched
+    Object[] all = new Object[base.length + overrides.length];
+    System.arraycopy(base, 0, all, 0, base.length);
+    System.arraycopy(overrides, 0, all, base.length, overrides.length);
+    return db.listing(id, all);
+  }
+
+  /** Plots: the same agency reference of one agency on two sites is one property. */
+  @Test
+  void plotsWithTheSameAgencyReferenceAreOneProperty() {
+    long a =
+        plot("l1", "source", "idnes", "agency_ref", "364-NP00079", "agency_name", "REMAX Quality");
+    long b =
+        plot(
+            "l2",
+            "source",
+            "remax",
+            "agency_ref",
+            "364-NP00079",
+            "agency_name",
+            "REMAX Quality",
+            "lat",
+            null,
+            "lon",
+            null);
     matching.rebuild();
-    assertThat(pid(a)).isNotEqualTo(pid(b));
+    assertThat(pid(a)).isEqualTo(pid(b));
+    assertThat(match(b).get("rule")).isEqualTo("AGENCY_REF");
     assertThat(
-            jdbc.sql("select count(*) from v_property where property_id in (:a, :b)")
-                .param("a", pid(a))
-                .param("b", pid(b))
+            jdbc.sql(
+                    "select count(*) from v_property where property_id = :p"
+                        + " and property_type = 'LAND' and listing_count = 2")
+                .param("p", pid(a))
                 .query(Long.class)
                 .single())
-        .isZero();
+        .isEqualTo(1L);
+  }
+
+  /** Plots: exact locations within 30 m, land area within 1 %, price within 5 % match. */
+  @Test
+  void plotsAtTheSameSpotWithTheSameAreaAndPriceAreOneProperty() {
+    long a = plot("l1", "source", "idnes");
+    long b =
+        plot(
+            "l2",
+            "source",
+            "remax",
+            "lat",
+            north(10),
+            "land_area_m2",
+            1085,
+            "price_czk",
+            1_540_000L);
+    matching.rebuild();
+    assertThat(pid(a)).isEqualTo(pid(b));
+    assertThat(match(b).get("rule")).isEqualTo("GPS_AREA");
+  }
+
+  /** A developer's equal plots a few dozen metres apart stay apart. */
+  @Test
+  void equalPlotsFortyMetresApartAreNotMerged() {
+    long a = plot("l1", "source", "idnes");
+    long b = plot("l2", "source", "remax", "lat", north(40));
+    matching.rebuild();
+    assertThat(pid(a)).isNotEqualTo(pid(b));
+  }
+
+  /**
+   * By design differing titles do not matter: position, area and price decide (CONTRACTS 5.8). A
+   * title naming "ul. X" against the other listing's different locality street still keeps them
+   * apart, as for flats.
+   */
+  @Test
+  void plotsAtTheSameSpotMergeWithDifferentTitlesButNotWithDifferentStreets() {
+    long a = plot("l1", "source", "idnes", "title", "Prodej pozemku Poruba");
+    long b = plot("l2", "source", "remax", "lat", north(4), "title", "Stavební parcela na prodej");
+    long c =
+        plot(
+            "l3",
+            "source",
+            "bezrealitky",
+            "lat",
+            north(5000),
+            "title",
+            "Pozemek ul. Lipová",
+            "locality_text",
+            "Lipová, Ostrava");
+    long d =
+        plot(
+            "l4",
+            "source",
+            "remax",
+            "lat",
+            north(5003),
+            "title",
+            "Pozemek",
+            "locality_text",
+            "ul. Jasanová, Ostrava");
+    matching.rebuild();
+    assertThat(pid(a)).isEqualTo(pid(b));
+    assertThat(pid(c)).isNotEqualTo(pid(d));
+  }
+
+  @Test
+  void plotsDifferingInAreaOrPriceAreNotMerged() {
+    long a = plot("l1", "source", "idnes");
+    long area = plot("l2", "source", "remax", "land_area_m2", 1100);
+    long price = plot("l3", "source", "bezrealitky", "price_czk", 1_700_000L);
+    matching.rebuild();
+    assertThat(Set.of(pid(a), pid(area), pid(price))).hasSize(3);
+  }
+
+  /** No matching by an approximate location (bazos) and none by the city alone. */
+  @Test
+  void plotsNeverMatchByAnApproximateLocationOrTheCityAlone() {
+    long a = plot("l1", "source", "idnes");
+    long approx = plot("l2", "source", "bazos");
+    long noGps = plot("l3", "source", "remax", "lat", null, "lon", null);
+    long noGps2 = plot("l4", "source", "bezrealitky", "lat", null, "lon", null);
+    matching.rebuild();
+    assertThat(Set.of(pid(a), pid(approx), pid(noGps), pid(noGps2))).hasSize(4);
+  }
+
+  @Test
+  void aPlotAndAHouseAreNeverMatched() {
+    long plot = plot("l1", "source", "idnes", "agency_ref", "ABC-12345", "agency_name", "Alfa");
+    long house = house("h1", "source", "remax", "agency_ref", "ABC-12345", "agency_name", "Alfa");
+    matching.rebuild();
+    assertThat(pid(plot)).isNotEqualTo(pid(house));
   }
 
   @Test

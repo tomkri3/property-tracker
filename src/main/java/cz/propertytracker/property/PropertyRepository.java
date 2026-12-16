@@ -132,11 +132,12 @@ class PropertyRepository {
   }
 
   /**
-   * Rule-2 candidates: pairs of flats or houses of the same type whose usable areas are within the
-   * tolerance and whose locations are within the radius that applies (geography {@code ST_DWithin},
-   * GiST index {@code listing_location_gix}): {@code precise-radius-m} for two exact locations,
-   * {@code approximate-radius-m} when one source is approximate. Both directions, with the
-   * geography distance in metres.
+   * Rule-2 candidates: pairs of flats or houses (plots: land areas within 1% and {@code
+   * LAND_RADIUS_M}) of the same type whose usable areas are within the tolerance and whose
+   * locations are within the radius that applies (geography {@code ST_DWithin}, GiST index {@code
+   * listing_location_gix}): {@code precise-radius-m} for two exact locations, {@code
+   * approximate-radius-m} when one source is approximate. Both directions, with the geography
+   * distance in metres.
    */
   Map<Long, Map<Long, Double>> spatialPairs(PropertyMatchingProperties p) {
     List<String> approx = new ArrayList<>(p.approximateGpsSources());
@@ -157,6 +158,27 @@ class PropertyRepository {
                           cast(:tolPct as numeric) / 100 * greatest(a.usable_area_m2, b.usable_area_m2))
         """;
     Map<Long, Map<Long, Double>> out = new HashMap<>();
+    jdbc.query(
+        """
+        select a.id as a_id, b.id as b_id, ST_Distance(a.location, b.location) as d
+        from listing a
+        join listing b on b.id > a.id and b.property_type = a.property_type
+          and ST_DWithin(a.location, b.location, cast(:landRadius as double precision))
+        where a.location is not null
+          and a.property_type = 'LAND'
+          and a.source not in (:approx) and b.source not in (:approx)
+          and a.last_detail_status is distinct from 'NOT_SALE'
+          and b.last_detail_status is distinct from 'NOT_SALE'
+          and a.land_area_m2 > 0 and b.land_area_m2 > 0
+          and abs(a.land_area_m2 - b.land_area_m2)
+              <= cast(:landTolPct as numeric) / 100 * greatest(a.land_area_m2, b.land_area_m2)
+        """,
+        params
+            .addValue("landRadius", MatchRules.LAND_RADIUS_M)
+            .addValue("landTolPct", MatchRules.LAND_AREA_TOLERANCE_PCT),
+        rs -> {
+          put(out, rs.getLong("a_id"), rs.getLong("b_id"), rs.getDouble("d"));
+        });
     jdbc.query(
         """
         select a.id as a_id, b.id as b_id, ST_Distance(a.location, b.location) as d

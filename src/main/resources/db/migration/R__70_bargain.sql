@@ -5,13 +5,18 @@
 -- what the web UI shows, and R__60 promises that its views are never dropped (create or replace),
 -- so a dependent view is safe. R__70 sorts after R__60. No grants and no role names here.
 --
--- One row per ACTIVE property with a known price (best_price_czk) and usable area that is a bargain
--- by at least one rule; thresholds from bargain_profile (BARGAIN_* settings; defaults 15 / 5 / 5).
+-- One row per ACTIVE property with a known price (best_price_czk) and usable area (plots: land
+-- area) that is a bargain by at least one rule; thresholds from bargain_profile (BARGAIN_* settings; defaults 15 / 5 / 5).
 -- A house (cottage too) priced below house_min_price_czk (BARGAIN_HOUSE_MIN_PRICE_CZK, default
 -- 1,000,000) is no bargain and no comparable: such listings are plots, ruins or shares.
 -- Comparable class (comparable_class): FLAT; HOUSE_COTTAGE when any listing of the property has a
 -- property_subtype with chat / chalup or a title that starts a word with chat / chalup; else
--- HOUSE. Properties are compared only within their class.
+-- HOUSE; LAND for building plots only (a listing with property_subtype 'stavebni', none 'ostatni';
+-- plots of unknown or another kind are not evaluated). Properties are compared only within their
+-- class. Plots (no district fallback: the median rule needs min_comparables in the same town and
+-- size band; the price-drop rule applies as for all): price per m2 is best_price_czk / land_area_m2, compared within a size band (dkey
+-- '<1000', '1000-2000', '2000-3500', '>3500' m2 of land), no price floor; usable_area_m2 is null, land_area_m2
+-- (the last column) is the plot size.
 --   below_median: price per m2 (best_price_czk / usable_area_m2, for houses too) is at least
 --     below_median_pct % below the median price per m2 of the comparables: ACTIVE properties of the
 --     same comparable class and the same city (flats: the same disposition), the property itself
@@ -44,22 +49,35 @@ base as materialized (
     p.city,
     p.district,
     p.best_price_czk,
-    p.best_price_czk / p.usable_area_m2                             as ppm,
+    p.land_area_m2,
+    p.best_price_czk / case when p.property_type = 'LAND' then p.land_area_m2
+                            else p.usable_area_m2 end               as ppm,
     case when p.property_type = 'FLAT' then 'FLAT'
+         when p.property_type = 'LAND' then 'LAND'
          when exists (select 1 from listing l
                       where l.property_id = p.property_id
                         and (l.property_subtype ~* 'chat|chalup' or l.title ~* '\m(chat|chalup)'))
            then 'HOUSE_COTTAGE'
          else 'HOUSE' end                                           as comparable_class,
     case when p.property_type = 'FLAT' then p.disposition
+         when p.property_type = 'LAND'
+           then case when p.land_area_m2 < 1000 then '<1000'
+                     when p.land_area_m2 < 2000 then '1000-2000'
+                     when p.land_area_m2 < 3500 then '2000-3500'
+                     else '>3500' end
          else 'HOUSE' end                                           as dkey
   from v_property p
   cross join cfg
   where p.status = 'ACTIVE'
-    and p.property_type in ('FLAT', 'HOUSE')
+    and p.property_type in ('FLAT', 'HOUSE', 'LAND')
     and p.best_price_czk > 0
-    and p.usable_area_m2 > 0
-    and (p.property_type = 'FLAT' or p.best_price_czk >= cfg.house_min)
+    and case when p.property_type = 'LAND' then p.land_area_m2 > 0 else p.usable_area_m2 > 0 end
+    and (p.property_type <> 'HOUSE' or p.best_price_czk >= cfg.house_min)
+    and (p.property_type <> 'LAND'
+         or (exists (select 1 from listing l
+                     where l.property_id = p.property_id and l.property_subtype = 'stavebni')
+             and not exists (select 1 from listing l
+                             where l.property_id = p.property_id and l.property_subtype = 'ostatni')))
 ),
 -- Per property: the sorted price-per-m2 values of everything it is compared with, in its town and
 -- in its district, itself included (windows, no self-join: the planner cannot estimate a CTE and
@@ -81,12 +99,14 @@ w as materialized (
                          coalesce(b.dkey, b.property_id::text)),
     wds as (wd order by b.ppm rows between unbounded preceding and unbounded following)
 ),
--- Scope: the town when it has at least min_comp comparables (itself excluded), else the district.
+-- Scope: the town when it has at least min_comp comparables (itself excluded), else the district
+-- (never for plots: a village plot is not compared with a district median that includes towns).
 s as (
   select
     w.*,
     case when w.t_n - 1 >= cfg.min_comp then 'town'
-         when w.d_n - 1 >= cfg.min_comp then 'district' end         as scope
+         when w.d_n - 1 >= cfg.min_comp and w.comparable_class <> 'LAND' then 'district'
+    end                                                             as scope
   from w
   cross join cfg
 ),
@@ -148,6 +168,7 @@ r as (
     b.comparable_class,
     b.disposition,
     b.usable_area_m2,
+    b.land_area_m2,
     b.city,
     b.district,
     b.best_price_czk                                                as price_czk,
@@ -205,7 +226,8 @@ select
   coalesce(f.flag_rental, false)                                    as flag_rental,
   f.renovation,
   coalesce(f.flags, '{}'::text[])                                   as flags,
-  coalesce(f.flagged, false)                                        as flagged
+  coalesce(f.flagged, false)                                        as flagged,
+  r.land_area_m2
 from r
 left join interest i on i.property_id = r.property_id
 left join v_property_flags f on f.property_id = r.property_id

@@ -216,7 +216,7 @@ public class InboxQueries {
     return count(all, null);
   }
 
-  /** {@link #count(boolean)} of one type (FLAT or HOUSE; null = any). */
+  /** {@link #count(boolean)} of one type (FLAT, HOUSE or LAND; null = any). */
   public long count(boolean all, String type) {
     return bound(
             jdbc.sql(
@@ -278,9 +278,9 @@ public class InboxQueries {
         .optional();
   }
 
-  /** FLAT or HOUSE, anything else (all, unknown) is no filter. */
+  /** FLAT, HOUSE or LAND, anything else (all, unknown) is no filter. */
   static String typeOrNull(String type) {
-    return "FLAT".equals(type) || "HOUSE".equals(type) ? type : null;
+    return "FLAT".equals(type) || "HOUSE".equals(type) || "LAND".equals(type) ? type : null;
   }
 
   private static String view(boolean all) {

@@ -13,6 +13,8 @@
 --   price <= max_price_czk (price on request and unknown prices kept, flagged),
 --   usable_area_m2 >= min_area_m2, land_area_m2 >= min_land_m2,
 --   disposition = any(dispositions), district = any(districts),
+--   plots (LAND): only building plots (property_subtype stavebni) and plots of unknown kind (null,
+--   flagged KIND_UNKNOWN); property_subtype ostatni (field, meadow, forest ...) is left out,
 --   flats with top_floor_only: top_floor = YES, plus UNKNOWN/null if include_unknown_floor.
 -- Listings no crawl covers (partition_key null, added through the watchlist) only while they are
 -- actively watched (INT), so a deleted watchlist entry or a one-off URL does not stay "of interest".
@@ -41,7 +43,9 @@ select
   l.price_czk,
   l.price_on_request,
   l.price_note,
-  case when l.price_czk is not null and l.usable_area_m2 > 0
+  case when l.price_czk is not null and l.property_type = 'LAND' and l.land_area_m2 > 0
+       then round(l.price_czk / l.land_area_m2)
+       when l.price_czk is not null and l.property_type <> 'LAND' and l.usable_area_m2 > 0
        then round(l.price_czk / l.usable_area_m2)
   end                                    as price_per_m2,
   fp.price_czk                           as first_price_czk,
@@ -68,8 +72,9 @@ select
     case when l.price_czk < fp.price_czk then 'PRICE_DROP' end,
     case when l.property_type = 'FLAT' and coalesce(l.top_floor, 'UNKNOWN') = 'UNKNOWN'
          then 'FLOOR_UNKNOWN' end,
-    case when l.usable_area_m2 is null then 'AREA_UNKNOWN' end,
-    case when l.property_type = 'HOUSE' and l.land_area_m2 is null then 'LAND_UNKNOWN' end,
+    case when l.usable_area_m2 is null and l.property_type <> 'LAND' then 'AREA_UNKNOWN' end,
+    case when l.property_type in ('HOUSE', 'LAND') and l.land_area_m2 is null then 'LAND_UNKNOWN' end,
+    case when l.property_type = 'LAND' and l.property_subtype is null then 'KIND_UNKNOWN' end,
     case when l.property_type = 'FLAT' and l.disposition is null then 'DISPOSITION_UNKNOWN' end,
     case when l.district is null then 'DISTRICT_UNKNOWN' end,
     case when l.reserved then 'RESERVED' end,
@@ -105,6 +110,7 @@ where l.status in ('ACTIVE', 'MISSING')
        or l.disposition = any(ip.dispositions))
   and (coalesce(cardinality(ip.districts), 0) = 0 or l.district is null
        or l.district = any(ip.districts))
+  and (l.property_type <> 'LAND' or l.property_subtype is null or l.property_subtype = 'stavebni')
   and (l.property_type <> 'FLAT' or not ip.top_floor_only or l.top_floor = 'YES'
        or (ip.include_unknown_floor and coalesce(l.top_floor, 'UNKNOWN') = 'UNKNOWN'));
 

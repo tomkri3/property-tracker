@@ -373,9 +373,9 @@ public class ListingRepository {
    *       fetched tiers skip it too.
    * </ol>
    *
-   * In tiers 1 to 3 plots (LAND) come after every flat and house, until plots have a use of their
-   * own: a day with ~1,000 new plots must not delay the details of new flats and houses. MISSING
-   * plots keep the MISSING priority.
+   * In tiers 1 to 3 plots (LAND) come after every flat and house, whatever their tier: a day with
+   * ~1,000 new plots must not delay the details of new flats and houses. MISSING plots keep the
+   * MISSING priority.
    *
    * <p>Newest = {@code source_created_at} desc (nulls last), then {@code first_seen_at} desc. Only
    * crawl-covered listings ({@code partition_key} set).
@@ -414,8 +414,8 @@ public class ListingRepository {
               ) c
             ) q
             order by
-              tier,
               case when tier > 0 and property_type = 'LAND' then 1 else 0 end,
+              tier,
               case when tier = 0 then missing_since end asc nulls last,
               case when tier = 0 then detail_fetched_at end asc nulls first,
               case when tier = 0 then first_seen_at end desc,

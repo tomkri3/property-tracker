@@ -149,7 +149,7 @@ public record PropertyMatchingProperties(
   String fingerprint() {
     return String.join(
         ";",
-        "v2",
+        "v3",
         String.valueOf(minRefLength),
         String.valueOf(refMaxDistanceM),
         String.valueOf(preciseRadiusM),

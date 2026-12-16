@@ -132,8 +132,8 @@ class TrackerQueries {
   /** Columns of {@code v_bargain} the tool shows. */
   private static final String BARGAIN_COLUMNS =
       """
-      property_id, property_type, disposition, usable_area_m2, city, district, price_czk,
-      price_per_m2, median_price_per_m2, discount_pct, comparable_count, comparable_scope,
+      property_id, property_type, disposition, usable_area_m2, land_area_m2, city, district,
+      price_czk, price_per_m2, median_price_per_m2, discount_pct, comparable_count, comparable_scope,
       below_median, peak_price_czk, drop_pct, drop_since, price_drop, bargain_kind, bargain_score,
       in_interest, comparable_class, flags, renovation
       """;

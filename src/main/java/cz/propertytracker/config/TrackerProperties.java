@@ -148,9 +148,10 @@ public record TrackerProperties(
    *
    * @param flat the FLAT profile
    * @param house the HOUSE profile
+   * @param land the LAND (building plot) profile
    * @param districts okresy (Česká pošta spelling) for both profiles; empty = all of MSK
    */
-  public record Interest(Flat flat, House house, @DefaultValue List<String> districts) {
+  public record Interest(Flat flat, House house, Land land, @DefaultValue List<String> districts) {
 
     /** FLAT profile. */
     public record Flat(
@@ -162,5 +163,8 @@ public record TrackerProperties(
 
     /** HOUSE profile. */
     public record House(Long maxPriceCzk, BigDecimal minLandM2) {}
+
+    /** LAND profile: building plots. */
+    public record Land(Long maxPriceCzk, BigDecimal minLandM2) {}
   }
 }

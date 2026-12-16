@@ -50,6 +50,15 @@ final class MatchRules {
   /** Mean Earth radius (m) for the haversine distance of the conflict and rule-1 checks. */
   private static final double EARTH_RADIUS_M = 6_371_008.8;
 
+  /** Plots: exact locations at most this far apart (m) ... */
+  static final double LAND_RADIUS_M = 30;
+
+  /** ... with land areas within this percentage ... */
+  static final double LAND_AREA_TOLERANCE_PCT = 1;
+
+  /** ... and prices within this percentage. */
+  static final double LAND_PRICE_TOLERANCE_PCT = 5;
+
   private final PropertyMatchingProperties p;
 
   MatchRules(PropertyMatchingProperties p) {
@@ -109,6 +118,9 @@ final class MatchRules {
     if (a.soldBeforeTracking || b.soldBeforeTracking) {
       return Optional.empty(); // a card sold before tracking carries no usable price or floor
     }
+    if ("LAND".equals(a.type)) {
+      return matchPlot(a, b, gpsDistanceM);
+    }
     boolean areas = areaClose(a.usableArea, b.usableArea);
     boolean dispositions = sameOrUnknown(a.dispKey, b.dispKey);
     if (gpsDistanceM != null && areas && dispositions) {
@@ -137,6 +149,36 @@ final class MatchRules {
       return Optional.of(new Match(MatchRule.CITY_AREA, city, b.id, null, e));
     }
     return Optional.empty();
+  }
+
+  /**
+   * Plots (after the agency reference rule): only two exact locations within {@link
+   * #LAND_RADIUS_M}, both land areas known and within {@link #LAND_AREA_TOLERANCE_PCT}, both prices
+   * known and within {@link #LAND_PRICE_TOLERANCE_PCT}. Never by city alone (a developer's plots
+   * are the same size and price) and never by an approximate location.
+   */
+  private Optional<Match> matchPlot(MatchListing a, MatchListing b, Double gpsDistanceM) {
+    if (gpsDistanceM == null
+        || !a.preciseLocation()
+        || !b.preciseLocation()
+        || gpsDistanceM > LAND_RADIUS_M
+        || a.landArea == null
+        || b.landArea == null
+        || a.landArea.signum() <= 0
+        || b.landArea.signum() <= 0
+        || Math.abs(a.landArea.doubleValue() - b.landArea.doubleValue())
+            > LAND_AREA_TOLERANCE_PCT
+                    / 100.0
+                    * Math.max(a.landArea.doubleValue(), b.landArea.doubleValue())
+                + 1e-9
+        || !pricesWithin(a.priceCzk, b.priceCzk, LAND_PRICE_TOLERANCE_PCT)) {
+      return Optional.empty();
+    }
+    Map<String, Object> e = evidence(b);
+    e.put("land_area_m2", pair(a.landArea, b.landArea));
+    putDistance(e, gpsDistanceM);
+    putPrices(e, a, b);
+    return Optional.of(new Match(MatchRule.GPS_AREA, MatchRule.GPS, b.id, gpsDistanceM, e));
   }
 
   /**

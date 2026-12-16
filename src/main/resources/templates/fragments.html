@@ -30,6 +30,10 @@
        th:aria-current="${active == 'watchlist'} ? 'page'">Watchlist</a>
     <a th:href="@{/removed}" th:classappend="${active == 'removed'} ? 'on'"
        th:aria-current="${active == 'removed'} ? 'page'">Removed / sold</a>
+    <th:block th:with="mb=${@fmt.metabaseUrl()}">
+      <a th:if="${mb != null}" class="external" th:href="${mb}"
+         target="_blank" rel="noopener noreferrer">Metabase ↗</a>
+    </th:block>
   </nav>
   <form class="logout" th:action="@{/logout}" method="post">
     <button type="submit" class="link">Log out</button>
@@ -70,7 +74,7 @@
     <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
     <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
     <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
-    <span th:if="${r.landAreaM2 != null}" th:text="'land ' + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
+    <span th:if="${r.landAreaM2 != null}" th:text="(${r.plot} ? 'plot ' : 'land ') + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
   </a>
   <div class="where" th:text="${@fmt.place(r.city, r.district)}">Ostrava</div>
   <div class="muted small" th:if="${b != null}" th:text="${b.detail}">median 90 000 Kč/m²</div>
@@ -120,6 +124,7 @@
             <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
             <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
             <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
+            <span th:if="${r.landAreaM2 != null and r.propertyType == 'LAND'}" th:text="'plot ' + ${@fmt.area(r.landAreaM2)}">plot 800 m²</span>
             <span th:text="'· ' + ${@fmt.place(r.city, r.district)}">Ostrava</span>
           </div>
           <div class="muted small" th:if="${!r.elsewhere.isEmpty()}">

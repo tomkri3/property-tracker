@@ -25,7 +25,7 @@
 --     sold-confirmed. A relist elsewhere earlier does not exclude it (relisted is information).
 --   sold_confirmed_at (28): the latest removed_at of a SOLD_CONFIRMED listing that is not
 --     sold_before_tracking (a real sale date), else null.
---   Only flat and house listings that are sales count; a NOT_SALE listing, and a watchlist-only
+--   Only flat, house and land (plot) listings that are sales count; a NOT_SALE listing, and a watchlist-only
 --   listing (partition_key null) without an active watchlist entry, are left out of the view.
 --   match_confidence: the weakest link, min(property_match.confidence) of the listings that
 --     joined the property (not its ANCHOR); null for a property with one listing.
@@ -47,7 +47,7 @@ with r as (
   from listing l
   left join property_match pm on pm.listing_id = l.id
   where l.property_id is not null
-    and l.property_type in ('FLAT', 'HOUSE')
+    and l.property_type in ('FLAT', 'HOUSE', 'LAND')
     and l.last_detail_status is distinct from 'NOT_SALE'
     and (l.partition_key is not null
          or exists (select 1 from watchlist w where w.listing_id = l.id and w.active))
@@ -141,7 +141,7 @@ from m
 group by m.property_id;
 
 comment on view v_property is
-  'One row per property (flat or house) across sites and re-posts: merged values, price range, status, match confidence.';
+  'One row per property (flat, house or plot) across sites and re-posts: merged values, price range, status, match confidence.';
 
 -- ---------------------------------------------------------------------------------------------
 -- v_interest_properties: the rows of v_property (same columns, same definitions) whose status is
@@ -149,6 +149,8 @@ comment on view v_property is
 -- v_interest_listings (R__20): a null or empty profile value is no limit and an unknown value
 -- never excludes a row; price = best_price_czk. Like v_interest_listings, it needs an active
 -- listing that a crawl covers or that is actively watched, and whose detail was not NOT_SALE.
+-- Plots of another kind (property_subtype ostatni) never make a property "of interest": neither
+-- a listing of that kind nor a property that has one (as in v_bargain and the plot page).
 -- The body repeats v_property's (a view never selects from another view).
 -- ---------------------------------------------------------------------------------------------
 create or replace view v_interest_properties as
@@ -161,9 +163,12 @@ with r as (
     l.status in ('ACTIVE', 'MISSING')                                as is_active,
     l.status in ('ACTIVE', 'MISSING')
       and l.last_detail_status is distinct from 'NOT_SALE'
+      and not (l.property_type = 'LAND' and l.property_subtype is not distinct from 'ostatni')
       and (l.partition_key is not null
            or exists (select 1 from watchlist w where w.listing_id = l.id and w.active))
                                                                      as is_eligible,
+    (l.property_type = 'LAND' and l.property_subtype is not distinct from 'ostatni')
+                                                                     as is_other_kind,
     row_number() over (
       partition by l.property_id
       order by l.status not in ('ACTIVE', 'MISSING'), coalesce(pm.approximate_location, false),
@@ -172,7 +177,7 @@ with r as (
   from listing l
   left join property_match pm on pm.listing_id = l.id
   where l.property_id is not null
-    and l.property_type in ('FLAT', 'HOUSE')
+    and l.property_type in ('FLAT', 'HOUSE', 'LAND')
     and l.last_detail_status is distinct from 'NOT_SALE'
     and (l.partition_key is not null
          or exists (select 1 from watchlist w where w.listing_id = l.id and w.active))
@@ -190,6 +195,7 @@ m as (
     r.confidence,
     r.is_active,
     r.is_eligible,
+    r.is_other_kind,
     r.status = 'SOLD_CONFIRMED'                                      as is_sold,
     r.sold_before_tracking,
     r.removed_at,
@@ -264,7 +270,7 @@ p as (
     (not bool_or(m.is_active) and not bool_or(m.is_sold))            as probably_sold,
     max(m.removed_at) filter (where m.is_sold and not m.sold_before_tracking)
                                                                      as sold_confirmed_at,
-    bool_or(m.is_eligible)                                           as eligible
+    (bool_or(m.is_eligible) and not bool_or(m.is_other_kind))        as eligible
   from m
   group by m.property_id
 )

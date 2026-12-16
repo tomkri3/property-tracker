@@ -14,10 +14,10 @@ import java.util.Set;
 /**
  * One {@code interest_profile} row. Null limits and empty lists mean "no limit".
  *
- * @param propertyType FLAT or HOUSE
+ * @param propertyType FLAT, HOUSE or LAND
  * @param maxPriceCzk highest asking price, or null
  * @param minAreaM2 smallest usable area (flats), or null
- * @param minLandM2 smallest land area (houses), or null
+ * @param minLandM2 smallest land area (houses and plots), or null
  * @param dispositions canonical dispositions (flats); empty = any
  * @param districts okresy in Česká pošta spelling; empty = all of MSK
  * @param topFloorOnly flats only: keep {@code top_floor = YES}
@@ -36,14 +36,14 @@ public record InterestProfile(
   public InterestProfile {
     Objects.requireNonNull(propertyType, "propertyType");
     if (propertyType == PropertyType.UNKNOWN) {
-      throw new IllegalArgumentException("an interest profile is for FLAT or HOUSE");
+      throw new IllegalArgumentException("an interest profile is for FLAT, HOUSE or LAND");
     }
     dispositions = List.copyOf(dispositions);
     districts = List.copyOf(districts);
   }
 
   /**
-   * The FLAT and HOUSE profiles of the configuration ({@code INTEREST_*}). Dispositions are
+   * The FLAT, HOUSE and LAND profiles of the configuration ({@code INTEREST_*}). Dispositions are
    * canonicalised with {@link Dispositions}, districts with {@link Districts}; duplicates are
    * dropped, order is kept. A missing section means no limits.
    *
@@ -74,7 +74,18 @@ public record InterestProfile(
             districts,
             false,
             true);
-    return List.of(flats, houses);
+    TrackerProperties.Interest.Land land = interest == null ? null : interest.land();
+    InterestProfile plots =
+        new InterestProfile(
+            PropertyType.LAND,
+            positive(land == null ? null : land.maxPriceCzk(), "INTEREST_LAND_MAX_PRICE_CZK"),
+            null,
+            positive(land == null ? null : land.minLandM2(), "INTEREST_LAND_MIN_LAND_M2"),
+            List.of(),
+            districts,
+            false,
+            true);
+    return List.of(flats, houses, plots);
   }
 
   private static List<String> dispositions(List<String> raw) {

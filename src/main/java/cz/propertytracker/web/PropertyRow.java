@@ -8,7 +8,8 @@ import java.util.List;
  * One property: the frozen {@code v_property} / {@code v_interest_properties} columns (PHASE2.md),
  * plus values the web UI derives.
  *
- * @param pricePerM2 {@code best_price_czk / usable_area_m2}, rounded; null without both
+ * @param pricePerM2 {@code best_price_czk / usable_area_m2} (plots: land_area_m2), rounded; null
+ *     without both
  * @param peakPriceCzk the highest price any of its listings ever asked ({@code listing_price})
  * @param dropPct how far {@code best_price_czk} is below {@code peakPriceCzk}, in % (positive), or
  *     null when it is not below
@@ -106,6 +107,11 @@ public record PropertyRow(
   /** True for a flat. */
   public boolean flat() {
     return "FLAT".equals(propertyType);
+  }
+
+  /** True for a building plot (land). */
+  public boolean plot() {
+    return "LAND".equals(propertyType);
   }
 
   /** True when the location is known (the map is shown). */

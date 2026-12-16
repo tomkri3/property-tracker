@@ -99,7 +99,7 @@ final class PropertyGrouper {
       if (ref != null) {
         byRef.computeIfAbsent(ref, k -> new ArrayList<>()).add(l);
       }
-      if (l.cityKey != null && l.usableArea != null) {
+      if (l.cityKey != null && l.usableArea != null && !"LAND".equals(l.type)) {
         byCityArea
             .computeIfAbsent(cityAreaKey(l, bucket(l.usableArea)), k -> new ArrayList<>())
             .add(l);
@@ -117,7 +117,7 @@ final class PropertyGrouper {
     if (ref != null) {
       byRef.getOrDefault(ref, List.of()).forEach(m -> out.add(m.id));
     }
-    if (l.cityKey != null && l.usableArea != null) {
+    if (l.cityKey != null && l.usableArea != null && !"LAND".equals(l.type)) {
       long b = bucket(l.usableArea);
       for (long k = b - 1; k <= b + 1; k++) {
         byCityArea.getOrDefault(cityAreaKey(l, k), List.of()).forEach(m -> out.add(m.id));
@@ -255,7 +255,11 @@ final class PropertyGrouper {
       List<Map<String, Object>> ambiguous) {
     Map<String, Object> e = new LinkedHashMap<>();
     if (!l.matchable()) {
-      e.put("not_matched", "FLAT".equals(l.type) || "HOUSE".equals(l.type) ? "not_sale" : "type");
+      e.put(
+          "not_matched",
+          "FLAT".equals(l.type) || "HOUSE".equals(l.type) || "LAND".equals(l.type)
+              ? "not_sale"
+              : "type");
     }
     if (!ambiguous.isEmpty()) {
       e.put("ambiguous", limit(ambiguous));

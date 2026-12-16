@@ -26,6 +26,7 @@
       <label><input type="radio" name="type" value="all" th:checked="${type == 'all'}"> All</label>
       <label><input type="radio" name="type" value="FLAT" th:checked="${type == 'FLAT'}"> Flats</label>
       <label><input type="radio" name="type" value="HOUSE" th:checked="${type == 'HOUSE'}"> Houses</label>
+      <label><input type="radio" name="type" value="LAND" th:checked="${type == 'LAND'}"> Plots</label>
     </fieldset>
     <label>Sort
       <select name="sort">
@@ -82,7 +83,7 @@
           <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
           <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
           <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
-          <span th:if="${r.landAreaM2 != null}" th:text="'land ' + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
+          <span th:if="${r.landAreaM2 != null}" th:text="(${r.plot} ? 'plot ' : 'land ') + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
         </a>
         <div class="where"
              th:text="${@fmt.place(r.city, r.district)} + ' · first seen ' + ${@fmt.date(row.newAt)}">Ostrava</div>

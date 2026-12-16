@@ -259,7 +259,9 @@ class WebPagesOnRealViewsIT {
         .update();
     db.watch(rental, true, "rental note");
 
-    mvc.perform(get("/property/" + ghost).with(user("test-user"))).andExpect(status().isNotFound());
+    // no sale property, but still a page (not a bare 404), listing the rental
+    assertThat(page("/property/" + ghost).getResponse().getContentAsString())
+        .contains("Not tracked: not a sale listing, or no longer watched");
     assertThat(
             jdbc.sql("select count(*) from v_property where property_id = :p")
                 .param("p", ghost)

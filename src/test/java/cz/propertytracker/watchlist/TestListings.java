@@ -128,8 +128,8 @@ public final class TestListings {
   }
 
   /**
-   * Writes both interest profiles: the FLAT row as given, the HOUSE row with the same price limit
-   * and districts and no other limits.
+   * Writes the interest profiles: the FLAT row as given, the HOUSE and LAND rows with the same
+   * price limit and districts and no other limits.
    */
   public void profiles(
       Long maxPrice,
@@ -138,7 +138,7 @@ public final class TestListings {
       boolean topFloorOnly,
       boolean includeUnknownFloor) {
     jdbc.sql("delete from interest_profile").update();
-    for (String type : new String[] {"FLAT", "HOUSE"}) {
+    for (String type : new String[] {"FLAT", "HOUSE", "LAND"}) {
       boolean flat = type.equals("FLAT");
       jdbc.sql(
               """

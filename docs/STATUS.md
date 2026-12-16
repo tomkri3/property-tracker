@@ -2,13 +2,23 @@
 
 _Saved 2026-12-11 after the phase-2 fixes (P2-INT2, tag `p2-fixed`). Branch `phase-1` (local only, nothing pushed), tags `p1-integrated`, `p1-fixed`, `p1-fix-c`, `p1-fix-d`, `p2-integrated` and `p2-fixed`._
 
+## Phase 4, step B: building plots are used (branch `feature/land-use`, not merged or deployed)
+- **What:** LAND interest profile (`INTEREST_LAND_MAX_PRICE_CZK` 2,000,000, `INTEREST_LAND_MIN_LAND_M2`);
+  plots in the property views, matching (agency ref, or GPS 30 m + area 1 % + price 5 %), bargains
+  (`comparable_class` LAND, land-area bands `<1000 / 1000-2000 / 2000-3500 / >3500`), web (type "Building plot"
+  on New, Properties, Bargains, Changes; plot page), MCP. Only `stavebni` and unknown-kind plots are
+  of interest (unknown flagged `KIND_UNKNOWN`). No "seen" baseline: plots show in New at once.
+- **Also:** `/property/{id}` no longer 404s for a property that is only no-sale listings (note page) and shows a
+  friendly page for a deleted id; `METABASE_URL` adds a "Metabase" link to the navigation (empty = none).
+  Rules: `docs/CONTRACTS.md` §5.8. Metabase cards for plots are done separately.
+
 ## Phase 4, step A: building plots are collected (branch `feature/land-crawl`, not merged or deployed)
 - **What:** `PropertyType.LAND` and a `SALE/LAND/MSK` partition on idnes (the site's building-plot
   category), bezrealitky, RE/MAX and bazos (the national list, filtered to MSK by PSČ, 40 a page, so
   about 340 more requests a day; bazos' request cap goes from 600 to 1200). The plot kind is in
   `listing.subtype`: `stavebni` (building plot), `ostatni` (the text says another kind) or empty
   (not told / ambiguous); plot area in `land_area_m2`. Rules and fields: `docs/CONTRACTS.md` §5.8.
-- **Not used yet:** there is no LAND interest profile, and the property, interest and inbox views
+- **Not used yet (until step B):** there is no LAND interest profile, and the property, interest and inbox views
   leave out everything that is not a flat or a house, so plots are absent from the web pages, the
   "New" inbox, the interest set and the bargains. They are stored (`listing`, `crawl_run` rows
   `SALE/LAND/MSK`) and visible in the Metabase reporting views that do not filter by type

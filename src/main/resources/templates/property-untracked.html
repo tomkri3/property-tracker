@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Listing', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('properties')}"></header>
+<main class="property">
+  <p class="back"><a th:href="@{/}">← Properties</a></p>
+  <h1>Not tracked as a sale property</h1>
+  <p class="muted">The listings below are not tracked as a sale property (for example, the detail
+    page turned out to be a rental or not a sale), so they have no price history or match here.</p>
+  <div class="table-wrap">
+    <table class="listings">
+      <thead><tr><th>Source</th><th>Listing</th><th>Status</th><th class="num">Price</th>
+        <th>First seen</th><th>Last seen</th></tr></thead>
+      <tbody>
+      <tr th:each="l : ${listings}">
+        <td>
+          <a th:if="${l.safeUrl != null}" class="badge src" th:href="${l.safeUrl}" target="_blank"
+             rel="noopener noreferrer" th:text="${@fmt.source(l.source)} + ' ↗'">idnes ↗</a>
+          <span th:unless="${l.safeUrl != null}" class="badge src" th:text="${@fmt.source(l.source)}">idnes</span>
+        </td>
+        <td th:text="${l.title ?: '(no title)'}">title</td>
+        <td th:text="${@fmt.status(l.status)}">removed</td>
+        <td class="num" th:text="${@fmt.price(l.priceCzk, l.priceOnRequest)}">1 Kč</td>
+        <td th:text="${@fmt.date(l.firstSeenAt)}">2026-12-01</td>
+        <td th:text="${@fmt.date(l.lastSeenAt)}">2026-12-11</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

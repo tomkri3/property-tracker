@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Property not found', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('properties')}"></header>
+<main>
+  <h1>Property not found</h1>
+  <p>This property does not exist (any more). Properties are re-grouped when listings are matched
+    again, so an old link or bookmark may point at a property that was merged into another one or
+    split up.</p>
+  <p><a th:href="@{/}">Properties</a> · <a th:href="@{/new}">New</a></p>
+</main>
+</body>
+</html>

@@ -234,8 +234,8 @@ class LandLifecycleIT {
   }
 
   @Test
-  void aPlotIsNeverInTheInterestSet() {
-    run(LAND, CrawlMode.FULL).accept(building("p1", 100));
+  void aPlotOfAnotherKindIsNeverInTheInterestSet() {
+    run(LAND, CrawlMode.FULL).accept(plot("p1").subtype(LandKinds.SUBTYPE_OTHER).build());
     assertThat(
             jdbc.sql(
                     "select count(*) from v_interest_listings where external_id = 'p1'"

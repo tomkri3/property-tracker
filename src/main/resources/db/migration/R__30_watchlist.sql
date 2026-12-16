@@ -33,7 +33,9 @@ select
   l.price_czk,
   l.price_on_request,
   l.price_note,
-  case when l.price_czk is not null and l.usable_area_m2 > 0
+  case when l.price_czk is not null and l.property_type = 'LAND' and l.land_area_m2 > 0
+       then round(l.price_czk / l.land_area_m2)
+       when l.price_czk is not null and l.property_type <> 'LAND' and l.usable_area_m2 > 0
        then round(l.price_czk / l.usable_area_m2)
   end                                    as price_per_m2,
   fp.price_czk                           as first_price_czk,
@@ -60,8 +62,9 @@ select
     case when l.price_czk < fp.price_czk then 'PRICE_DROP' end,
     case when l.property_type = 'FLAT' and coalesce(l.top_floor, 'UNKNOWN') = 'UNKNOWN'
          then 'FLOOR_UNKNOWN' end,
-    case when l.usable_area_m2 is null then 'AREA_UNKNOWN' end,
-    case when l.property_type = 'HOUSE' and l.land_area_m2 is null then 'LAND_UNKNOWN' end,
+    case when l.usable_area_m2 is null and l.property_type <> 'LAND' then 'AREA_UNKNOWN' end,
+    case when l.property_type in ('HOUSE', 'LAND') and l.land_area_m2 is null then 'LAND_UNKNOWN' end,
+    case when l.property_type = 'LAND' and l.property_subtype is null then 'KIND_UNKNOWN' end,
     case when l.property_type = 'FLAT' and l.disposition is null then 'DISPOSITION_UNKNOWN' end,
     case when l.district is null then 'DISTRICT_UNKNOWN' end,
     case when l.reserved then 'RESERVED' end,

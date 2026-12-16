@@ -30,6 +30,8 @@ import org.springframework.test.context.ActiveProfiles;
       "INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR=false",
       "INTEREST_HOUSE_MAX_PRICE_CZK=6400000",
       "INTEREST_HOUSE_MIN_LAND_M2=",
+      "INTEREST_LAND_MAX_PRICE_CZK=1500000",
+      "INTEREST_LAND_MIN_LAND_M2=600",
       "INTEREST_DISTRICTS=ostrava - mesto,Frýdek - Místek",
     })
 @ActiveProfiles("test")
@@ -76,7 +78,7 @@ class InterestProfileSeederIT {
 
   void assertSeeded() {
     Map<String, Row> rows = rows();
-    assertThat(rows).containsOnlyKeys("FLAT", "HOUSE");
+    assertThat(rows).containsOnlyKeys("FLAT", "HOUSE", "LAND");
     Row flat = rows.get("FLAT");
     assertThat(flat.maxPrice()).isNull();
     assertThat(flat.minArea()).isEqualByComparingTo("40");
@@ -93,6 +95,10 @@ class InterestProfileSeederIT {
     assertThat(house.districts()).containsExactly("Ostrava-město", "Frýdek-Místek");
     assertThat(house.topFloorOnly()).isFalse();
     assertThat(house.includeUnknownFloor()).isTrue();
+    Row land = rows.get("LAND");
+    assertThat(land.maxPrice()).isEqualTo(1_500_000L);
+    assertThat(land.minLand()).isEqualByComparingTo("600");
+    assertThat(land.minArea()).isNull();
   }
 
   @Test

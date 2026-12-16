@@ -21,6 +21,7 @@
       <label><input type="radio" name="type" value="all" th:checked="${type == 'all'}"> All</label>
       <label><input type="radio" name="type" value="FLAT" th:checked="${type == 'FLAT'}"> Flats</label>
       <label><input type="radio" name="type" value="HOUSE" th:checked="${type == 'HOUSE'}"> Houses</label>
+      <label><input type="radio" name="type" value="LAND" th:checked="${type == 'LAND'}"> Plots</label>
     </fieldset>
     <label>Period
       <select name="days">
@@ -58,6 +59,7 @@
           <span th:text="${@fmt.type(c.propertyType)}">Flat</span>
           <span th:if="${c.disposition != null}" th:text="${c.disposition}">3+1</span>
           <span th:if="${c.usableAreaM2 != null}" th:text="${@fmt.area(c.usableAreaM2)}">72 m²</span>
+          <span th:if="${c.landAreaM2 != null}" th:text="(${c.propertyType == 'LAND'} ? 'plot ' : 'land ') + ${@fmt.area(c.landAreaM2)}">plot 800 m²</span>
         </a>
         <span class="muted" th:text="${@fmt.place(c.city, c.district)} + ' · ' + ${@fmt.source(c.source)}">Ostrava · idnes</span>
         <span class="muted small" th:text="${c.approximate} ? '≈' : ''"

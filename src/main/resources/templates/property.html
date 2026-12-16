@@ -11,6 +11,8 @@
     <span th:text="${@fmt.type(p.propertyType)}">Flat</span>
     <span th:if="${p.disposition != null}" th:text="${p.disposition}">3+1</span>
     <span th:if="${p.usableAreaM2 != null}" th:text="${@fmt.area(p.usableAreaM2)}">72 m²</span>
+    <span th:if="${p.plot and p.landAreaM2 != null}" th:text="${@fmt.area(p.landAreaM2)}">800 m²</span>
+    <span th:if="${p.plot}" class="badge" th:text="${@fmt.plotKind(plotKind)}">building plot</span>
     <span class="muted" th:text="${@fmt.place(p.city, p.district)}">Ostrava</span>
   </h1>
 
@@ -49,7 +51,7 @@
       <table class="listings">
         <thead>
         <tr><th>Source</th><th>Listing</th><th>Status</th><th class="num">Price</th>
-          <th>First seen</th><th>Last seen</th><th>Floor</th></tr>
+          <th>First seen</th><th>Last seen</th><th th:unless="${p.plot}">Floor</th></tr>
         </thead>
         <tbody>
         <tr th:each="l : ${listings}">
@@ -76,7 +78,7 @@
           <td class="num" th:text="${@fmt.price(l.priceCzk, l.priceOnRequest)}">6 510 000 Kč</td>
           <td th:text="${@fmt.date(l.firstSeenAt)}">2026-12-01</td>
           <td th:text="${@fmt.date(l.lastSeenAt)}">2026-12-11</td>
-          <td th:text="${@fmt.floors(l.floorNp, l.floorsTotal)}">floor 5 of 6</td>
+          <td th:unless="${p.plot}" th:text="${@fmt.floors(l.floorNp, l.floorsTotal)}">floor 5 of 6</td>
         </tr>
         </tbody>
       </table>
@@ -144,12 +146,16 @@
       <dd th:text="${@fmt.answer(p.reconstructed)} + (${p.reconstructionYear != null} ? ' (' + ${p.reconstructionYear} + ')' : '')">yes (2019)</dd>
       <dt>Energy class</dt>
       <dd th:text="${p.energyClass ?: 'unknown'}">C</dd>
+      <th:block th:if="${p.plot}">
+        <dt>Plot kind</dt>
+        <dd th:text="${@fmt.plotKind(plotKind)}">building plot</dd>
+      </th:block>
       <th:block th:if="${p.flat}">
         <dt>Top floor</dt>
         <dd th:text="${@fmt.answer(p.topFloor)}">yes</dd>
       </th:block>
       <th:block th:if="${p.landAreaM2 != null}">
-        <dt>Land</dt>
+        <dt th:text="${p.plot} ? 'Plot area' : 'Land'">Land</dt>
         <dd th:text="${@fmt.area(p.landAreaM2)}">600 m²</dd>
       </th:block>
       <dt>First seen</dt>

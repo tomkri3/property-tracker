@@ -66,6 +66,7 @@ public class ChangesQueries {
       String propertyType,
       String disposition,
       BigDecimal usableAreaM2,
+      BigDecimal landAreaM2,
       String city,
       String district,
       Long bestPriceCzk,
@@ -105,6 +106,9 @@ public class ChangesQueries {
       """
       exists (select 1 from interest_profile ip
               where ip.property_type = v.property_type
+                and not (v.property_type = 'LAND' and exists (
+                      select 1 from listing k
+                      where k.property_id = v.property_id and k.property_subtype = 'ostatni'))
                 and (ip.max_price_czk is null or v.best_price_czk is null
                      or v.price_on_request or v.best_price_czk <= ip.max_price_czk)
                 and (ip.min_area_m2 is null or v.usable_area_m2 is null
@@ -132,7 +136,7 @@ public class ChangesQueries {
    * #MAX_ROWS}.
    *
    * @param interestOnly the interest set (default of the page) or every property
-   * @param type FLAT, HOUSE or null (any)
+   * @param type FLAT, HOUSE, LAND or null (any)
    * @param kind one of {@link #KINDS} or null (any)
    */
   public List<Change> recent(
@@ -140,7 +144,7 @@ public class ChangesQueries {
     String sql =
         """
         select ev.at, ev.kind, ev.approx, ev.listing_id, l.source, l.removal_evidence,
-               v.property_id, v.property_type, v.disposition, v.usable_area_m2, v.city,
+               v.property_id, v.property_type, v.disposition, v.usable_area_m2, v.land_area_m2, v.city,
                v.district, v.best_price_czk, v.price_on_request, v.status as property_status,
                ev.old_price, ev.new_price, ev.evidence,
                (ev.kind = 'REMOVED' and not exists (
@@ -198,6 +202,7 @@ public class ChangesQueries {
               rs.getString("property_type"),
               rs.getString("disposition"),
               rs.getBigDecimal("usable_area_m2"),
+              rs.getBigDecimal("land_area_m2"),
               rs.getString("city"),
               rs.getString("district"),
               Rows.longOrNull(rs, "best_price_czk"),

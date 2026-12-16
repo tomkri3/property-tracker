@@ -54,7 +54,7 @@ public class TrackerTools {
   /** Default of {@code limit} in {@code search_listings}. */
   static final int DEFAULT_LIMIT = 20;
 
-  private static final Set<String> TYPES = Set.of("FLAT", "HOUSE");
+  private static final Set<String> TYPES = Set.of("FLAT", "HOUSE", "LAND");
   private static final Set<String> BARGAIN_KINDS = Set.of("BELOW_MEDIAN", "PRICE_DROP");
   private static final Set<String> CHANGE_KINDS = Set.copyOf(ChangesQueries.KINDS);
   private static final Set<String> ANSWERS = Set.of("YES", "NO", "UNKNOWN");
@@ -139,14 +139,14 @@ public class TrackerTools {
             FIND_BARGAINS,
             "Bargain properties, biggest discount first: price per m2 at least the configured"
                 + " percentage (default 15) below the median of comparable active properties"
-                + " (same class - flat, house or cottage - and town, flats also the same"
+                + " (same class - flat, house, cottage or building plot - and town, flats also the same"
                 + " disposition; the district when the town has fewer than the configured number of"
                 + " comparables, default 5), or an"
                 + " asking price at least the configured percentage (default 5) below the highest"
                 + " price it ever asked. Default: the interest list; all_active: every active"
                 + " property. Rows: discount_pct, comparable_count, comparable_scope (town or"
                 + " district), drop_pct, drop_since, bargain_kind (below_median, price_drop or"
-                + " both), comparable_class (FLAT, HOUSE or HOUSE_COTTAGE), flags (red flags found in"
+                + " both), comparable_class (FLAT, HOUSE, HOUSE_COTTAGE or LAND: building plots, compared by land-area price within a size band), flags (red flags found in"
                 + " the listing texts: SHARE, DEMOLITION, AUCTION, LIFELONG_TENANCY, EASEMENT,"
                 + " RENTAL) and renovation (NEEDS, DONE or absent). Properties with a red flag are"
                 + " left out unless include_flagged is true; houses below the configured price floor"

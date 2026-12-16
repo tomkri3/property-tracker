@@ -21,7 +21,7 @@ import org.springframework.util.MultiValueMap;
  *
  * @param scope {@code interest} ({@code v_interest_properties}, default) or {@code all} ({@code
  *     v_property})
- * @param type FLAT, HOUSE or null (any)
+ * @param type FLAT, HOUSE, LAND or null (any)
  * @param minPrice lowest best price, or null
  * @param maxPrice highest best price, or null (no limit); when the parameter is absent the interest
  *     profile's maximum is filled in by the controller
@@ -89,7 +89,7 @@ public record PropertyFilter(
   public static PropertyFilter parse(MultiValueMap<String, String> params) {
     return new PropertyFilter(
         SCOPE_ALL.equals(first(params, "scope")) ? SCOPE_ALL : SCOPE_INTEREST,
-        oneOf(first(params, "type"), List.of("FLAT", "HOUSE")),
+        oneOf(first(params, "type"), List.of("FLAT", "HOUSE", "LAND")),
         amount(first(params, "minPrice")),
         amount(first(params, "maxPrice")),
         all(params, "disposition", v -> DISPOSITION.matcher(v).matches()),

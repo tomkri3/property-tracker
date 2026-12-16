@@ -75,6 +75,45 @@ public final class BargainFixtures {
         null);
   }
 
+  /** A building plot (property_subtype stavebni) of {@code area} m2 of land. */
+  public Seeded plot(String city, String district, long priceCzk, int area) {
+    return plot(city, district, priceCzk, area, "stavebni");
+  }
+
+  /** A plot of this kind ("stavebni", "ostatni" or null = unknown). */
+  public Seeded plot(String city, String district, long priceCzk, int area, String subtype) {
+    return seed(
+        "plot-" + (++counter),
+        "property_type",
+        "LAND",
+        "partition_key",
+        "SALE/LAND/MSK",
+        "property_subtype",
+        subtype,
+        "title",
+        "Prodej pozemku " + area + " m²",
+        "disposition",
+        null,
+        "usable_area_m2",
+        null,
+        "land_area_m2",
+        area,
+        "city",
+        city,
+        "district",
+        district,
+        "price_czk",
+        priceCzk,
+        "top_floor",
+        "UNKNOWN",
+        "top_floor_evidence",
+        null,
+        "floor_np",
+        null,
+        "floors_total",
+        null);
+  }
+
   /** Several flats of one kind: prices in CZK. */
   public List<Seeded> flats(String city, String district, String disposition, long... prices) {
     List<Seeded> out = new ArrayList<>();

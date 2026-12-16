@@ -96,9 +96,21 @@ public class PropertyController {
   }
 
   @GetMapping("/property/{id}")
-  public String property(@PathVariable long id, Model model) {
-    PropertyRow property = find(id);
+  public String property(
+      @PathVariable long id, Model model, jakarta.servlet.http.HttpServletResponse response) {
+    Optional<PropertyRow> found = queries.find(id);
     List<PropertyListing> listings = queries.listings(id);
+    if (found.isEmpty()) {
+      if (listings.isEmpty()) {
+        // a deleted id: the matching was rebuilt and the listing moved to another property
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        return "property-missing";
+      }
+      // a property that is not in v_property (every listing of it is no sale): still a page
+      model.addAttribute("listings", listings);
+      return "property-untracked";
+    }
+    PropertyRow property = found.get();
     Map<Long, List<PricePoint>> history =
         queries.priceHistory(listings.stream().map(PropertyListing::listingId).toList());
 
@@ -115,6 +127,7 @@ public class PropertyController {
         Comparator.comparing(HistoryRow::observedAt).reversed().thenComparing(HistoryRow::label));
 
     model.addAttribute("p", property);
+    model.addAttribute("plotKind", property.plot() ? queries.plotKind(id) : null);
     model.addAttribute("listings", listings);
     model.addAttribute("chart", PriceChart.of(inputs));
     model.addAttribute("history", rows);

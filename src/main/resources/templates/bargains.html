@@ -10,7 +10,9 @@
     comparable properties (same type and town, flats also the same disposition; the district when
     the town has too few), or whose asking price was cut from the highest price it ever asked.
     Biggest discount first. Houses priced below the floor (<code>BARGAIN_HOUSE_MIN_PRICE_CZK</code>)
-    are left out, and cottages are compared only with cottages. Properties with a red flag
+    are left out, and cottages are compared only with cottages. Building plots (explicit kind
+    "building plot" only) are compared by price per m² of land within a size band (under 1,000 m²,
+    1,000 to 2,000 m², 2,000 to 3,500 m², over 3,500 m²) and have no price floor. Properties with a red flag
     (share sale, demolition, auction / insolvency, lifelong tenancy, easement, rental), detected in
     the listing text, are hidden unless you tick "Show flagged". The thresholds are
     <code>BARGAIN_*</code> in the settings.</p>
@@ -27,6 +29,7 @@
           <option value="" th:selected="${type == null}">any</option>
           <option value="FLAT" th:selected="${type == 'FLAT'}">flat</option>
           <option value="HOUSE" th:selected="${type == 'HOUSE'}">house</option>
+          <option value="LAND" th:selected="${type == 'LAND'}">building plot</option>
         </select>
       </label>
       <label>Kind

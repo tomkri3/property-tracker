@@ -20,6 +20,17 @@ import org.springframework.stereotype.Component;
 @Component("fmt")
 public class Format {
 
+  private final WebProperties web;
+
+  public Format(WebProperties web) {
+    this.web = web;
+  }
+
+  /** The Metabase link of the navigation, or null when none is configured. */
+  public String metabaseUrl() {
+    return web.metabaseUrl().isEmpty() ? null : web.metabaseUrl();
+  }
+
   /** Dates are shown as Europe/Prague calendar dates. */
   public static final ZoneId ZONE = ZoneId.of("Europe/Prague");
 
@@ -121,12 +132,22 @@ public class Format {
 
   // --- labels ------------------------------------------------------------------------------------
 
-  /** "Flat", "House" or "Property". */
+  /** "Flat", "House", "Building plot" or "Property". */
   public String type(String propertyType) {
     return switch (propertyType == null ? "" : propertyType) {
       case "FLAT" -> "Flat";
       case "HOUSE" -> "House";
+      case "LAND" -> "Building plot";
       default -> "Property";
+    };
+  }
+
+  /** The kind of a plot ({@code listing.property_subtype}) for people. */
+  public String plotKind(String subtype) {
+    return switch (subtype == null ? "" : subtype) {
+      case "stavebni" -> "building plot";
+      case "ostatni" -> "other land";
+      default -> "kind unknown";
     };
   }
 

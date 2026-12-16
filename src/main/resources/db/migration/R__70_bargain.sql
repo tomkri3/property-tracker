@@ -13,7 +13,8 @@
 -- property_subtype with chat / chalup or a title that starts a word with chat / chalup; else
 -- HOUSE; LAND for building plots only (a listing with property_subtype 'stavebni', none 'ostatni';
 -- plots of unknown or another kind are not evaluated). Properties are compared only within their
--- class. Plots: price per m2 is best_price_czk / land_area_m2, compared within a size band (dkey
+-- class. Plots (no district fallback: the median rule needs min_comparables in the same town and
+-- size band; the price-drop rule applies as for all): price per m2 is best_price_czk / land_area_m2, compared within a size band (dkey
 -- '<1000', '1000-2000', '2000-3500', '>3500' m2 of land), no price floor; usable_area_m2 is null, land_area_m2
 -- (the last column) is the plot size.
 --   below_median: price per m2 (best_price_czk / usable_area_m2, for houses too) is at least
@@ -98,12 +99,14 @@ w as materialized (
                          coalesce(b.dkey, b.property_id::text)),
     wds as (wd order by b.ppm rows between unbounded preceding and unbounded following)
 ),
--- Scope: the town when it has at least min_comp comparables (itself excluded), else the district.
+-- Scope: the town when it has at least min_comp comparables (itself excluded), else the district
+-- (never for plots: a village plot is not compared with a district median that includes towns).
 s as (
   select
     w.*,
     case when w.t_n - 1 >= cfg.min_comp then 'town'
-         when w.d_n - 1 >= cfg.min_comp then 'district' end         as scope
+         when w.d_n - 1 >= cfg.min_comp and w.comparable_class <> 'LAND' then 'district'
+    end                                                             as scope
   from w
   cross join cfg
 ),

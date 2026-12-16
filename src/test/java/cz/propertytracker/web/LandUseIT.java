@@ -144,6 +144,37 @@ class LandUseIT {
   }
 
   @Test
+  void plotsAreNeverComparedWithTheDistrict() {
+    // five plots of another town of the district: no town comparables for the cheap one
+    for (int i = 0; i < 5; i++) {
+      fx.plot("Ostrava", "Ostrava-město", 800_000, 800);
+    }
+    Seeded village = fx.plot("Poruba", "Ostrava-město", 400_000, 800);
+    assertThat(bargain(village.propertyId())).isNull();
+    // the same, but a flat of the same shape still falls back to its district
+    for (int i = 0; i < 5; i++) {
+      fx.flat("Ostrava", "Ostrava-město", "2+kk", 5_000_000);
+    }
+    Seeded flat = fx.flat("Poruba", "Ostrava-město", "2+kk", 2_000_000);
+    assertThat(bargain(flat.propertyId()).get("comparable_scope")).isEqualTo("district");
+  }
+
+  @Test
+  void aPlotWithAPriceDropIsABargainWithoutComparables() {
+    Seeded p = fx.plot("Poruba", "Ostrava-město", 900_000, 800);
+    jdbc.sql(
+            "insert into listing_price (listing_id, observed_at, price_czk, price_on_request)"
+                + " values (:id, now() - interval '10 days', 1000000, false),"
+                + " (:id, now() - interval '1 day', 900000, false)")
+        .param("id", p.listingId())
+        .update();
+    Map<String, Object> row = bargain(p.propertyId());
+    assertThat(row).isNotNull();
+    assertThat(row.get("bargain_kind")).isEqualTo("price_drop");
+    assertThat(row.get("comparable_scope")).isNull();
+  }
+
+  @Test
   void theBandsStartAtOneTwoAndThreeAndAHalfThousandSquareMetres() {
     for (int area : new int[] {999, 1000, 1999, 2000, 3499, 3500}) {
       for (int i = 0; i < 5; i++) {

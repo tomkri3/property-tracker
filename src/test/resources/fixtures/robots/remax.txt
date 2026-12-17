@@ -1,0 +1,7 @@
+
+User-agent: *
+Disallow: /reality/en/
+Disallow: /rpc/
+Disallow: /hypoteka-partneri
+Disallow: /hypoteka-partneri-api
+Disallow: /tip-na-prodej-nemovitosti

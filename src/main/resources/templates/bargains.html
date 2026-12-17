@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bargains', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('bargains')}"></header>
+<main>
+  <h1>Bargains</h1>
+
+  <p class="muted small">Active properties whose price per m² is well below the median of
+    comparable properties (same type and town, flats also the same disposition; the district when
+    the town has too few), or whose asking price was cut from the highest price it ever asked.
+    Biggest discount first. Houses priced below the floor (<code>BARGAIN_HOUSE_MIN_PRICE_CZK</code>)
+    are left out, and cottages are compared only with cottages. Building plots (explicit kind
+    "building plot" only) are compared by price per m² of land within a size band (under 1,000 m²,
+    1,000 to 2,000 m², 2,000 to 3,500 m², over 3,500 m²) and have no price floor; plots are compared within their own town only. Properties with a red flag
+    (share sale, demolition, auction / insolvency, lifelong tenancy, easement, rental), detected in
+    the listing text, are hidden unless you tick "Show flagged". The thresholds are
+    <code>BARGAIN_*</code> in the settings.</p>
+
+  <form class="filters" method="get" th:action="@{/bargains}">
+    <fieldset class="scope">
+      <legend>Show</legend>
+      <label><input type="radio" name="scope" value="interest" th:checked="${!all}"> My interest</label>
+      <label><input type="radio" name="scope" value="all" th:checked="${all}"> All properties</label>
+    </fieldset>
+    <div class="grid">
+      <label>Type
+        <select name="type">
+          <option value="" th:selected="${type == null}">any</option>
+          <option value="FLAT" th:selected="${type == 'FLAT'}">flat</option>
+          <option value="HOUSE" th:selected="${type == 'HOUSE'}">house</option>
+          <option value="LAND" th:selected="${type == 'LAND'}">building plot</option>
+        </select>
+      </label>
+      <label>Kind
+        <select name="kind">
+          <option value="any" th:selected="${kind == 'any'}">any</option>
+          <option value="below_median" th:selected="${kind == 'below_median'}">below the median</option>
+          <option value="price_drop" th:selected="${kind == 'price_drop'}">price cut</option>
+        </select>
+      </label>
+    </div>
+    <label><input type="checkbox" name="flagged" value="true" th:checked="${showFlagged}">
+      Show flagged (red-flag properties)</label>
+    <div class="actions">
+      <button type="submit">Apply</button>
+      <a th:href="@{/bargains}">Reset</a>
+    </div>
+  </form>
+
+  <section id="results" aria-live="polite">
+    <p class="count">
+      <strong th:text="${page.total}">0</strong>
+      <span th:text="${page.total == 1} ? 'bargain' : 'bargains'">bargains</span>
+      <span th:if="${page.total > 0}"
+            th:text="'· showing ' + ${page.from} + '–' + ${page.to}">· showing 1–50</span>
+      <span th:text="${all} ? '(all properties)' : '(my interest)'"></span>
+    </p>
+    <ol class="cards">
+      <th:block th:each="row : ${page.rows}">
+        <li th:replace="~{fragments :: propertyCard(${row.property}, ${row.bargain})}"></li>
+      </th:block>
+    </ol>
+    <p th:if="${page.rows.isEmpty()}" class="empty">No bargain matches these filters.</p>
+
+    <nav class="pager" th:if="${page.pages > 1}" aria-label="Pages of results">
+      <a th:if="${page.hasPrevious}"
+         th:href="@{/bargains(scope=${all} ? 'all' : 'interest', type=${type}, kind=${kind}, flagged=${showFlagged ? 'true' : null}, page=${page.page - 1})}"
+         rel="prev">← previous</a>
+      <span th:text="'page ' + ${page.page} + ' of ' + ${page.pages}">page 1 of 3</span>
+      <a th:if="${page.hasNext}"
+         th:href="@{/bargains(scope=${all} ? 'all' : 'interest', type=${type}, kind=${kind}, flagged=${showFlagged ? 'true' : null}, page=${page.page + 1})}"
+         rel="next">next →</a>
+    </nav>
+  </section>
+</main>
+</body>
+</html>

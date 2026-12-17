@@ -1,0 +1,2 @@
+# Settings of the idnes adapter, owned by its package. Imported by application.yml.
+# Keys go under tracker.sources.idnes.* and override the defaults there; never set "enabled" here.

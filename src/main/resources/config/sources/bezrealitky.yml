@@ -1,0 +1,2 @@
+# Settings of the bezrealitky adapter, owned by its package. Imported by application.yml.
+# Keys go under tracker.sources.bezrealitky.* and override the defaults there; never set "enabled" here.

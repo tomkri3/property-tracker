@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error', false)}"></head>
+<body>
+<main>
+  <h1 th:text="${status == 404} ? 'Not found' : 'Something went wrong'">Error</h1>
+  <p class="muted" th:text="${status} + ' ' + ${error}">500 Internal Server Error</p>
+  <p><a th:href="@{/}">← Properties</a></p>
+</main>
+</body>
+</html>

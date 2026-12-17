@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!--/* Shared fragments. Listing text is only ever output with th:text (escaped), never th:utext. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, map)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!--/* no eval, no <script> tags in swapped-in HTML, no inline indicator styles (CSP), no page snapshots in localStorage */-->
+  <meta name="htmx-config"
+        content='{"allowEval": false, "allowScriptTags": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <title th:text="${title} + ' · Property tracker'">Property tracker</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link th:if="${map}" rel="stylesheet" th:href="@{/vendor/leaflet-1.9.4/leaflet.css}">
+  <script th:src="@{/vendor/htmx-2.0.11/htmx.min.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="nav(active)" class="top">
+  <a class="brand" th:href="@{/}">Property tracker</a>
+  <nav aria-label="Pages">
+    <a th:href="@{/}" th:classappend="${active == 'properties'} ? 'on'"
+       th:aria-current="${active == 'properties'} ? 'page'">Properties</a>
+    <a th:href="@{/new}" th:classappend="${active == 'new'} ? 'on'"
+       th:aria-current="${active == 'new'} ? 'page'">New <th:block th:with="unseen=${@inboxQueries.unseenCount()}"><span th:replace="~{fragments :: newBadge(${unseen})}"></span></th:block></a>
+    <a th:href="@{/bargains}" th:classappend="${active == 'bargains'} ? 'on'"
+       th:aria-current="${active == 'bargains'} ? 'page'">Bargains</a>
+    <a th:href="@{/changes}" th:classappend="${active == 'changes'} ? 'on'"
+       th:aria-current="${active == 'changes'} ? 'page'">Changes</a>
+    <a th:href="@{/watchlist}" th:classappend="${active == 'watchlist'} ? 'on'"
+       th:aria-current="${active == 'watchlist'} ? 'page'">Watchlist</a>
+    <a th:href="@{/removed}" th:classappend="${active == 'removed'} ? 'on'"
+       th:aria-current="${active == 'removed'} ? 'page'">Removed / sold</a>
+    <th:block th:with="mb=${@fmt.metabaseUrl()}">
+      <a th:if="${mb != null}" class="external" th:href="${mb}"
+         target="_blank" rel="noopener noreferrer">Metabase ↗</a>
+    </th:block>
+  </nav>
+  <form class="logout" th:action="@{/logout}" method="post">
+    <button type="submit" class="link">Log out</button>
+  </form>
+</header>
+
+<!--/* The unseen count in the navigation; newBadgeOob replaces it after "Seen" (htmx out-of-band). */-->
+<span th:fragment="newBadge(count)" id="new-badge" class="badge count"
+      th:classappend="${count == 0} ? 'zero'" th:text="${count}">3</span>
+<span th:fragment="newBadgeOob" id="new-badge" hx-swap-oob="true" class="badge count"
+      th:classappend="${count == 0} ? 'zero'" th:text="${count}">3</span>
+
+<!--/* Red-flag badges and the neutral renovation badge of one property; f is its PropertyFlags or null. */-->
+<th:block th:fragment="flagBadges(f)">
+  <th:block th:if="${f != null}">
+    <span th:each="label : ${f.flagLabels}" class="badge flag"
+          th:text="${label}" title="Found in the listing text">share sale</span>
+    <span th:if="${f.renovationLabel != null}" class="badge reno"
+          th:text="${f.renovationLabel}" title="Found in the listing text">needs renovation</span>
+  </th:block>
+</th:block>
+
+<!--/* One property of a list (properties page, bargains page): r is a PropertyRow, b its BargainInfo or null; the model's flags map (property id to PropertyFlags) feeds the flag badges. */-->
+<li th:fragment="propertyCard(r, b)" class="card">
+  <div class="headline">
+    <a class="price" th:href="@{/property/{id}(id=${r.propertyId})}"
+       th:text="${@fmt.price(r.bestPriceCzk, r.priceOnRequest)}">6 510 000 Kč</a>
+    <span class="muted" th:text="${@fmt.perM2(r.pricePerM2)}">90 000 Kč/m²</span>
+    <span th:if="${r.dropPct != null}" class="badge drop"
+          th:text="'−' + ${r.dropPct} + ' %'">−5 %</span>
+    <span th:if="${b != null}" class="badge bargain" th:title="${b.detail}"
+          th:text="${b.label}">bargain −23 % vs median</span>
+    <th:block th:replace="~{fragments :: flagBadges(${flags != null ? flags.get(r.propertyId) : null})}"></th:block>
+    <span th:if="${r.relisted}" class="badge warn">relisted</span>
+    <span th:if="${r.status != 'ACTIVE'}" class="badge" th:text="${@fmt.status(r.status)}">removed</span>
+  </div>
+  <a class="what" th:href="@{/property/{id}(id=${r.propertyId})}">
+    <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
+    <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
+    <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
+    <span th:if="${r.landAreaM2 != null}" th:text="(${r.plot} ? 'plot ' : 'land ') + ${@fmt.area(r.landAreaM2)}">land 600 m²</span>
+  </a>
+  <div class="where" th:text="${@fmt.place(r.city, r.district)}">Ostrava</div>
+  <div class="muted small" th:if="${b != null}" th:text="${b.detail}">median 90 000 Kč/m²</div>
+  <div class="sources">
+    <th:block th:each="s : ${r.links}">
+      <a th:if="${s.safeUrl != null}" class="badge src"
+         th:href="${s.safeUrl}" target="_blank" rel="noopener noreferrer"
+         th:text="${@fmt.source(s.source)} + ' ↗'">idnes ↗</a>
+      <span th:unless="${s.safeUrl != null}" class="badge src"
+            th:text="${@fmt.source(s.source)}">idnes</span>
+    </th:block>
+    <th:block th:if="${r.links.isEmpty()}">
+      <span th:each="s : ${r.sources}" class="badge src" th:text="${@fmt.source(s)}">idnes</span>
+    </th:block>
+    <span th:if="${r.listingCount != null and r.listingCount > 1}" class="muted"
+          th:text="${r.listingCount} + ' listings'">2 listings</span>
+  </div>
+  <th:block th:with="features=${@fmt.features(r)}">
+    <ul class="features" th:unless="${features.isEmpty()}">
+      <li th:each="f : ${features}" th:text="${f}">gas</li>
+    </ul>
+  </th:block>
+</li>
+
+<div th:fragment="flash" th:if="${flash != null}" class="flash" th:classappend="${flash.kind}"
+     role="status">
+  <strong th:if="${flash.code != null}" th:text="${flash.code}">201</strong>
+  <span th:text="${flash.text}">Message</span>
+</div>
+
+<th:block th:fragment="removedTable(list, kind)">
+  <p th:if="${list.rows.isEmpty()}" class="empty">None.</p>
+  <div class="table-wrap" th:unless="${list.rows.isEmpty()}">
+    <table class="removed" th:id="${kind}">
+      <thead>
+      <tr><th>Listing</th><th>Source</th><th>Status</th><th>Removed</th>
+        <th class="num">Last asking price</th><th class="num">Change</th>
+        <th class="num">Days on market</th><th>Evidence</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="r : ${list.rows}">
+        <td>
+          <a th:if="${r.propertyId != null}" th:href="@{/property/{id}(id=${r.propertyId})}"
+             th:text="${r.title ?: '(no title)'}">Prodej bytu</a>
+          <span th:if="${r.propertyId == null}" th:text="${r.title ?: '(no title)'}">Prodej bytu</span>
+          <div class="muted small">
+            <span th:text="${@fmt.type(r.propertyType)}">Flat</span>
+            <span th:if="${r.disposition != null}" th:text="${r.disposition}">3+1</span>
+            <span th:if="${r.usableAreaM2 != null}" th:text="${@fmt.area(r.usableAreaM2)}">72 m²</span>
+            <span th:if="${r.landAreaM2 != null and r.propertyType == 'LAND'}" th:text="'plot ' + ${@fmt.area(r.landAreaM2)}">plot 800 m²</span>
+            <span th:text="'· ' + ${@fmt.place(r.city, r.district)}">Ostrava</span>
+          </div>
+          <div class="muted small" th:if="${!r.elsewhere.isEmpty()}">
+            Still listed:
+            <th:block th:each="o : ${r.elsewhere}">
+              <a th:if="${o.safeUrl != null}" class="badge src" th:href="${o.safeUrl}"
+                 target="_blank" rel="noopener noreferrer"
+                 th:text="${@fmt.source(o.source)} + ' ↗'">bazos ↗</a>
+              <span th:unless="${o.safeUrl != null}" class="badge src"
+                    th:text="${@fmt.source(o.source)}">bazos</span>
+            </th:block>
+          </div>
+        </td>
+        <td>
+          <a th:if="${r.safeUrl != null}" class="badge src"
+             th:href="${r.safeUrl}" target="_blank" rel="noopener noreferrer"
+             th:text="${@fmt.source(r.source)} + ' ↗'">idnes ↗</a>
+          <span th:unless="${r.safeUrl != null}" class="badge src"
+                th:text="${@fmt.source(r.source)}">idnes</span>
+        </td>
+        <td th:text="${@fmt.status(r.status)}">removed</td>
+        <td th:text="${@fmt.date(r.removedAt)}">2026-12-10</td>
+        <td class="num" th:text="${@fmt.czk(r.lastPriceCzk)}">6 510 000 Kč</td>
+        <td class="num" th:text="${r.discountPct == null} ? '' : ${@fmt.pct(r.discountPct.negate())}">−5 %</td>
+        <td class="num" th:text="${r.daysOnMarket}">12</td>
+        <td th:text="${@fmt.evidence(r.removalEvidence)}">page gone</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</th:block>
+
+</body>
+</html>

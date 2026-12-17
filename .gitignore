@@ -1,0 +1,22 @@
+# house-research runs: may contain owner-type data from the land registry; keep them out of git
+houses/
+.claude/skills/house-research/tests/out/
+
+# house-research output is local only: dossiers (dated HTML archive) and house runs
+# (houses/ is already ignored above). The repo is public, so never commit or push these.
+dossiers/
+.claude/skills/house-research/examples/
+
+# local configuration and secrets
+.env
+.env.*
+!.env.example
+# build output and local data
+build/
+.gradle/
+out/
+backups/
+.idea/
+# python bytecode (tools/)
+__pycache__/
+*.pyc

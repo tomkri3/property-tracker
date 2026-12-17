@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Watchlist', false)}"></head>
+<body>
+<header th:replace="~{fragments :: nav('watchlist')}"></header>
+<main>
+  <h1>Watchlist</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <form class="add" th:action="@{/watchlist}" method="post">
+    <label>Add a listing by URL
+      <input type="url" name="url" required maxlength="2000" autocomplete="off"
+             placeholder="https://reality.idnes.cz/detail/prodej/…" th:value="${lastUrl}">
+    </label>
+    <label>Note (optional)
+      <input type="text" name="note" maxlength="2000" autocomplete="off">
+      <span class="muted small">Please do not put phone numbers, e-mail addresses or names of
+        people here: they are replaced when saved.</span>
+    </label>
+    <button type="submit">Add</button>
+    <p class="muted small">idnes, bezrealitky, RE/MAX and bazos pages are read once right away
+      (one request to the site); sreality links are stored without a request while sreality is
+      disabled.</p>
+  </form>
+
+  <p th:if="${rows.isEmpty()}" class="empty">Nothing on the watchlist yet.</p>
+
+  <ol class="cards">
+    <li th:each="row : ${rows}" class="card" th:with="w=${row.w}">
+      <div class="headline">
+        <span class="price" th:text="${@fmt.price(w.priceCzk, w.priceOnRequest)}">6 510 000 Kč</span>
+        <span th:if="${w.priceChangePct != null and w.priceChangePct.signum() != 0}" class="badge"
+              th:classappend="${w.priceChangePct.signum() < 0} ? 'drop' : 'warn'"
+              th:text="${@fmt.pct(w.priceChangePct)}">−5 %</span>
+        <svg th:if="${row.spark != null}" class="spark" th:classappend="${row.spark.trend}"
+             viewBox="0 0 120 28" role="img" aria-label="Price history">
+          <polyline th:attr="points=${row.spark.points}"></polyline>
+          <circle r="2.5" th:attr="cx=${row.spark.endX},cy=${row.spark.endY}"></circle>
+        </svg>
+        <span class="badge" th:text="${@fmt.status(w.status)}">active</span>
+        <span th:if="${w.reserved}" class="badge warn">reserved</span>
+      </div>
+      <div class="what">
+        <a th:if="${row.propertyId != null}" th:href="@{/property/{id}(id=${row.propertyId})}"
+           th:text="${w.title ?: w.url}">Prodej bytu 3+1</a>
+        <span th:if="${row.propertyId == null}" th:text="${w.title ?: '(not read yet)'}">Prodej bytu</span>
+      </div>
+      <div class="where">
+        <span th:text="${@fmt.place(w.city, w.district)}">Ostrava</span>
+        <span th:if="${w.disposition != null}" th:text="'· ' + ${w.disposition}">3+1</span>
+        <span th:if="${w.usableAreaM2 != null}" th:text="'· ' + ${@fmt.area(w.usableAreaM2)}">72 m²</span>
+      </div>
+      <div class="sources">
+        <a th:if="${row.safeUrl != null}" class="badge src"
+           th:href="${row.safeUrl}" target="_blank" rel="noopener noreferrer"
+           th:text="${@fmt.source(w.source)} + ' ↗'">idnes ↗</a>
+        <span class="muted small"
+              th:text="'added ' + ${@fmt.date(w.addedAt)} + ' via ' + ${w.addedVia} + (${w.lastCheckedAt != null} ? ' · checked ' + ${@fmt.date(w.lastCheckedAt)} : '')">added</span>
+      </div>
+      <form class="note" th:action="@{/watchlist/{id}/note(id=${w.listingId})}" method="post">
+        <label class="visually-hidden" th:for="'note-' + ${w.listingId}">Note</label>
+        <input type="text" name="note" maxlength="2000" th:id="'note-' + ${w.listingId}"
+               th:value="${w.note}" placeholder="note">
+        <button type="submit" class="secondary">Save note</button>
+        <span class="muted small">No phone numbers, e-mails or names: they are replaced.</span>
+      </form>
+      <form class="remove" th:action="@{/watchlist/{id}/remove(id=${w.listingId})}" method="post">
+        <button type="submit" class="danger">Remove</button>
+      </form>
+    </li>
+  </ol>
+</main>
+</body>
+</html>

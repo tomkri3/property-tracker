@@ -194,6 +194,7 @@ create table watchlist (                    -- listings you picked; refreshed ev
 
 create table interest_profile (             -- seeded from .env on startup
   property_type  text primary key,          -- FLAT | HOUSE
+  min_price_czk  bigint,                   -- V14, null = no minimum
   max_price_czk  bigint,
   min_area_m2    numeric,
   min_land_m2    numeric,
@@ -267,6 +268,8 @@ INTEREST_FLAT_DISPOSITIONS=              # e.g. 2+kk,2+1,3+kk; empty = any
 INTEREST_FLAT_TOP_FLOOR_ONLY=false
 INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR=true # keep flats whose floor can't be determined (flagged)
 INTEREST_HOUSE_MIN_LAND_M2=
+INTEREST_LAND_MIN_PRICE_CZK=             # building plots (LAND): empty = no minimum; at most the max below
+INTEREST_LAND_MAX_PRICE_CZK=             # empty = no limit (default)
 INTEREST_DISTRICTS=                      # e.g. <okres>,<okres>; empty = all of MSK
 ```
 - The values are written to `interest_profile` on startup, so views and dashboards can join on them.

@@ -1,7 +1,9 @@
 package cz.propertytracker.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cz.propertytracker.interest.InterestProfile;
 import cz.propertytracker.source.CrawlMode;
 import java.time.Duration;
 import java.time.ZoneId;
@@ -104,6 +106,33 @@ class TrackerPropertiesBindingTest {
           assertThat(p.interest().flat().dispositions()).containsExactly("2+kk", "3+1");
           assertThat(p.interest().districts()).containsExactly("Ostrava-město", "Frýdek-Místek");
           assertThat(p.source("sreality").enabled()).isTrue();
+        });
+  }
+
+  @Test
+  void landMinPriceIsNullByDefaultAndBindsFromTheEnvironment() {
+    runner.run(ctx -> assertThat(ctx.getBean(TrackerProperties.class).interest().land()).isNull());
+    runner
+        .withPropertyValues(
+            "INTEREST_LAND_MIN_PRICE_CZK=500000", "INTEREST_LAND_MAX_PRICE_CZK=900000")
+        .run(ctx -> {
+          TrackerProperties p = ctx.getBean(TrackerProperties.class);
+          assertThat(p.interest().land().minPriceCzk()).isEqualTo(500_000L);
+          assertThat(p.interest().land().maxPriceCzk()).isEqualTo(900_000L);
+        });
+  }
+
+  @Test
+  void landMinPriceAboveTheMaxIsRefused() {
+    runner
+        .withPropertyValues(
+            "INTEREST_LAND_MIN_PRICE_CZK=900000", "INTEREST_LAND_MAX_PRICE_CZK=500000")
+        .run(ctx -> {
+          TrackerProperties p = ctx.getBean(TrackerProperties.class);
+          assertThatThrownBy(() -> InterestProfile.fromConfig(p.interest()))
+              .isInstanceOf(IllegalStateException.class)
+              .hasMessageContaining("INTEREST_LAND_MIN_PRICE_CZK")
+              .hasMessageContaining("INTEREST_LAND_MAX_PRICE_CZK");
         });
   }
 

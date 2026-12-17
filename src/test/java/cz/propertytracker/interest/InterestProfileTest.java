@@ -24,7 +24,7 @@ class InterestProfileTest {
     return new TrackerProperties.Interest(
         new TrackerProperties.Interest.Flat(flatMax, minArea, dispositions, topOnly, unknownFloor),
         new TrackerProperties.Interest.House(houseMax, minLand),
-        new TrackerProperties.Interest.Land(2_000_000L, null),
+        new TrackerProperties.Interest.Land(null, 2_000_000L, null),
         districts);
   }
 
@@ -37,11 +37,27 @@ class InterestProfileTest {
     assertThat(p)
         .containsExactly(
             new InterestProfile(
-                PropertyType.FLAT, 7_000_000L, null, null, List.of(), List.of(), true, true),
+                PropertyType.FLAT, null, 7_000_000L, null, null, List.of(), List.of(), true, true),
             new InterestProfile(
-                PropertyType.HOUSE, 7_000_000L, null, null, List.of(), List.of(), false, true),
+                PropertyType.HOUSE,
+                null,
+                7_000_000L,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                false,
+                true),
             new InterestProfile(
-                PropertyType.LAND, 2_000_000L, null, null, List.of(), List.of(), false, true));
+                PropertyType.LAND,
+                null,
+                2_000_000L,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                false,
+                true));
   }
 
   @Test
@@ -104,14 +120,14 @@ class InterestProfileTest {
     assertThatThrownBy(() ->
             InterestProfile.fromConfig(
                 new TrackerProperties.Interest(
-                    null, null, new TrackerProperties.Interest.Land(0L, null), List.of())))
+                    null, null, new TrackerProperties.Interest.Land(null, 0L, null), List.of())))
         .hasMessageContaining("INTEREST_LAND_MAX_PRICE_CZK");
     assertThatThrownBy(() ->
             InterestProfile.fromConfig(
                 new TrackerProperties.Interest(
                     null,
                     null,
-                    new TrackerProperties.Interest.Land(null, new BigDecimal("-5")),
+                    new TrackerProperties.Interest.Land(null, null, new BigDecimal("-5")),
                     List.of())))
         .hasMessageContaining("INTEREST_LAND_MIN_LAND_M2");
   }

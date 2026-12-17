@@ -308,6 +308,7 @@ join interest_profile ip on ip.property_type = p.property_type
 where p.status = 'ACTIVE'
   and p.eligible
   and (ip.max_price_czk is null or p.best_price_czk is null or p.best_price_czk <= ip.max_price_czk)
+  and (ip.min_price_czk is null or p.best_price_czk is null or p.best_price_czk >= ip.min_price_czk)
   and (ip.min_area_m2 is null or p.usable_area_m2 is null or p.usable_area_m2 >= ip.min_area_m2)
   and (ip.min_land_m2 is null or p.land_area_m2 is null or p.land_area_m2 >= ip.min_land_m2)
   and (coalesce(cardinality(ip.dispositions), 0) = 0 or p.disposition is null

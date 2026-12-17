@@ -50,9 +50,10 @@ public class InterestProfileSeeder implements ApplicationRunner {
     tx.executeWithoutResult(status -> profiles.forEach(this::upsert));
     profiles.forEach(p ->
         log.info(
-            "interest profile type={} maxPriceCzk={} minAreaM2={} minLandM2={} dispositions={}"
+            "interest profile type={} minPriceCzk={} maxPriceCzk={} minAreaM2={} minLandM2={} dispositions={}"
                 + " districts={} topFloorOnly={} includeUnknownFloor={}",
             p.propertyType(),
+            p.minPriceCzk(),
             p.maxPriceCzk(),
             p.minAreaM2(),
             p.minLandM2(),
@@ -66,6 +67,7 @@ public class InterestProfileSeeder implements ApplicationRunner {
   private void upsert(InterestProfile p) {
     MapSqlParameterSource params = new MapSqlParameterSource();
     params.addValue("type", p.propertyType().name(), Types.VARCHAR);
+    params.addValue("minPrice", p.minPriceCzk(), Types.BIGINT);
     params.addValue("maxPrice", p.maxPriceCzk(), Types.BIGINT);
     params.addValue("minArea", p.minAreaM2(), Types.NUMERIC);
     params.addValue("minLand", p.minLandM2(), Types.NUMERIC);
@@ -75,11 +77,12 @@ public class InterestProfileSeeder implements ApplicationRunner {
     params.addValue("includeUnknownFloor", p.includeUnknownFloor(), Types.BOOLEAN);
     jdbc.sql(
             """
-            insert into interest_profile (property_type, max_price_czk, min_area_m2, min_land_m2,
+            insert into interest_profile (property_type, min_price_czk, max_price_czk, min_area_m2, min_land_m2,
               dispositions, districts, top_floor_only, include_unknown_floor)
-            values (:type, :maxPrice, :minArea, :minLand, :dispositions, :districts,
+            values (:type, :minPrice, :maxPrice, :minArea, :minLand, :dispositions, :districts,
               :topFloorOnly, :includeUnknownFloor)
             on conflict (property_type) do update set
+              min_price_czk = excluded.min_price_czk,
               max_price_czk = excluded.max_price_czk,
               min_area_m2 = excluded.min_area_m2,
               min_land_m2 = excluded.min_land_m2,

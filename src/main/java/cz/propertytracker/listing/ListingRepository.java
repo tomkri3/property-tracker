@@ -401,7 +401,9 @@ public class ListingRepository {
                          select 1 from interest_profile ip
                          where ip.property_type = l.property_type
                            and (ip.max_price_czk is null or l.price_on_request
-                                or l.price_czk <= ip.max_price_czk)) then 1
+                                or l.price_czk <= ip.max_price_czk)
+                           and (ip.min_price_czk is null or l.price_on_request
+                                or l.price_czk >= ip.min_price_czk)) then 1
                        when detail_fetched_at is null then 2
                        else 3 end as tier
                 from listing l

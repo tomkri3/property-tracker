@@ -10,7 +10,7 @@
 -- v_interest_listings: ACTIVE or MISSING listings that match the interest_profile row of their
 -- property type (seeded from INTEREST_* on startup). A null or empty profile value is no limit, and
 -- an unknown listing value never excludes a row; it shows up in flags instead:
---   price <= max_price_czk (price on request and unknown prices kept, flagged),
+--   min_price_czk <= price <= max_price_czk (price on request and unknown prices kept, flagged),
 --   usable_area_m2 >= min_area_m2, land_area_m2 >= min_land_m2,
 --   disposition = any(dispositions), district = any(districts),
 --   plots (LAND): only building plots (property_subtype stavebni) and plots of unknown kind (null,
@@ -104,6 +104,7 @@ where l.status in ('ACTIVE', 'MISSING')
   and (l.partition_key is not null
        or exists (select 1 from watchlist w where w.listing_id = l.id and w.active))
   and (ip.max_price_czk is null or l.price_czk is null or l.price_czk <= ip.max_price_czk)
+  and (ip.min_price_czk is null or l.price_czk is null or l.price_czk >= ip.min_price_czk)
   and (ip.min_area_m2 is null or l.usable_area_m2 is null or l.usable_area_m2 >= ip.min_area_m2)
   and (ip.min_land_m2 is null or l.land_area_m2 is null or l.land_area_m2 >= ip.min_land_m2)
   and (coalesce(cardinality(ip.dispositions), 0) = 0 or l.disposition is null

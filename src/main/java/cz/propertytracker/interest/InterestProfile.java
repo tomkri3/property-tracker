@@ -15,6 +15,7 @@ import java.util.Set;
  * One {@code interest_profile} row. Null limits and empty lists mean "no limit".
  *
  * @param propertyType FLAT, HOUSE or LAND
+ * @param minPriceCzk lowest asking price, or null
  * @param maxPriceCzk highest asking price, or null
  * @param minAreaM2 smallest usable area (flats), or null
  * @param minLandM2 smallest land area (houses and plots), or null
@@ -25,6 +26,7 @@ import java.util.Set;
  */
 public record InterestProfile(
     PropertyType propertyType,
+    Long minPriceCzk,
     Long maxPriceCzk,
     BigDecimal minAreaM2,
     BigDecimal minLandM2,
@@ -57,6 +59,7 @@ public record InterestProfile(
     InterestProfile flats =
         new InterestProfile(
             PropertyType.FLAT,
+            null,
             positive(flat == null ? null : flat.maxPriceCzk(), "INTEREST_FLAT_MAX_PRICE_CZK"),
             positive(flat == null ? null : flat.minAreaM2(), "INTEREST_FLAT_MIN_AREA_M2"),
             null,
@@ -67,6 +70,7 @@ public record InterestProfile(
     InterestProfile houses =
         new InterestProfile(
             PropertyType.HOUSE,
+            null,
             positive(house == null ? null : house.maxPriceCzk(), "INTEREST_HOUSE_MAX_PRICE_CZK"),
             null,
             positive(house == null ? null : house.minLandM2(), "INTEREST_HOUSE_MIN_LAND_M2"),
@@ -75,10 +79,23 @@ public record InterestProfile(
             false,
             true);
     TrackerProperties.Interest.Land land = interest == null ? null : interest.land();
+    Long landMin =
+        positive(land == null ? null : land.minPriceCzk(), "INTEREST_LAND_MIN_PRICE_CZK");
+    Long landMax =
+        positive(land == null ? null : land.maxPriceCzk(), "INTEREST_LAND_MAX_PRICE_CZK");
+    if (landMin != null && landMax != null && landMin > landMax) {
+      throw new IllegalStateException(
+          "INTEREST_LAND_MIN_PRICE_CZK ("
+              + landMin
+              + ") must not be above INTEREST_LAND_MAX_PRICE_CZK ("
+              + landMax
+              + ")");
+    }
     InterestProfile plots =
         new InterestProfile(
             PropertyType.LAND,
-            positive(land == null ? null : land.maxPriceCzk(), "INTEREST_LAND_MAX_PRICE_CZK"),
+            landMin,
+            landMax,
             null,
             positive(land == null ? null : land.minLandM2(), "INTEREST_LAND_MIN_LAND_M2"),
             List.of(),

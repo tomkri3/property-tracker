@@ -217,4 +217,28 @@ class WebSessionIT {
     assertThat(login.headers().firstValue("Location"))
         .hasValueSatisfying(l -> assertThat(l).endsWith("/watchlist"));
   }
+
+  @Test
+  void aFaviconRequestDoesNotReplaceTheSavedRequest() throws Exception {
+    Browser b = new Browser();
+    assertThat(b.send("GET", "/", null).statusCode()).isEqualTo(302);
+    assertThat(b.cookies).containsKey("REDIRECT_URI");
+
+    // the browser asks for the icon while the login page loads: no redirect to the login page,
+    // and the saved request stays "/"
+    HttpResponse<String> favicon = b.send("GET", "/favicon.ico", null);
+    assertThat(favicon.statusCode()).isNotEqualTo(302);
+    assertThat(favicon.headers().firstValue("Location").orElse("")).doesNotContain("/login");
+    assertThat(favicon.headers().allValues("Set-Cookie"))
+        .noneMatch(c -> c.startsWith("REDIRECT_URI="));
+
+    Map<String, String> form = new LinkedHashMap<>();
+    form.put("username", USER);
+    form.put("password", PASSWORD);
+    form.put("_csrf", b.csrfFromLoginPage());
+    HttpResponse<String> login = b.send("POST", "/login", form);
+    assertThat(login.statusCode()).isEqualTo(302);
+    assertThat(login.headers().firstValue("Location"))
+        .hasValueSatisfying(l -> assertThat(l).endsWith("/"));
+  }
 }

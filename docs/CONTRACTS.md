@@ -710,9 +710,9 @@ Two filter chains:
    the servlet container on its own** (`FilterRegistrationBean` disabled). The MCP servlet at
    `/mcp` (not the `DispatcherServlet`) is covered by this chain.
 2. **Web chain** (everything else): form login with the one user `WEB_USERNAME` / `WEB_PASSWORD`;
-   session cookie `JSESSIONID` (HttpOnly, SameSite=Lax, cookie tracking only; 12 h after a login, 30 m timeout otherwise; no anonymous request creates a session: `CookieRequestCache` cookie `REDIRECT_URI`, `CookieCsrfTokenRepository` cookie `XSRF-TOKEN`, P2-FIX-W); CSRF on every
+   session cookie `JSESSIONID` (HttpOnly, SameSite=Lax, cookie tracking only; 12 h after a login, 30 m timeout otherwise; no anonymous request creates a session: `CookieRequestCache` cookie `REDIRECT_URI` (saves only GET page navigations: no favicon, no htmx), `CookieCsrfTokenRepository` cookie `XSRF-TOKEN`, P2-FIX-W); CSRF on every
    form; `POST /logout`; lockout per client address (§4.2). Open: `/actuator/health`,
-   `/actuator/health/**`, `/login`, `/error`, `/css/**`, `/js/**`, `/vendor/**`. Another path without
+   `/actuator/health/**`, `/login`, `/error`, `/favicon.ico`, `/css/**`, `/js/**`, `/vendor/**`. Another path without
    a session answers **302 to `/login`** (before P2-C: 401); an htmx request gets 401 with
    `HX-Redirect: /login`. Headers: `Content-Security-Policy: default-src 'self'; script-src 'self';
    style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self';

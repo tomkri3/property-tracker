@@ -35,6 +35,9 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.savedrequest.CookieRequestCache;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -122,6 +125,15 @@ public class WebSecurityConfiguration {
   @Order(2)
   SecurityFilterChain webChain(HttpSecurity http, LoginAttemptLimiter limiter) throws Exception {
     CookieRequestCache requestCache = new CookieRequestCache();
+    // Only a GET page navigation is remembered: the browser's /favicon.ico and htmx requests would
+    // otherwise replace the saved page, and the login would then redirect to them. (The custom
+    // cache does not get Spring's default saved-request matcher, which skips them.)
+    requestCache.setRequestMatcher(
+        new AndRequestMatcher(
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/**"),
+            new NegatedRequestMatcher(
+                PathPatternRequestMatcher.withDefaults().matcher("/favicon.*")),
+            new NegatedRequestMatcher(new RequestHeaderRequestMatcher("HX-Request", "true"))));
     CookieCsrfTokenRepository csrfTokens = new CookieCsrfTokenRepository();
     csrfTokens.setCookieCustomizer(c -> c.sameSite("Lax").httpOnly(true));
     http.requestCache(c -> c.requestCache(requestCache))
@@ -129,7 +141,7 @@ public class WebSecurityConfiguration {
         .authorizeHttpRequests(a ->
             a.requestMatchers("/actuator/health", "/actuator/health/**")
                 .permitAll()
-                .requestMatchers(LOGIN, "/error", "/css/**", "/js/**", "/vendor/**")
+                .requestMatchers(LOGIN, "/error", "/favicon.ico", "/css/**", "/js/**", "/vendor/**")
                 .permitAll()
                 .anyRequest()
                 .authenticated())

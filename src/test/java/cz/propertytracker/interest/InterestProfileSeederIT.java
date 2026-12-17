@@ -30,6 +30,7 @@ import org.springframework.test.context.ActiveProfiles;
       "INTEREST_FLAT_INCLUDE_UNKNOWN_FLOOR=false",
       "INTEREST_HOUSE_MAX_PRICE_CZK=6400000",
       "INTEREST_HOUSE_MIN_LAND_M2=",
+      "INTEREST_LAND_MIN_PRICE_CZK=500000",
       "INTEREST_LAND_MAX_PRICE_CZK=1500000",
       "INTEREST_LAND_MIN_LAND_M2=600",
       "INTEREST_DISTRICTS=ostrava - mesto,Frýdek - Místek",
@@ -58,6 +59,14 @@ class InterestProfileSeederIT {
         .list()
         .stream()
         .collect(java.util.stream.Collectors.toMap(Row::type, r -> r));
+  }
+
+  Map<String, Long> minPrices() {
+    Map<String, Long> out = new java.util.HashMap<>();
+    jdbc.sql("select property_type, min_price_czk from interest_profile")
+        .query((rs, n) -> out.put(rs.getString(1), rs.getObject(2, Long.class)))
+        .list();
+    return out;
   }
 
   static Row map(ResultSet rs, int n) throws SQLException {
@@ -97,6 +106,10 @@ class InterestProfileSeederIT {
     assertThat(house.includeUnknownFloor()).isTrue();
     Row land = rows.get("LAND");
     assertThat(land.maxPrice()).isEqualTo(1_500_000L);
+    assertThat(minPrices())
+        .containsEntry("LAND", 500_000L)
+        .containsEntry("FLAT", null)
+        .containsEntry("HOUSE", null);
     assertThat(land.minLand()).isEqualByComparingTo("600");
     assertThat(land.minArea()).isNull();
   }
@@ -109,7 +122,7 @@ class InterestProfileSeederIT {
   @Test
   void seedingAgainOverwritesWhateverIsStored() {
     jdbc.sql(
-            "update interest_profile set max_price_czk = 1, dispositions = '{atyp}',"
+            "update interest_profile set min_price_czk = null, max_price_czk = 1, dispositions = '{atyp}',"
                 + " include_unknown_floor = true")
         .update();
     jdbc.sql("delete from interest_profile where property_type = 'HOUSE'").update();

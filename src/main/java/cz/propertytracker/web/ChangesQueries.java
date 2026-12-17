@@ -111,6 +111,8 @@ public class ChangesQueries {
                       where k.property_id = v.property_id and k.property_subtype = 'ostatni'))
                 and (ip.max_price_czk is null or v.best_price_czk is null
                      or v.price_on_request or v.best_price_czk <= ip.max_price_czk)
+                and (ip.min_price_czk is null or v.best_price_czk is null
+                     or v.price_on_request or v.best_price_czk >= ip.min_price_czk)
                 and (ip.min_area_m2 is null or v.usable_area_m2 is null
                      or v.usable_area_m2 >= ip.min_area_m2)
                 and (ip.min_land_m2 is null or v.land_area_m2 is null

@@ -165,6 +165,6 @@ public record TrackerProperties(
     public record House(Long maxPriceCzk, BigDecimal minLandM2) {}
 
     /** LAND profile: building plots. */
-    public record Land(Long maxPriceCzk, BigDecimal minLandM2) {}
+    public record Land(Long minPriceCzk, Long maxPriceCzk, BigDecimal minLandM2) {}
   }
 }

@@ -135,15 +135,16 @@ order by {m2_order()}, price_czk asc nulls last, listing_id
     viz=table_viz(),
 )
 
-# Plots in the interest set: the LAND profile (INTEREST_LAND_MAX_PRICE_CZK;
+# Plots in the interest set: the LAND profile (INTEREST_LAND_MIN_PRICE_CZK and
+# INTEREST_LAND_MAX_PRICE_CZK;
 # feature/land-use) keeps building plots and plots of unknown kind; the card drops "other kind"
 # plots itself too, so it shows building plots whatever the view does. Empty while the interest
 # views have no LAND rows.
 PLOTS = Card(
     name="My interest: building plots",
     requires=VIEW,
-    description="Building plots in the interest set (LAND profile, max price"
-    " INTEREST_LAND_MAX_PRICE_CZK, if set; plots on request or without a price stay,"
+    description="Building plots in the interest set (LAND profile, price limits"
+    " INTEREST_LAND_MIN_PRICE_CZK / INTEREST_LAND_MAX_PRICE_CZK, if set; plots on request or without a price stay,"
     " flagged), cheapest per m² of plot area first. Kind: building plot (the listing says so) or"
     " unknown (it does not say). Empty until the interest views include plots.",
     sql=f"""
@@ -199,7 +200,7 @@ NOTE = Text("""\
 Listings that match the interest filter set in `.env` (`INTEREST_*` keys; the app writes them \
 to the profile on the right at startup). A limit only excludes a listing when its value is \
 known: unknown prices, floors or areas show up as **flags** instead. Change the filter in \
-`.env` and restart the scraper. **Building plots** (LAND, with the max price from `INTEREST_LAND_MAX_PRICE_CZK`) have \
+`.env` and restart the scraper. **Building plots** (LAND, with the price limits `INTEREST_LAND_MIN_PRICE_CZK` and `INTEREST_LAND_MAX_PRICE_CZK`) have \
 their own table below; their CZK/m² is per m² of plot area. Back to \
 [Explore listings](<<Explore listings>>).
 """)

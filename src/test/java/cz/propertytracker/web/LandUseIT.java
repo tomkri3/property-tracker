@@ -87,6 +87,33 @@ class LandUseIT {
   }
 
   @Test
+  void aPlotBelowTheMinimumPriceIsNotOfInterestButUnknownPricesStay() {
+    jdbc.sql("update interest_profile set min_price_czk = 1200000 where property_type = 'LAND'")
+        .update();
+    Seeded cheap = fx.plot("Ostrava", "Ostrava-město", 1_100_000, 900, "stavebni");
+    Seeded atMin = fx.plot("Ostrava", "Ostrava-město", 1_200_000, 900, "stavebni");
+    Seeded fine = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, "stavebni");
+    Seeded unknown = fx.plot("Ostrava", "Ostrava-město", 1_500_000, 900, "stavebni");
+    jdbc.sql("update listing set price_czk = null where id = :id")
+        .param("id", unknown.listingId())
+        .update();
+
+    assertThat(flags(cheap.listingId())).as("below the minimum").isNull();
+    assertThat(flags(atMin.listingId())).as("at the minimum").isNotNull();
+    assertThat(flags(fine.listingId())).isNotNull();
+    assertThat(flags(unknown.listingId())).as("unknown price").isNotNull();
+    assertThat(interestProperties(cheap.propertyId())).isZero();
+    assertThat(interestProperties(atMin.propertyId())).isEqualTo(1L);
+  }
+
+  long interestProperties(long propertyId) {
+    return jdbc.sql("select count(*) from v_interest_properties where property_id = :p")
+        .param("p", propertyId)
+        .query(Long.class)
+        .single();
+  }
+
+  @Test
   void aPlotWithoutLandAreaIsFlaggedLandUnknownAndNeverAreaUnknown() {
     fx.reset();
     jdbc.sql("update interest_profile set max_price_czk = 2000000 where property_type = 'LAND'")
